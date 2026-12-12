@@ -1,9 +1,28 @@
-import { ArrowLeft, Columns, Eye, FileArrowUp, PencilSimple, Plus } from "@phosphor-icons/react";
+import {
+  ArrowLeft,
+  Code,
+  Columns,
+  Eye,
+  FileArrowUp,
+  LinkSimple,
+  ListBullets,
+  ListNumbers,
+  PencilSimple,
+  Plus,
+  Quotes,
+  TextB,
+  TextHTwo,
+  TextItalic,
+  TextStrikethrough,
+  type Icon,
+} from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router";
 import { adminApi } from "../../api/admin";
 import { isNotFoundError } from "../../api/client";
 import { FormErrors } from "../../components/FormErrors";
+import { GradualBlur } from "../../components/GradualBlur";
+import { WarmTooltip, WarmTooltipGroup } from "../../components/WarmTooltip";
 import { MarkdownRenderer } from "../../components/MarkdownRenderer";
 import { DangerZone } from "../../components/teacher/DangerZone";
 import { StatusPill } from "../../components/teacher/StatusPill";
@@ -20,6 +39,82 @@ import { NotFoundPage } from "../NotFoundPage";
 
 type View = "edit" | "split" | "preview";
 const VIEW_KEY = "elux:md-view";
+
+const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+
+/* ---------- Formatação do Markdown ---------- */
+
+type Format =
+  | { kind: "wrap"; before: string; after: string; placeholder: string }
+  | { kind: "line"; prefix: string | ((index: number) => string); placeholder: string }
+  | { kind: "link" }
+  | { kind: "block" };
+
+type FormatAction = { id: string; label: string; icon: Icon; format: Format; key?: string };
+
+const FORMAT_GROUPS: FormatAction[][] = [
+  [
+    { id: "h2", label: "Título", icon: TextHTwo, format: { kind: "line", prefix: "## ", placeholder: "Título" } },
+    { id: "bold", label: "Negrito", icon: TextB, key: "b", format: { kind: "wrap", before: "**", after: "**", placeholder: "texto" } },
+    { id: "italic", label: "Itálico", icon: TextItalic, key: "i", format: { kind: "wrap", before: "_", after: "_", placeholder: "texto" } },
+    { id: "strike", label: "Riscado", icon: TextStrikethrough, format: { kind: "wrap", before: "~~", after: "~~", placeholder: "texto" } },
+  ],
+  [
+    { id: "ul", label: "Lista", icon: ListBullets, format: { kind: "line", prefix: "- ", placeholder: "item" } },
+    { id: "ol", label: "Lista numerada", icon: ListNumbers, format: { kind: "line", prefix: (i) => `${i + 1}. `, placeholder: "item" } },
+    { id: "quote", label: "Citação", icon: Quotes, format: { kind: "line", prefix: "> ", placeholder: "citação" } },
+  ],
+  [
+    { id: "code", label: "Código", icon: Code, key: "e", format: { kind: "block" } },
+    { id: "link", label: "Link", icon: LinkSimple, key: "k", format: { kind: "link" } },
+  ],
+];
+
+const FORMAT_BY_KEY = new Map(FORMAT_GROUPS.flat().filter((a) => a.key).map((a) => [a.key!, a]));
+
+/** Aplica a formatação na seleção do textarea. Usa insertText para manter o desfazer (⌘Z) nativo. */
+function applyFormat(el: HTMLTextAreaElement, format: Format, onFallback: (value: string) => void) {
+  const { selectionStart: start, selectionEnd: end, value } = el;
+  const selected = value.slice(start, end);
+  let insert = "";
+  let selFrom = 0;
+  let selTo = 0;
+  let from = start;
+  let to = end;
+
+  if (format.kind === "wrap") {
+    const text = selected || format.placeholder;
+    insert = `${format.before}${text}${format.after}`;
+    selFrom = format.before.length;
+    selTo = selFrom + text.length;
+  } else if (format.kind === "link") {
+    const text = selected || "texto do link";
+    insert = `[${text}](https://)`;
+    selFrom = text.length + 3;
+    selTo = selFrom + "https://".length;
+  } else if (format.kind === "block") {
+    const text = selected || "código";
+    const multiline = text.includes("\n") || !selected;
+    insert = multiline ? `\n\`\`\`\n${text}\n\`\`\`\n` : `\`${text}\``;
+    selFrom = multiline ? 5 : 1;
+    selTo = selFrom + text.length;
+  } else {
+    from = value.lastIndexOf("\n", start - 1) + 1;
+    const lineEnd = value.indexOf("\n", end);
+    to = lineEnd === -1 ? value.length : lineEnd;
+    const lines = (value.slice(from, to) || format.placeholder).split("\n");
+    const prefix = format.prefix;
+    insert = lines.map((line, i) => `${typeof prefix === "string" ? prefix : prefix(i)}${line}`).join("\n");
+    selFrom = 0;
+    selTo = insert.length;
+  }
+
+  el.focus();
+  el.setSelectionRange(from, to);
+  const ok = typeof document.execCommand === "function" && document.execCommand("insertText", false, insert);
+  if (!ok) onFallback(value.slice(0, from) + insert + value.slice(to));
+  requestAnimationFrame(() => el.setSelectionRange(from + selFrom, from + selTo));
+}
 
 export function LessonEditorPage() {
   const { courseId = "", lessonId = "new" } = useParams();
@@ -126,6 +221,14 @@ function LessonEditor({
   const toast = useToast();
   const confirm = useConfirm();
   const fileRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+
+  const format = (action: FormatAction) => {
+    const el = textRef.current;
+    if (!el) return;
+    if (view === "preview") changeView("split");
+    applyFormat(el, action.format, setContent);
+  };
 
   useEffect(() => {
     if (!lesson.data) return;
@@ -208,6 +311,14 @@ function LessonEditor({
   };
 
   const onEditorKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey) {
+      const action = FORMAT_BY_KEY.get(event.key.toLowerCase());
+      if (action) {
+        event.preventDefault();
+        format(action);
+        return;
+      }
+    }
     if (event.key === "Tab" && !event.shiftKey) {
       event.preventDefault();
       const el = event.currentTarget;
@@ -261,30 +372,70 @@ function LessonEditor({
           />
         </div>
 
-        <div className="lesson-editor__tools">
-          <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-            <FileArrowUp size={18} /> Importar .md
-          </button>
-          <input ref={fileRef} type="file" accept=".md,.markdown,text/markdown" hidden onChange={importFile} />
+        <WarmTooltipGroup>
+          <div className="lesson-editor__tools">
+            <WarmTooltip content="Trocar o conteúdo por um arquivo .md">
+              <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+                <FileArrowUp size={18} /> Importar .md
+              </button>
+            </WarmTooltip>
+            <input ref={fileRef} type="file" accept=".md,.markdown,text/markdown" hidden onChange={importFile} />
 
-          <div className="segmented" role="tablist" aria-label="Modo de visualização">
-            <button type="button" role="tab" aria-selected={view === "edit"} className="segmented__item" onClick={() => changeView("edit")}>
-              <PencilSimple size={16} /> Editor
-            </button>
-            <button type="button" role="tab" aria-selected={view === "split"} className="segmented__item desktop-only" onClick={() => changeView("split")}>
-              <Columns size={16} /> Lado a lado
-            </button>
-            <button type="button" role="tab" aria-selected={view === "preview"} className="segmented__item" onClick={() => changeView("preview")}>
-              <Eye size={16} /> Preview
-            </button>
+            <div className="segmented" role="tablist" aria-label="Modo de visualização">
+              <WarmTooltip content="Só o editor">
+                <button type="button" role="tab" aria-selected={view === "edit"} className="segmented__item" onClick={() => changeView("edit")}>
+                  <PencilSimple size={16} /> Editor
+                </button>
+              </WarmTooltip>
+              <WarmTooltip content="Editor e preview juntos" className="desktop-only">
+                <button type="button" role="tab" aria-selected={view === "split"} className="segmented__item" onClick={() => changeView("split")}>
+                  <Columns size={16} /> Lado a lado
+                </button>
+              </WarmTooltip>
+              <WarmTooltip content="Como o aluno vai ver">
+                <button type="button" role="tab" aria-selected={view === "preview"} className="segmented__item" onClick={() => changeView("preview")}>
+                  <Eye size={16} /> Preview
+                </button>
+              </WarmTooltip>
+            </div>
           </div>
-        </div>
+        </WarmTooltipGroup>
       </header>
+
+      <WarmTooltipGroup>
+        <div className="md-toolbar" role="toolbar" aria-label="Formatação do Markdown">
+          {FORMAT_GROUPS.map((group, g) => (
+            <div key={g} className="md-toolbar__group">
+              {group.map((action) => {
+                const Glyph = action.icon;
+                return (
+                  <WarmTooltip
+                    key={action.id}
+                    content={action.label}
+                    shortcut={action.key ? `${MOD} ${action.key.toUpperCase()}` : undefined}
+                  >
+                    <button
+                      type="button"
+                      className="md-toolbar__btn"
+                      aria-label={action.label}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => format(action)}
+                    >
+                      <Glyph size={18} />
+                    </button>
+                  </WarmTooltip>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      </WarmTooltipGroup>
 
       <div className="md-workspace" data-view={view}>
         <label className="md-workspace__editor">
           <span className="visually-hidden">Conteúdo em Markdown</span>
           <textarea
+            ref={textRef}
             className="md-textarea"
             value={content}
             onChange={(e) => setContent(e.target.value)}
@@ -292,27 +443,33 @@ function LessonEditor({
             spellCheck
             placeholder={"# Título\n\nEscreva em Markdown, cole o conteúdo ou importe um arquivo .md.\n\nUm link do YouTube sozinho numa linha vira vídeo."}
           />
+          <GradualBlur position="bottom" height="3rem" strength={1.2} layers={6} autoHide zIndex={2} tint="var(--surface-sunken)" />
         </label>
-        <div className="md-workspace__preview scroll-area" aria-label="Pré-visualização">
-          {content.trim() ? (
-            <MarkdownRenderer markdown={content} />
-          ) : (
-            <p className="muted">O preview aparece aqui, exatamente como o aluno vai ver.</p>
-          )}
+        <div className="md-workspace__pane">
+          <div className="md-workspace__preview scroll-area" aria-label="Pré-visualização">
+            {content.trim() ? (
+              <MarkdownRenderer markdown={content} />
+            ) : (
+              <p className="muted">O preview aparece aqui, exatamente como o aluno vai ver.</p>
+            )}
+          </div>
+          <GradualBlur position="top" height="2.5rem" strength={1} layers={5} autoHide zIndex={2} tint="var(--surface)" />
+          <GradualBlur position="bottom" height="3.5rem" strength={1.2} layers={6} autoHide zIndex={2} tint="var(--surface)" />
         </div>
       </div>
 
       <div className="form-actions">
         {saved && <StatusPill item={{ isPublished: !saved.isArchived, isArchived: saved.isArchived }} />}
-        <span className="muted desktop-only">⌘/Ctrl + S</span>
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={save}
-          disabled={busy || !dirty || !title.trim() || !content.trim()}
-        >
-          {busy ? "Salvando…" : isNew ? "Criar aula" : "Salvar"}
-        </button>
+        <WarmTooltip content={isNew ? "Criar a aula" : "Salvar alterações"} shortcut={`${MOD} S`}>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={save}
+            disabled={busy || !dirty || !title.trim() || !content.trim()}
+          >
+            {busy ? "Salvando…" : isNew ? "Criar aula" : "Salvar"}
+          </button>
+        </WarmTooltip>
       </div>
 
       {saved && (

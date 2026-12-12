@@ -41,23 +41,13 @@
   color: var(--brand-ink);
 }
 
-.sidebar__nav {
-  position: relative;
-  display: grid;
-  gap: 4px;
+/* Navegação principal em árvore (components/BranchedMenu). */
+.sidebar__tree {
+  margin: 2px 0 0 12px;
+  flex: 0 0 auto;
 }
-.sidebar__indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 42px;
-  visibility: hidden;
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  pointer-events: none;
+.sidebar__tree .branched-menu__head {
+  min-height: 38px;
 }
 .sidebar__link {
   position: relative;
@@ -126,6 +116,7 @@
 }
 
 .shell__list {
+  position: relative;
   flex: 0 0 auto;
   width: var(--list-w);
   height: 100%;
@@ -524,6 +515,7 @@
   padding-bottom: 0;
 }
 .list-pane {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -684,5 +676,15 @@
   .pomodoro[data-compact] {
     left: auto;
     right: 12px;
+  }
+}
+
+@media (max-width: 899px) {
+  /* No celular o painel da trilha ocupa a tela toda, sem a margem do painel flutuante. */
+  .shell__list > .gradual-blur {
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    border-radius: 0 !important;
   }
 }

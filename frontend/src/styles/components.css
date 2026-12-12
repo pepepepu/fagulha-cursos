@@ -1112,7 +1112,7 @@
 .md-workspace[data-view="split"] {
   grid-template-columns: 1fr 1fr;
 }
-.md-workspace[data-view="edit"] .md-workspace__preview,
+.md-workspace[data-view="edit"] .md-workspace__pane,
 .md-workspace[data-view="preview"] .md-workspace__editor {
   display: none;
 }
@@ -1123,6 +1123,8 @@
   border: 1px solid var(--border);
 }
 .md-workspace__editor {
+  position: relative;
+  overflow: hidden;
   display: flex;
   background: var(--surface-sunken);
 }
@@ -1143,7 +1145,15 @@
 .md-textarea:focus-visible {
   box-shadow: inset var(--focus-ring);
 }
+/* Moldura do preview: segura o desfoque das bordas (GradualBlur) por cima da rolagem. */
+.md-workspace__pane {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  border-radius: var(--radius-xl);
+}
 .md-workspace__preview {
+  height: 100%;
   padding: 28px clamp(18px, 3vw, 40px);
   background: var(--surface);
 }
@@ -1152,7 +1162,7 @@
   .md-workspace[data-view="split"] {
     grid-template-columns: 1fr;
   }
-  .md-workspace[data-view="split"] .md-workspace__preview {
+  .md-workspace[data-view="split"] .md-workspace__pane {
     display: none;
   }
 }

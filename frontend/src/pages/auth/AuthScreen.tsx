@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { safeRedirect } from "../../auth/redirect";
 import { useAuth } from "../../auth/useAuth";
 import { Grainient } from "../../components/Grainient";
+import { GradualBlur } from "../../components/GradualBlur";
 import { IconButton } from "../../components/IconButton";
 import { PasswordInput } from "../../components/PasswordInput";
 import { LogoMark } from "../../layout/Logo";
@@ -156,78 +157,82 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             </Link>
           </nav>
 
-          <div className="auth__card-body">
-            <div className="auth__heading">
-              <h1 className="auth__title">{copy.title}</h1>
-              <p className="auth__subtitle">{copy.subtitle}</p>
-            </div>
+          <div className="auth__card-scroll">
+            <div className="auth__card-body">
+              <div className="auth__heading">
+                <h1 className="auth__title">{copy.title}</h1>
+                <p className="auth__subtitle">{copy.subtitle}</p>
+              </div>
 
-            <form className="auth__form" onSubmit={handleSubmit}>
-              <div className="auth__fields">
-                {mode === "register" && (
+              <form className="auth__form" onSubmit={handleSubmit}>
+                <div className="auth__fields">
+                  {mode === "register" && (
+                    <label className="field">
+                      <span className="field__label">Nome</span>
+                      <span className="input-wrap input-wrap--icon">
+                        <User className="input-wrap__icon" size={18} aria-hidden="true" />
+                        <input
+                          className="input"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          onBlur={() => setName((v) => cleanText(v))}
+                          autoComplete="name"
+                          placeholder="Como podemos te chamar?"
+                          minLength={2}
+                          maxLength={100}
+                          required
+                        />
+                      </span>
+                    </label>
+                  )}
+
                   <label className="field">
-                    <span className="field__label">Nome</span>
+                    <span className="field__label">E-mail</span>
                     <span className="input-wrap input-wrap--icon">
-                      <User className="input-wrap__icon" size={18} aria-hidden="true" />
+                      <Envelope className="input-wrap__icon" size={18} aria-hidden="true" />
                       <input
                         className="input"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        onBlur={() => setName((v) => cleanText(v))}
-                        autoComplete="name"
-                        placeholder="Como podemos te chamar?"
-                        minLength={2}
-                        maxLength={100}
+                        type="email"
+                        inputMode="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        onBlur={() => setEmail((v) => cleanEmail(v))}
+                        autoComplete="email"
+                        placeholder="voce@email.com"
+                        maxLength={254}
                         required
                       />
                     </span>
                   </label>
-                )}
 
-                <label className="field">
-                  <span className="field__label">E-mail</span>
-                  <span className="input-wrap input-wrap--icon">
-                    <Envelope className="input-wrap__icon" size={18} aria-hidden="true" />
-                    <input
-                      className="input"
-                      type="email"
-                      inputMode="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      onBlur={() => setEmail((v) => cleanEmail(v))}
-                      autoComplete="email"
-                      placeholder="voce@email.com"
-                      maxLength={254}
-                      required
-                    />
-                  </span>
-                </label>
+                  <PasswordInput
+                    label={mode === "register" ? "Senha (mínimo 8 caracteres)" : "Senha"}
+                    icon={Lock}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete={mode === "register" ? "new-password" : "current-password"}
+                    placeholder={mode === "register" ? "Crie uma senha" : "Sua senha"}
+                    minLength={mode === "register" ? 8 : 1}
+                    maxLength={128}
+                    required
+                  />
+                </div>
 
-                <PasswordInput
-                  label={mode === "register" ? "Senha (mínimo 8 caracteres)" : "Senha"}
-                  icon={Lock}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete={mode === "register" ? "new-password" : "current-password"}
-                  placeholder={mode === "register" ? "Crie uma senha" : "Sua senha"}
-                  minLength={mode === "register" ? 8 : 1}
-                  maxLength={128}
-                  required
-                />
-              </div>
+                <button type="submit" className="btn btn--primary btn--lg btn--block btn--glow" disabled={submitting}>
+                  {submitting ? copy.busy : copy.submit}
+                  {!submitting && <ArrowRight size={18} weight="bold" />}
+                </button>
+              </form>
 
-              <button type="submit" className="btn btn--primary btn--lg btn--block btn--glow" disabled={submitting}>
-                {submitting ? copy.busy : copy.submit}
-                {!submitting && <ArrowRight size={18} weight="bold" />}
-              </button>
-            </form>
-
-            <p className="auth__alt">
-              {mode === "login" ? "Ainda não tem conta? " : "Já tem conta? "}
-              <Link to={mode === "login" ? "/register" : "/login"} replace state={location.state}>
-                {mode === "login" ? "Crie agora" : "Entre aqui"}
-              </Link>
-            </p>
+              <p className="auth__alt">
+                {mode === "login" ? "Ainda não tem conta? " : "Já tem conta? "}
+                <Link to={mode === "login" ? "/register" : "/login"} replace state={location.state}>
+                  {mode === "login" ? "Crie agora" : "Entre aqui"}
+                </Link>
+              </p>
+            </div>
+            <GradualBlur position="top" height="2rem" strength={0.8} layers={5} autoHide zIndex={2} />
+            <GradualBlur position="bottom" height="3.5rem" strength={1} layers={6} autoHide zIndex={2} />
           </div>
         </div>
       </div>

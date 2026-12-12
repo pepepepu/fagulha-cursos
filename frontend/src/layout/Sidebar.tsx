@@ -1,52 +1,21 @@
 import { Moon, SignOut, Sun } from "@phosphor-icons/react";
-import { useLayoutEffect, useRef } from "react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
+import { BranchedMenu } from "../components/BranchedMenu";
 import { IconButton } from "../components/IconButton";
 import { ROLE_LABEL, RoleIcon } from "../components/RoleIcon";
-import { DURATION, dur, EASE, gsap } from "../lib/motion";
 import { useTheme } from "../theme/ThemeContext";
 import { LogoMark } from "./Logo";
-import { navItemsFor } from "./nav";
+import { activeNavValue, navTreeFor } from "./nav";
 import { SidebarSearch } from "./SidebarSearch";
 
-let lastIndicator: { y: number; height: number } | null = null;
-
-function useNavIndicator() {
-  const navRef = useRef<HTMLElement>(null);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-  const { pathname } = useLocation();
-
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    const indicator = indicatorRef.current;
-    if (!nav || !indicator) return;
-    const active = nav.querySelector<HTMLElement>(".sidebar__link.is-active");
-    if (!active) {
-      gsap.to(indicator, { autoAlpha: 0, duration: dur(DURATION.base), ease: EASE.in, overwrite: true });
-      return;
-    }
-    const target = { y: active.offsetTop, height: active.offsetHeight };
-    const from = lastIndicator;
-    lastIndicator = target;
-    if (from && (from.y !== target.y || from.height !== target.height)) {
-      gsap.fromTo(
-        indicator,
-        { ...from, autoAlpha: 1 },
-        { ...target, autoAlpha: 1, duration: dur(DURATION.slow), ease: EASE.inOut, overwrite: true },
-      );
-    } else {
-      gsap.set(indicator, { ...target, autoAlpha: 1, overwrite: true });
-    }
-  }, [pathname]);
-
-  return { navRef, indicatorRef };
-}
+const SIDEBAR_TREE_W = 216;
 
 export function Sidebar() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const { navRef, indicatorRef } = useNavIndicator();
+  const { pathname } = useLocation();
+  const tree = navTreeFor(user?.role);
 
   return (
     <div className="shell__sidebar-inner">
@@ -57,24 +26,16 @@ export function Sidebar() {
 
       {user?.role !== "TEACHER" && <SidebarSearch />}
 
-      <nav ref={navRef} className="sidebar__nav" aria-label="Navegação principal">
-        <span ref={indicatorRef} className="sidebar__indicator" aria-hidden="true" />
-        {navItemsFor(user?.role, "desktop").map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) => `sidebar__link${isActive ? " is-active" : ""}`}
-          >
-            {({ isActive }) => (
-              <>
-                <Icon size={20} weight={isActive ? "duotone" : "regular"} />
-                {label}
-              </>
-            )}
-          </NavLink>
-        ))}
-      </nav>
+      <BranchedMenu
+        className="sidebar__tree"
+        aria-label="Navegação principal"
+        items={tree}
+        active={activeNavValue(tree, pathname)}
+        defaultOpen={tree.map((node, i) => ("children" in node ? i : -1)).filter((i) => i >= 0)}
+        width={SIDEBAR_TREE_W}
+        rowHeight={38}
+        fontSize={14}
+      />
 
       <button
         type="button"

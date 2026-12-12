@@ -1,5 +1,5 @@
 import { Rows, SquaresFour } from "@phosphor-icons/react";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import type { Catalog, CategoryRef } from "../../api/catalog";
 import { useAuth } from "../../auth/useAuth";
@@ -7,6 +7,8 @@ import { CatalogCard, LEVEL_ICON, learnPath, plural } from "../../components/Cat
 import { CategoryBadge } from "../../components/CategoryBadge";
 import { categoryStyle } from "../../components/categories";
 import { FormErrors } from "../../components/FormErrors";
+import { GradualBlur } from "../../components/GradualBlur";
+import { JellyRadio, type JellyRadioItem } from "../../components/JellyRadio";
 import { type Level } from "../../components/LevelShape";
 import { StaggerList } from "../../components/StaggerList";
 import { useCatalog } from "../../hooks/useCatalog";
@@ -14,6 +16,9 @@ import { AppShell } from "../../layout/AppShell";
 import { readStorage, writeStorage } from "../../lib/storage";
 import { groupByCategory } from "../../lib/search";
 import { EmptyState, LoadingState } from "../../components/StateViews";
+
+/** Valor do chip "Todas" (slugs de categoria nunca têm sublinhados duplos). */
+const ALL = "__todas__";
 
 type Item = {
   id: string;
@@ -186,31 +191,57 @@ function CategoryChips({
   selected: string | null;
   onSelect: (slug: string | null) => void;
 }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Mantém o chip escolhido à vista quando a fileira rola (no celular ela quase sempre rola).
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    const chip = scroller?.querySelector<HTMLElement>('[data-on="true"]');
+    if (!scroller || !chip) return;
+    const left = chip.offsetLeft - (scroller.clientWidth - chip.offsetWidth) / 2;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scroller.scrollTo({ left: Math.max(0, left), behavior: reduce ? "auto" : "smooth" });
+  }, [selected]);
+
+  const items: JellyRadioItem[] = [
+    {
+      value: ALL,
+      label: (
+        <>
+          Todas <span className="jelly-radio__count">{total}</span>
+        </>
+      ),
+      ariaLabel: `Todas (${total})`,
+    },
+    ...categories.map(({ category, count }) => {
+      const style = categoryStyle(category);
+      const Icon = style.icon;
+      return {
+        value: category.slug,
+        icon: <Icon size={16} weight="duotone" aria-hidden="true" />,
+        label: (
+          <>
+            {category.name} <span className="jelly-radio__count">{count}</span>
+          </>
+        ),
+        ariaLabel: `${category.name} (${count})`,
+        style: { "--cat": style.color, "--cat-bg": style.bg } as CSSProperties,
+      };
+    }),
+  ];
+
   return (
-    <div className="filter-chips" role="group" aria-label="Filtrar por categoria">
-      <button type="button" className="filter-chip" aria-pressed={selected === null} onClick={() => onSelect(null)}>
-        Todas
-        <span className="filter-chip__count">{total}</span>
-      </button>
-      {categories.map(({ category, count }) => {
-        const style = categoryStyle(category);
-        const Icon = style.icon;
-        const active = selected === category.slug;
-        return (
-          <button
-            key={category.slug}
-            type="button"
-            className="filter-chip filter-chip--category"
-            aria-pressed={active}
-            onClick={() => onSelect(active ? null : category.slug)}
-            style={{ "--cat": style.color, "--cat-bg": style.bg } as CSSProperties}
-          >
-            <Icon size={16} weight="duotone" aria-hidden="true" />
-            {category.name}
-            <span className="filter-chip__count">{count}</span>
-          </button>
-        );
-      })}
+    <div className="category-radio">
+      <div ref={scrollRef} className="category-radio__scroll">
+        <JellyRadio
+          ariaLabel="Filtrar por categoria"
+          items={items}
+          value={selected ?? ALL}
+          onChange={(value) => onSelect(value === ALL ? null : value)}
+        />
+      </div>
+      <GradualBlur position="left" width="2rem" strength={1} layers={5} autoHide zIndex={2} />
+      <GradualBlur position="right" width="2rem" strength={1} layers={5} autoHide zIndex={2} />
     </div>
   );
 }

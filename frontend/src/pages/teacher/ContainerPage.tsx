@@ -5,6 +5,7 @@ import { adminApi, type AdminContainer, type ContainerKind } from "../../api/adm
 import { LEVEL_ICON } from "../../components/CatalogCard";
 import { categoryStyle } from "../../components/categories";
 import { FormErrors } from "../../components/FormErrors";
+import { GradualBlur } from "../../components/GradualBlur";
 import { LevelShape } from "../../components/LevelShape";
 import { SegmentedTabs } from "../../components/SegmentedTabs";
 import { EmptyState, LoadingState } from "../../components/StateViews";
@@ -190,6 +191,16 @@ function ContainerList({
           })}
         </div>
       </div>
+      <GradualBlur
+        position="bottom"
+        height="3.5rem"
+        strength={1.2}
+        layers={6}
+        autoHide
+        zIndex={2}
+        tint="color-mix(in srgb, var(--panel) 80%, transparent)"
+        style={{ left: -16, right: -16 }}
+      />
     </div>
   );
 }

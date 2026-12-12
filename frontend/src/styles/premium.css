@@ -173,11 +173,6 @@ label .input-wrap {
   box-shadow: var(--shadow-md), var(--glass-highlight);
 }
 
-.sidebar__indicator {
-  background: var(--glass-strong);
-  box-shadow: var(--shadow-sm), var(--glass-highlight);
-}
-
 .back-button {
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(12px);
@@ -586,9 +581,39 @@ label .input-wrap {
     padding: 36px 36px 28px;
   }
 }
+/* O vidro do card fica num ::before. Assim o card não vira "raiz de backdrop" e o GradualBlur
+   da rolagem desfoca o que está atrás de verdade (sem isso ele só enxerga o fundo do card e vira uma faixa clara). */
+.auth__card.glass-panel {
+  position: relative;
+  z-index: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.auth__card.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  pointer-events: none;
+}
 /* No escuro o gradiente é mais vivo que o card: vidro um pouco mais denso para manter o contraste. */
-[data-theme="dark"] .auth__card {
+[data-theme="dark"] .auth__card.glass-panel::before {
   background: var(--glass-strong);
+}
+/* Moldura da rolagem: segura o desfoque das bordas (GradualBlur) por cima do conteúdo. */
+.auth__card-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* folga para o anel de foco dos campos não ser cortado pela rolagem */
+  margin: -6px -10px -6px -6px;
 }
 .auth__card-body {
   flex: 1 1 auto;
@@ -598,34 +623,9 @@ label .input-wrap {
   gap: 22px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* folga para o anel de foco dos campos não ser cortado pela rolagem */
-  margin: -6px -10px -6px -6px;
   padding: 6px 10px 6px 6px;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--text-muted) 35%, transparent) transparent;
-}
-/* Esmaece a borda de baixo enquanto ainda há conteúdo para rolar (só quando há rolagem). */
-@property --auth-fade {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@supports (animation-timeline: scroll()) {
-  .auth__card-body {
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--auth-fade)), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--auth-fade)), transparent);
-    animation: auth-scroll-fade linear both;
-    animation-timeline: scroll(self);
-  }
-}
-@keyframes auth-scroll-fade {
-  0%,
-  85% {
-    --auth-fade: 40px;
-  }
-  100% {
-    --auth-fade: 0px;
-  }
 }
 .auth__card-body::-webkit-scrollbar {
   width: 6px;
@@ -930,4 +930,102 @@ label .input-wrap {
 [data-theme="dark"] .level--course,
 [data-theme="dark"] .level--module {
   box-shadow: inset 0 1px 0 rgba(230, 226, 218, 0.06);
+}
+
+/* ---------- Filtro de categorias (JellyRadio + GradualBlur) ---------- */
+
+.category-radio {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: -8px 0 -8px -12px;
+}
+.category-radio__scroll {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.category-radio__scroll::-webkit-scrollbar {
+  display: none;
+}
+.category-radio .jelly-radio {
+  --jr-active: var(--brand-gradient);
+  padding-left: 12px;
+}
+.category-radio .jelly-radio__icon svg {
+  color: var(--cat, currentColor);
+}
+.category-radio .jelly-radio__chip[style*="--cat"] {
+  --jr-active: var(--cat-bg);
+  --jr-active-text: var(--cat);
+}
+.category-radio .jelly-radio__chip[style*="--cat"][data-on="true"] .jelly-radio__skin {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat) 35%, transparent), var(--shadow-sm);
+}
+[data-theme="dark"] .category-radio .jelly-radio__chip[style*="--cat"] {
+  --jr-active: color-mix(in srgb, var(--cat) 18%, transparent);
+  --jr-active-text: color-mix(in oklab, var(--cat) 40%, #e6e2da);
+}
+.jelly-radio__count {
+  min-width: 22px;
+  height: 22px;
+  margin-right: -8px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+.jelly-radio__chip[data-on="true"] .jelly-radio__count {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+}
+
+/* ---------- Barra de formatação do editor de Markdown (com WarmTooltip) ---------- */
+
+.md-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -4px;
+}
+.md-toolbar__group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface-sunken) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.md-toolbar__btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+.md-toolbar__btn:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.md-toolbar__btn:active {
+  transform: scale(0.94);
+}
+.md-toolbar__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }

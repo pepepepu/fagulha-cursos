@@ -1,6 +1,7 @@
 import { Rows, SidebarSimple } from "@phosphor-icons/react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "../auth/useAuth";
+import { GradualBlur } from "../components/GradualBlur";
 import { IconButton } from "../components/IconButton";
 import { DESKTOP_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { DURATION, dur, EASE, gsap, useGSAP } from "../lib/motion";
@@ -13,6 +14,14 @@ import { useStudyModes } from "./StudyModesContext";
 
 const SIDEBAR_W = 248;
 const LIST_W = 384;
+/* O desfoque da trilha acompanha o painel arredondado (que fica 12px acima do fundo da coluna). */
+const LIST_BLUR_STYLE = {
+  bottom: 13,
+  left: 1,
+  right: 1,
+  borderBottomLeftRadius: "var(--radius-xl)",
+  borderBottomRightRadius: "var(--radius-xl)",
+};
 
 type MobilePane = "list" | "content";
 
@@ -130,6 +139,18 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
             >
               {list}
             </div>
+            {listScroll === "panel" && (
+              <GradualBlur
+                position="bottom"
+                height="3.5rem"
+                strength={1.2}
+                layers={6}
+                autoHide
+                zIndex={2}
+                tint="color-mix(in srgb, var(--panel) 80%, transparent)"
+                style={LIST_BLUR_STYLE}
+              />
+            )}
           </section>
         )}
 
@@ -159,6 +180,7 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
           <div className="shell__main-scroll scroll-area" id="conteudo">
             {children}
           </div>
+          <GradualBlur position="bottom" height="4.5rem" strength={1.4} layers={6} autoHide zIndex={5} />
           <div ref={setFooterSlot} className="shell__footer-slot no-print" />
         </main>
 
