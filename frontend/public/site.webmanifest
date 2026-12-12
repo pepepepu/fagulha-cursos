@@ -1,6 +1,6 @@
 {
-  "name": "eLUX - Cursos",
-  "short_name": "eLUX",
+  "name": "fagulha",
+  "short_name": "fagulha",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ece8e1",
-  "background_color": "#1b1a21",
+  "theme_color": "#393636",
+  "background_color": "#393636",
   "display": "standalone"
 }

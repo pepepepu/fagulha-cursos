@@ -114,7 +114,7 @@
   align-items: center;
   gap: 7px;
   font-size: var(--wt-font);
-  font-weight: 500;
+  font-weight: var(--fw-label);
   line-height: 1.2;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -131,7 +131,7 @@
   color: color-mix(in srgb, var(--wt-ink) 78%, transparent);
   font-family: inherit;
   font-size: 0.86em;
-  font-weight: 500;
+  font-weight: var(--fw-label);
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }

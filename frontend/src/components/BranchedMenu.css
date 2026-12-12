@@ -71,7 +71,7 @@
   color: var(--bm-muted);
   font: inherit;
   font-size: calc(var(--bm-font) + 1px);
-  font-weight: 600;
+  font-weight: var(--fw-subtitle);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -167,7 +167,7 @@
   background: none;
   color: var(--bm-muted);
   font: inherit;
-  font-weight: 500;
+  font-weight: var(--fw-label);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -185,7 +185,7 @@
 
 .branched-menu__item[data-active] {
   color: var(--bm-accent);
-  font-weight: 650;
+  font-weight: var(--fw-subtitle);
 }
 
 .branched-menu__icon {

@@ -45,6 +45,15 @@
   line-height: 1.25;
   margin-top: 1.8em;
 }
+/* Pesos fixos da leitura: não acompanham os pesos leves da interface. */
+.prose h1,
+.prose h2 {
+  font-weight: 700;
+}
+.prose h3,
+.prose h4 {
+  font-weight: 600;
+}
 .prose h1 {
   font-size: 2rem;
   margin-top: 0;
@@ -62,7 +71,7 @@
 }
 
 .prose a {
-  color: var(--accent);
+  color: var(--link);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }

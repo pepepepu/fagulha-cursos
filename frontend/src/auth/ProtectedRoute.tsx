@@ -18,7 +18,7 @@ export function ProtectedRoute({ children, roles }: Props) {
   if (loading) {
     return (
       <div className="auth">
-        <LoadingState label="Abrindo o e-lux…" />
+        <LoadingState label="Abrindo a Fagulha…" />
       </div>
     );
   }

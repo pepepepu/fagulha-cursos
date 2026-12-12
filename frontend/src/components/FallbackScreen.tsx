@@ -43,7 +43,7 @@ export function FallbackScreen({ code, title, description, icon, actions, detail
       {!inline && (
         <a href="#/" className="auth__logo fallback__logo">
           <LogoMark />
-          e-lux
+          Fagulha
         </a>
       )}
 

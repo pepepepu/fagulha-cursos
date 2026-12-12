@@ -1,16 +1,67 @@
+/* Switzer (Fontshare, Indian Type Foundry), auto-hospedada. Só os pesos que a interface usa. */
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer/Switzer-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer/Switzer-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer/Switzer-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer/Switzer-Semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer/Switzer-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Switzer";
+  src: url("/fonts/switzer/Switzer-BoldItalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 /*
- * Paleta "Linho & Tinta"
- * Pensada para longas sessões de leitura: nada de branco puro, nada de preto
- * puro, saturação baixa. O claro é um papel de linho quente com acento
- * pervinca; o escuro é um grafite arroxeado (nunca #000) com texto creme.
+ * Paleta "Fagulha"
+ * Claro: papel quente (#F9F8F6) com laranja de destaque; escuro: carvão quente (#121110).
+ * Regra: nenhum elemento usa preto absoluto (#000) nem branco absoluto (#FFF).
+ * Texto: tons quentes da própria paleta (nada de preto extremo).
+ * Tipografia: títulos em serifada clássica (Times New Roman) e o resto em Switzer
+ * (auto-hospedada em /fonts/switzer, licença Fontshare FFL).
  */
 :root {
   color-scheme: light;
 
-  /* Interface: Schibsted Grotesk (UI) + Fraunces (títulos de destaque). */
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-heading: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  /* Títulos e marca: serifada clássica. Interface (labels, subtítulos, corpo): Switzer. */
+  --font-display: "Times New Roman", Times, "Liberation Serif", "Tinos", serif;
+  --font-heading: "Switzer", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Switzer", ui-sans-serif, system-ui, sans-serif;
+  /* Pesos leves: nada acima de 500. Os títulos serifados ficam no regular. */
+  --fw-body: 400;
+  --fw-label: 500;
+  --fw-subtitle: 500;
+  --fw-title: 400;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   /* Leitura das aulas (Markdown): mantida exatamente como antes. */
   --font-read: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
@@ -30,131 +81,187 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* power4.out */
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45); /* power2.in */
   --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1); /* power3.inOut */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* back.out(1.7) */
   --dur-fast: 160ms;
   --dur-base: 260ms;
   --dur-slow: 420ms;
   --dur-enter: 550ms;
 
-  --ink: #26242e;
-  --paper: #f5f2ec;
-  --bg: #ece8e1;
-  --panel: #e5e0d7;
-  --surface: #f5f2ec;
-  --surface-sunken: #e4dfd5;
-  --text: #2a2833;
-  --text-muted: #5b5866;
-  --text-subtle: #767280;
-  --border: rgba(42, 40, 51, 0.09);
-  --border-strong: rgba(42, 40, 51, 0.16);
+  /* ---------- Paleta semântica (tema claro) ----------
+     Valores-base definidos no design; os "-strong" são a mesma cor escurecida o mínimo
+     para passar no WCAG AA (4.5:1) como texto pequeno sobre o fundo e as superfícies.
+     Os "--on-*" são a cor do texto sobre um fundo daquela cor (todos >= 4.5:1). */
+  --color-bg: #f9f8f6;
+  --color-surface: #f1efea;
+  --color-text: #2e2a26; /* grafite quente: 13.4:1 no fundo, sem o peso do quase-preto */
+  --color-text-muted: #6b6760;
+  --color-primary: #e84a27;
+  --color-primary-strong: #b33c22;
+  --color-on-primary: #25140d; /* brasa escura: 4.6:1 (texto claro sobre esse laranja dá só 3.6:1) */
+  --color-secondary: #d97706;
+  --color-secondary-strong: #96550a;
+  --color-on-secondary: #25140d; /* 5.6:1 */
+  --color-support: #2563eb;
+  --color-support-strong: #235cd7;
+  --color-on-support: #f9f8f6; /* 4.9:1 */
+  --color-success: #15803d;
+  --color-success-strong: #157438;
+  --color-on-success: #f9f8f6; /* 4.7:1 */
+  --color-danger: #b42318;
+  --color-on-danger: #f9f8f6; /* 6.2:1 */
 
-  --shadow-sm: 0 1px 2px rgba(42, 40, 51, 0.05), 0 1px 1px rgba(42, 40, 51, 0.03);
-  --shadow-md: 0 18px 36px -20px rgba(52, 46, 70, 0.32), 0 2px 6px -2px rgba(42, 40, 51, 0.06);
-  --shadow-lg: 0 40px 80px -32px rgba(52, 46, 70, 0.38), 0 6px 18px -8px rgba(42, 40, 51, 0.1);
+  /* ---------- Aliases usados pelos componentes ---------- */
+  --ink: #2e2a26;
+  --paper: #f9f8f6;
+  --bg: var(--color-bg);
+  --panel: #f4f2ee;
+  --surface: var(--color-surface);
+  --surface-sunken: #ece9e3;
+  --text: var(--color-text);
+  --text-muted: var(--color-text-muted);
+  --text-subtle: var(--color-text-muted);
+  --border: rgba(107, 103, 96, 0.2);
+  --border-strong: rgba(107, 103, 96, 0.34);
 
-  --glass-bg: rgba(245, 242, 236, 0.66);
-  --glass-strong: rgba(245, 242, 236, 0.78);
-  --glass-border: rgba(255, 253, 248, 0.55);
-  --glass-edge: rgba(42, 40, 51, 0.08);
-  --glass-shadow: 0 16px 40px -20px rgba(52, 46, 70, 0.35);
-  --glass-highlight: inset 0 1px 0 rgba(255, 253, 248, 0.7);
+  --shadow-sm: 0 1px 2px rgba(20, 19, 18, 0.06), 0 1px 1px rgba(20, 19, 18, 0.03);
+  --shadow-md: 0 18px 36px -20px rgba(20, 19, 18, 0.24), 0 2px 6px -2px rgba(20, 19, 18, 0.06);
+  --shadow-lg: 0 40px 80px -32px rgba(20, 19, 18, 0.3), 0 6px 18px -8px rgba(20, 19, 18, 0.1);
 
-  --brand: #5e65ae;
-  --brand-hover: #545ba3;
-  --brand-ink: #f5f2ec;
-  --brand-gradient: linear-gradient(135deg, #6a70b8 0%, #5e65ae 45%, #7d6aa8 100%);
-  --accent: #4e5598;
-  --accent-soft: rgba(94, 101, 174, 0.12);
-  --accent-border: rgba(94, 101, 174, 0.34);
-  --focus-ring: 0 0 0 3px rgba(94, 101, 174, 0.32);
+  --glass-bg: rgba(241, 239, 234, 0.7);
+  --glass-strong: rgba(241, 239, 234, 0.82);
+  --glass-border: rgba(249, 248, 246, 0.6);
+  --glass-edge: rgba(20, 19, 18, 0.07);
+  --glass-shadow: 0 16px 40px -20px rgba(20, 19, 18, 0.28);
+  --glass-highlight: inset 0 1px 0 rgba(249, 248, 246, 0.75);
 
-  /* Tons de apoio para gradientes e ambientes (sempre dessaturados). */
-  --hue-lilac: #b9b3df;
-  --hue-rose: #dcb1a8;
-  --hue-sage: #aec3a7;
-  --hue-peach: #e8cda9;
+  --brand: var(--color-primary);
+  --brand-hover: #ea5f40;
+  --brand-ink: var(--color-on-primary);
+  --brand-gradient: linear-gradient(135deg, #ee5d39 0%, #e84a27 55%, #e45a22 100%);
+  --accent: var(--color-primary-strong);
+  --accent-soft: rgba(232, 74, 39, 0.1);
+  --accent-border: rgba(232, 74, 39, 0.34);
+  --link: var(--color-support);
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.35);
 
-  --primary: #2a2833;
-  --primary-text: #f5f2ec;
+  --secondary: var(--color-secondary);
+  --secondary-strong: var(--color-secondary-strong);
+  --secondary-ink: var(--color-on-secondary);
+  --secondary-soft: rgba(217, 119, 6, 0.12);
 
-  --success: #3e6b4c;
-  --success-solid: #5e9270;
-  --success-ink: #f3f6f0;
-  --success-soft: rgba(94, 146, 112, 0.14);
-  --locked: #9a96a3;
-  --locked-soft: #e4dfd5;
-  --danger: #a04f47;
-  --danger-solid: #b0625a;
-  --danger-soft: rgba(160, 79, 71, 0.1);
+  /* Tons de apoio para gradientes e ambientes (derivados da paleta, bem claros). */
+  --hue-lilac: #f6cfc2;
+  --hue-rose: #f4d6b8;
+  --hue-sage: #c9e2cf;
+  --hue-peach: #f7e3bd;
 
-  --scrollbar: rgba(42, 40, 51, 0.16);
-  --code-bg: #e9e4db;
-  --code-text: #2a2833;
+  --primary: var(--color-text);
+  --primary-text: var(--color-bg);
+
+  --success: var(--color-success-strong);
+  --success-solid: var(--color-success);
+  --success-ink: var(--color-on-success);
+  --success-soft: rgba(21, 128, 61, 0.12);
+  --locked: #8e8a83;
+  --locked-soft: #ece9e3;
+  --danger: var(--color-danger);
+  --danger-solid: var(--color-danger);
+  --danger-soft: rgba(180, 35, 24, 0.09);
+
+  --scrollbar: rgba(107, 103, 96, 0.3);
+  --code-bg: #ece9e3;
+  --code-text: var(--color-text);
 
   --ambient:
-    radial-gradient(48vw 40vh at 8% -6%, rgba(185, 179, 223, 0.32), transparent 70%),
-    radial-gradient(42vw 36vh at 104% 8%, rgba(220, 177, 168, 0.22), transparent 70%),
-    radial-gradient(50vw 40vh at 70% 110%, rgba(174, 195, 167, 0.2), transparent 70%);
+    radial-gradient(48vw 40vh at 8% -6%, rgba(232, 74, 39, 0.1), transparent 70%),
+    radial-gradient(42vw 36vh at 104% 8%, rgba(217, 119, 6, 0.09), transparent 70%),
+    radial-gradient(50vw 40vh at 70% 110%, rgba(37, 99, 235, 0.05), transparent 70%);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --ink: #1b1a21;
-  --paper: #e6e2da;
-  --bg: #1b1a21;
-  --panel: #211f28;
-  --surface: #28262f;
-  --surface-sunken: #1f1d25;
-  --text: #e6e2da;
-  --text-muted: #a9a4b2;
-  --text-subtle: #8a8594;
-  --border: rgba(230, 226, 218, 0.08);
-  --border-strong: rgba(230, 226, 218, 0.14);
+  --color-bg: #121110;
+  --color-surface: #1c1b19;
+  --color-text: #dcd8d0; /* 13.3:1, um pouco abaixo do #EAE7E1 para não ofuscar */
+  --color-text-muted: #9c978e;
+  --color-primary: #ff6542;
+  --color-primary-strong: #ff6542; /* já passa no AA no escuro (5.9:1 na superfície) */
+  --color-on-primary: #1c1916; /* 5.9:1 */
+  --color-secondary: #fbbf24;
+  --color-secondary-strong: #fbbf24;
+  --color-on-secondary: #1c1916; /* 10.3:1 */
+  --color-support: #60a5fa;
+  --color-support-strong: #60a5fa;
+  --color-on-support: #1c1916; /* 6.8:1 */
+  --color-success: #4ade80;
+  --color-success-strong: #4ade80;
+  --color-on-success: #1c1916; /* 9.9:1 */
+  --color-danger: #f87171;
+  --color-on-danger: #1c1916; /* 6.2:1 */
 
-  --shadow-sm: 0 1px 2px rgba(10, 9, 14, 0.4);
-  --shadow-md: 0 18px 38px -18px rgba(10, 9, 14, 0.75);
-  --shadow-lg: 0 40px 90px -30px rgba(10, 9, 14, 0.85);
+  --ink: #1c1916;
+  --paper: #dcd8d0;
+  --bg: var(--color-bg);
+  --panel: #171614;
+  --surface: var(--color-surface);
+  --surface-sunken: #161513;
+  --text: var(--color-text);
+  --text-muted: var(--color-text-muted);
+  --text-subtle: var(--color-text-muted);
+  --border: rgba(156, 151, 142, 0.16);
+  --border-strong: rgba(156, 151, 142, 0.28);
 
-  --glass-bg: rgba(40, 38, 47, 0.6);
-  --glass-strong: rgba(40, 38, 47, 0.78);
-  --glass-border: rgba(230, 226, 218, 0.09);
-  --glass-edge: rgba(230, 226, 218, 0.06);
-  --glass-shadow: 0 18px 44px -18px rgba(10, 9, 14, 0.8);
-  --glass-highlight: inset 0 1px 0 rgba(230, 226, 218, 0.06);
+  --shadow-sm: 0 1px 2px rgba(8, 7, 6, 0.45);
+  --shadow-md: 0 18px 38px -18px rgba(8, 7, 6, 0.75);
+  --shadow-lg: 0 40px 90px -30px rgba(8, 7, 6, 0.85);
 
-  --brand: #a3a9e6;
-  --brand-hover: #b1b6ec;
-  --brand-ink: #1b1a21;
-  --brand-gradient: linear-gradient(135deg, #b0b5ec 0%, #a3a9e6 45%, #b8a6d8 100%);
-  --accent: #b9beee;
-  --accent-soft: rgba(163, 169, 230, 0.13);
-  --accent-border: rgba(163, 169, 230, 0.38);
-  --focus-ring: 0 0 0 3px rgba(163, 169, 230, 0.35);
+  --glass-bg: rgba(28, 27, 25, 0.66);
+  --glass-strong: rgba(28, 27, 25, 0.82);
+  --glass-border: rgba(234, 231, 225, 0.09);
+  --glass-edge: rgba(234, 231, 225, 0.06);
+  --glass-shadow: 0 18px 44px -18px rgba(8, 7, 6, 0.8);
+  --glass-highlight: inset 0 1px 0 rgba(234, 231, 225, 0.06);
 
-  --hue-lilac: #5d5790;
-  --hue-rose: #7a5560;
-  --hue-sage: #4d6650;
-  --hue-peach: #7a6248;
+  --brand: var(--color-primary);
+  --brand-hover: #fd7252;
+  --brand-ink: var(--color-on-primary);
+  --brand-gradient: linear-gradient(135deg, #ff7452 0%, #ff6542 55%, #f9733a 100%);
+  --accent: var(--color-primary-strong);
+  --accent-soft: rgba(255, 101, 66, 0.12);
+  --accent-border: rgba(255, 101, 66, 0.4);
+  --link: var(--color-support);
+  --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.4);
 
-  --primary: #e6e2da;
-  --primary-text: #1b1a21;
+  --secondary: var(--color-secondary);
+  --secondary-strong: var(--color-secondary-strong);
+  --secondary-ink: var(--color-on-secondary);
+  --secondary-soft: rgba(251, 191, 36, 0.13);
 
-  --success: #9ccba9;
-  --success-solid: #6fa382;
-  --success-ink: #13201a;
-  --success-soft: rgba(111, 163, 130, 0.16);
-  --locked: #625e6c;
-  --locked-soft: rgba(169, 164, 178, 0.06);
-  --danger: #e3a39b;
-  --danger-solid: #c77f77;
-  --danger-soft: rgba(227, 163, 155, 0.1);
+  --hue-lilac: #5a2a1c;
+  --hue-rose: #4f3416;
+  --hue-sage: #1d4029;
+  --hue-peach: #4d3a12;
 
-  --scrollbar: rgba(230, 226, 218, 0.14);
-  --code-bg: #211f28;
-  --code-text: #e6e2da;
+  --primary: var(--color-text);
+  --primary-text: var(--color-bg);
+
+  --success: var(--color-success-strong);
+  --success-solid: var(--color-success);
+  --success-ink: var(--color-on-success);
+  --success-soft: rgba(74, 222, 128, 0.13);
+  --locked: #6a665f;
+  --locked-soft: rgba(156, 151, 142, 0.07);
+  --danger: var(--color-danger);
+  --danger-solid: var(--color-danger);
+  --danger-soft: rgba(248, 113, 113, 0.1);
+
+  --scrollbar: rgba(156, 151, 142, 0.24);
+  --code-bg: #171614;
+  --code-text: var(--color-text);
 
   --ambient:
-    radial-gradient(48vw 40vh at 8% -6%, rgba(93, 87, 144, 0.26), transparent 70%),
-    radial-gradient(42vw 36vh at 104% 8%, rgba(122, 85, 96, 0.16), transparent 70%),
-    radial-gradient(50vw 40vh at 70% 110%, rgba(77, 102, 80, 0.14), transparent 70%);
+    radial-gradient(48vw 40vh at 8% -6%, rgba(255, 101, 66, 0.1), transparent 70%),
+    radial-gradient(42vw 36vh at 104% 8%, rgba(251, 191, 36, 0.06), transparent 70%),
+    radial-gradient(50vw 40vh at 70% 110%, rgba(96, 165, 250, 0.05), transparent 70%);
 }

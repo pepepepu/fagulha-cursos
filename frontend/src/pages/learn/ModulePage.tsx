@@ -1,4 +1,4 @@
-import { ArrowRight, Stack } from "@phosphor-icons/react";
+import { ArrowRight, BookOpenText, Stack, Trophy } from "@phosphor-icons/react";
 import { Link, useNavigate, useParams } from "react-router";
 import { learnApi, type LearnModule } from "../../api/learn";
 import { CategoryBadges } from "../../components/CategoryBadge";
@@ -13,6 +13,9 @@ import { LoadingState } from "../../components/StateViews";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
 import { BackButton } from "../../components/BackButton";
+import { ListPane } from "../../components/ScrollPane";
+import { OverviewStat } from "../../components/OverviewStat";
+import { useOverviewEnter } from "../../hooks/useOverviewEnter";
 
 export function ModulePage() {
   const { id = "" } = useParams();
@@ -24,6 +27,7 @@ export function ModulePage() {
   return (
     <AppShell
       initialMobilePane="list"
+      listScroll="content"
       list={
         data ? (
           <TrackColumn
@@ -58,26 +62,31 @@ function TrackColumn({
   onOpen: (courseId: string) => void;
 }) {
   return (
-    <>
-      <div className="panel-header">
-        <div>
-          <span className="eyebrow">Trilha do módulo</span>
-          <h2>{title}</h2>
-        </div>
-      </div>
-      <div className="card stack" style={{ marginBottom: 18 }}>
-        <div className="course-card__meta">
-          <span>Progresso do módulo</span>
-          <span className="pill">{Math.round(ratio * 100)}%</span>
-        </div>
-        <ProgressBar value={ratio} label="Progresso do módulo" />
-      </div>
+    <ListPane
+      head={
+        <>
+          <div className="panel-header">
+            <div>
+              <span className="eyebrow">Trilha do módulo</span>
+              <h2>{title}</h2>
+            </div>
+          </div>
+          <div className="card stack">
+            <div className="course-card__meta">
+              <span>Progresso do módulo</span>
+              <span className="pill">{Math.round(ratio * 100)}%</span>
+            </div>
+            <ProgressBar value={ratio} label="Progresso do módulo" />
+          </div>
+        </>
+      }
+    >
       {courses.length === 0 ? (
         <p className="muted">Este módulo ainda não tem cursos publicados.</p>
       ) : (
         <TrackPath animationKey={moduleId} courses={courses} onSelect={onOpen} />
       )}
-    </>
+    </ListPane>
   );
 }
 
@@ -85,9 +94,10 @@ function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnr
   const { showList } = useShell();
   const current = data.courses.find((c) => c.id === data.currentCourseId);
   const p = data.progress;
+  const ref = useOverviewEnter<HTMLDivElement>(data.id);
 
   return (
-    <div className="page">
+    <div ref={ref} className="page page--choreo">
       <BackButton fallback="/modules">
         <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
           Ver trilha
@@ -121,18 +131,8 @@ function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnr
       )}
 
       <div className="stat-grid">
-        <div className="card">
-          <div className="section-card__title">
-            {p.completedCourses}/{p.totalCourses} cursos
-          </div>
-          <div className="section-card__desc">concluídos neste módulo</div>
-        </div>
-        <div className="card">
-          <div className="section-card__title">
-            {p.completedLessons}/{p.totalLessons} aulas
-          </div>
-          <div className="section-card__desc">estudadas</div>
-        </div>
+        <OverviewStat icon={Trophy} value={`${p.completedCourses}/${p.totalCourses} cursos`} label="concluídos neste módulo" />
+        <OverviewStat icon={BookOpenText} value={`${p.completedLessons}/${p.totalLessons} aulas`} label="estudadas" />
       </div>
 
       {!data.enrollment.isEnrolled ? null : current ? (

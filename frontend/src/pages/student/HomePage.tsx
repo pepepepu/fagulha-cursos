@@ -5,16 +5,19 @@ import {
   ClockCounterClockwise,
   GraduationCap,
   Lightning,
+  PlayCircle,
   SealCheck,
+  Sparkle,
   Stack,
+  Trophy,
 } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { learnApi, type DashboardCourse, type DashboardEnrollment } from "../../api/learn";
 import { useAuth } from "../../auth/useAuth";
 import { categoryStyle } from "../../components/categories";
 import { CategoryBadges } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
+import { HeroTrail } from "../../components/HeroTrail";
 import { LevelShape, type Level } from "../../components/LevelShape";
 import { ProgressBar, ProgressRing } from "../../components/Progress";
 import { StaggerList } from "../../components/StaggerList";
@@ -51,6 +54,28 @@ export function HomePage() {
               ? "Escolha o que você quer estudar e matricule-se para começar."
               : "Um passo de cada vez. Aqui está onde você parou."}
           </p>
+          {data && !noEnrollments && (
+            <HeroTrail
+              label="Seu caminho até aqui"
+              animationKey="dash-trail"
+              steps={[
+                { icon: SealCheck, label: "matrículas", value: data.stats.enrollments, done: data.stats.enrollments > 0 },
+                {
+                  icon: Lightning,
+                  label: "cursos em andamento",
+                  value: data.stats.inProgressCourses,
+                  done: data.stats.inProgressCourses > 0 || data.stats.completedCourses > 0,
+                },
+                {
+                  icon: BookOpenText,
+                  label: "aulas estudadas",
+                  value: data.stats.completedLessons,
+                  done: data.stats.completedLessons > 0,
+                },
+                { icon: Trophy, label: "cursos concluídos", value: data.stats.completedCourses, done: data.stats.completedCourses > 0 },
+              ]}
+            />
+          )}
         </header>
 
         {dash.error !== null && <FormErrors error={dash.error} onRetry={() => void dash.reload()} />}
@@ -72,26 +97,29 @@ export function HomePage() {
           </div>
         )}
 
-        {data && !noEnrollments && (
-          <StaggerList animationKey="dash-stats" className="stat-grid">
-            <Stat icon={<SealCheck size={22} weight="duotone" />} value={data.stats.enrollments} label="matrículas" />
-            <Stat icon={<Lightning size={22} weight="duotone" />} value={data.stats.inProgressCourses} label="cursos em andamento" />
-            <Stat icon={<CheckCircle size={22} weight="duotone" />} value={data.stats.completedCourses} label="cursos concluídos" />
-            <Stat icon={<BookOpenText size={22} weight="duotone" />} value={data.stats.completedLessons} label="aulas estudadas" />
-          </StaggerList>
-        )}
-
         {data && data.resume.length > 0 && (
           <section className="dash-section">
             <h2 className="dash-section__title">Continue de onde parou</h2>
             <StaggerList animationKey="dash-resume" className="resume-grid">
               {data.resume.map((r) => (
                 <Link key={r.courseId} to={`/learn/courses/${r.courseId}/${r.lesson.id}`} className="resume-card">
-                  <span className="eyebrow">{r.courseTitle}</span>
-                  <span className="resume-card__title">{r.lesson.title}</span>
+                  <span className="resume-card__head">
+                    <span className="resume-card__icon" aria-hidden="true">
+                      {r.isStarted ? <PlayCircle size={22} weight="duotone" /> : <Sparkle size={22} weight="duotone" />}
+                    </span>
+                    <span className="resume-card__heading">
+                      <span className="eyebrow">{r.courseTitle}</span>
+                      <span className="resume-card__title">{r.lesson.title}</span>
+                    </span>
+                  </span>
                   <ProgressBar value={r.completedLessons / Math.max(1, r.totalLessons)} label={`Progresso em ${r.courseTitle}`} />
-                  <span className="resume-card__cta">
-                    {r.isStarted ? "Retomar" : "Começar"} <ArrowRight size={16} weight="bold" />
+                  <span className="resume-card__foot">
+                    <span className="muted">
+                      {r.completedLessons}/{r.totalLessons} aulas
+                    </span>
+                    <span className="resume-card__cta">
+                      {r.isStarted ? "Retomar" : "Começar"} <ArrowRight size={16} weight="bold" />
+                    </span>
                   </span>
                 </Link>
               ))}
@@ -159,18 +187,6 @@ export function HomePage() {
         )}
       </div>
     </AppShell>
-  );
-}
-
-function Stat({ icon, value, label }: { icon: ReactNode; value: number; label: string }) {
-  return (
-    <div className="card stat">
-      <span className="section-card__icon">{icon}</span>
-      <div>
-        <div className="stat__value">{value}</div>
-        <div className="section-card__desc">{label}</div>
-      </div>
-    </div>
   );
 }
 

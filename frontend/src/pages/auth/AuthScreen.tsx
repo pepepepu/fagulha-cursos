@@ -5,6 +5,7 @@ import { safeRedirect } from "../../auth/redirect";
 import { useAuth } from "../../auth/useAuth";
 import { Grainient } from "../../components/Grainient";
 import { GradualBlur } from "../../components/GradualBlur";
+import { EDGE_BLUR } from "../../components/ScrollPane";
 import { IconButton } from "../../components/IconButton";
 import { PasswordInput } from "../../components/PasswordInput";
 import { LogoMark } from "../../layout/Logo";
@@ -31,13 +32,13 @@ const COPY: Record<Mode, { title: string; subtitle: string; submit: string; busy
 };
 
 /*
- * Cores do fundo Grainient, tiradas da paleta "Linho & Tinta" (styles/tokens.css).
+ * Cores do fundo Grainient, derivadas da paleta "Fagulha" (styles/tokens.css).
  * A primeira é o --bg de cada tema, para as bordas se fundirem à página; as demais
- * são lilás, periwinkle (marca), rosa e pêssego, em tons médios que deixam o card de vidro legível.
+ * são tons do laranja primário e do âmbar secundário, médios o bastante para o card de vidro seguir legível.
  */
 const GRAINIENT_COLORS: Record<"light" | "dark", string[]> = {
-  light: ["#ece8e1", "#cfc8e6", "#a9addc", "#d9b3ab", "#e8cda9"],
-  dark: ["#1b1a21", "#312d42", "#544f84", "#6e4f5b", "#8187c6"],
+  light: ["#f9f8f6", "#f7dccf", "#f1b39b", "#f4cf98", "#ea8a6b"],
+  dark: ["#121110", "#2a1912", "#5a2a1b", "#5f3e12", "#a8452d"],
 };
 
 const FEATURES = [
@@ -116,9 +117,9 @@ export function AuthScreen({ mode }: { mode: Mode }) {
       </div>
 
       <header className="auth__top">
-        <Link to="/login" className="auth__logo" aria-label="e-lux">
+        <Link to="/login" className="auth__logo" aria-label="Fagulha">
           <LogoMark />
-          <span>e-lux</span>
+          <span>Fagulha</span>
         </Link>
         <IconButton glass label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"} onClick={toggleTheme}>
           {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
@@ -231,8 +232,8 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                 </Link>
               </p>
             </div>
-            <GradualBlur position="top" height="2rem" strength={0.8} layers={5} autoHide zIndex={2} />
-            <GradualBlur position="bottom" height="3.5rem" strength={1} layers={6} autoHide zIndex={2} />
+            <GradualBlur position="top" {...EDGE_BLUR.top} autoHide zIndex={2} />
+            <GradualBlur position="bottom" {...EDGE_BLUR.bottom} autoHide zIndex={2} />
           </div>
         </div>
       </div>

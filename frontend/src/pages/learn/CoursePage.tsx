@@ -17,6 +17,8 @@ import { invalidateQueries } from "../../lib/queryCache";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
 import { BackButton } from "../../components/BackButton";
+import { ListPane } from "../../components/ScrollPane";
+import { useOverviewEnter } from "../../hooks/useOverviewEnter";
 
 export function CoursePage() {
   const { courseId = "", lessonId } = useParams();
@@ -38,6 +40,7 @@ export function CoursePage() {
   return (
     <AppShell
       initialMobilePane="content"
+      listScroll="content"
       list={
         data ? (
           <LessonColumn course={data} selectedId={lessonId} fromModule={fromModule} />
@@ -91,56 +94,60 @@ function LessonColumn({
   const backModule = course.modules.find((m) => m.module.id === fromModule) ?? course.modules[0];
 
   return (
-    <>
-      <div className="panel-header">
-        <div>
-          {backModule && (
-            <Link to={`/learn/modules/${backModule.module.id}`} className="back-link">
-              <ArrowLeft size={16} /> {backModule.module.title}
-            </Link>
-          )}
-          <h2>{course.title}</h2>
-        </div>
-      </div>
+    <ListPane
+      head={
+        <>
+          <div className="panel-header">
+            <div>
+              {backModule && (
+                <Link to={`/learn/modules/${backModule.module.id}`} className="back-link">
+                  <ArrowLeft size={16} /> {backModule.module.title}
+                </Link>
+              )}
+              <h2>{course.title}</h2>
+            </div>
+          </div>
 
-      <div className="card stack" style={{ marginBottom: 16 }}>
-        <div className="course-card__meta">
-          <span>{course.isCompleted ? "Curso concluído" : "Progresso do curso"}</span>
-          <span className="pill">
-            {course.completedLessons}/{course.totalLessons}
-          </span>
-        </div>
-        <ProgressBar value={ratio} label="Progresso do curso" />
-      </div>
-
-      <ol className="lesson-list">
-        {course.lessons.map((c) => (
-          <li key={c.id}>
-            {course.isAccessible ? (
-              <NavLink
-                to={`/learn/courses/${course.id}/${c.id}${query}`}
-                className="lesson-list__item"
-                aria-current={c.id === selectedId ? "page" : undefined}
-                data-done={c.isCompleted}
-                onClick={showContent}
-              >
-                {c.isCompleted ? <CheckCircle size={20} weight="fill" /> : <Circle size={20} />}
-                <span>
-                  {c.position}. {c.title}
-                </span>
-              </NavLink>
-            ) : (
-              <span className="lesson-list__item" aria-disabled="true">
-                <Lock size={18} weight="duotone" />
-                <span>
-                  {c.position}. {c.title}
-                </span>
+          <div className="card stack">
+            <div className="course-card__meta">
+              <span>{course.isCompleted ? "Curso concluído" : "Progresso do curso"}</span>
+              <span className="pill">
+                {course.completedLessons}/{course.totalLessons}
               </span>
-            )}
-          </li>
-        ))}
-      </ol>
-    </>
+            </div>
+            <ProgressBar value={ratio} label="Progresso do curso" />
+          </div>
+        </>
+      }
+    >
+        <ol className="lesson-list">
+          {course.lessons.map((c) => (
+            <li key={c.id}>
+              {course.isAccessible ? (
+                <NavLink
+                  to={`/learn/courses/${course.id}/${c.id}${query}`}
+                  className="lesson-list__item"
+                  aria-current={c.id === selectedId ? "page" : undefined}
+                  data-done={c.isCompleted}
+                  onClick={showContent}
+                >
+                  {c.isCompleted ? <CheckCircle size={20} weight="fill" /> : <Circle size={20} />}
+                  <span>
+                    {c.position}. {c.title}
+                  </span>
+                </NavLink>
+              ) : (
+                <span className="lesson-list__item" aria-disabled="true">
+                  <Lock size={18} weight="duotone" />
+                  <span>
+                    {c.position}. {c.title}
+                  </span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+    </ListPane>
   );
 }
 
@@ -162,8 +169,9 @@ function CourseLanding({
   backTo: UpTarget;
   onEnrollmentChange: () => void;
 }) {
+  const ref = useOverviewEnter<HTMLDivElement>(course.id);
   return (
-    <div className="page">
+    <div ref={ref} className="page page--choreo">
       <BackButton fallback={backTo.to} />
       <header className="course-header" style={{ margin: 0 }}>
         <LevelShape level="course" icon={BookOpenText} size={56} category={course.categories[0]} />

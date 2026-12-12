@@ -25,20 +25,11 @@
   align-items: center;
   gap: 10px;
   padding: 4px 10px 22px;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 1.35rem;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-weight: var(--fw-title);
+  font-size: 1.5rem;
+  letter-spacing: 0;
   text-decoration: none;
-}
-.sidebar__logo-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: var(--brand);
-  color: var(--brand-ink);
 }
 
 /* Navegação principal em árvore (components/BranchedMenu). */
@@ -60,7 +51,7 @@
   color: var(--text-muted);
   text-decoration: none;
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   font-size: 0.94rem;
   transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
@@ -93,7 +84,7 @@
   display: grid;
   place-items: center;
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: var(--fw-subtitle);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -104,7 +95,7 @@
 }
 .sidebar__profile-name {
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--fw-subtitle);
   font-size: 0.9rem;
   white-space: nowrap;
   overflow: hidden;
@@ -229,7 +220,7 @@
   background: transparent;
   text-align: left;
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   font-size: 0.9rem;
 }
 .dock__menu button:hover {
@@ -267,7 +258,7 @@
 .pomodoro__time {
   font-family: var(--font-mono);
   font-size: 2.6rem;
-  font-weight: 600;
+  font-weight: var(--fw-subtitle);
   font-variant-numeric: tabular-nums;
   text-align: center;
   letter-spacing: -0.02em;
@@ -493,7 +484,7 @@
 }
 .toast__text strong {
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--fw-subtitle);
 }
 .toast__text span {
   color: var(--text-muted);
@@ -527,13 +518,22 @@
   gap: 12px;
   padding-bottom: 14px;
 }
-.list-pane__body {
+/* A área rolável fica num invólucro próprio para os desfoques (topo e rodapé)
+   acompanharem só a lista, sem cobrir o cabeçalho fixo. */
+.list-pane__scroll {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   margin-inline: -16px;
-  padding: 2px 16px 24px;
+}
+.list-pane__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 16px 28px;
 }
 .list-pane__body .state-fill {
   min-height: 0;
@@ -562,7 +562,7 @@
   border: 1px solid var(--border);
   font-family: var(--font-heading);
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: var(--fw-label);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
@@ -597,7 +597,7 @@
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   font-size: 0.8rem;
   transition: color var(--dur-base) var(--ease-out);
 }
@@ -687,4 +687,39 @@
     right: 0 !important;
     border-radius: 0 !important;
   }
+}
+
+/* Páginas de listagem com cabeçalho fixo (components/ScrollPane → SplitPage):
+   a coluna principal deixa de rolar e só o corpo da página rola. */
+.shell__main-scroll:has(> .page--split) {
+  overflow: hidden;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+.page.page--split {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.page--split > .page__head {
+  flex: none;
+  display: grid;
+  gap: 18px;
+}
+.page__scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-inline: -14px;
+}
+.page__body {
+  height: 100%;
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  padding: 6px 14px 128px;
 }

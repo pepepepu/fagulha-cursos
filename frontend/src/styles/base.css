@@ -16,6 +16,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
+  font-weight: var(--fw-body);
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -23,6 +24,14 @@ body {
   transition: background-color var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out);
 }
 
+h1,
+h2 {
+  font-weight: var(--fw-title);
+}
+h3,
+h4 {
+  font-weight: var(--fw-subtitle);
+}
 h1,
 h2,
 h3,
@@ -32,9 +41,21 @@ h4 {
   line-height: 1.2;
   margin: 0;
 }
+/* Títulos na serifada (peso regular); h3/h4 seguem em Switzer. */
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.004em;
+}
 
 p {
   margin: 0;
+}
+
+/* Negrito leve: o padrão do navegador (700) pesa demais na Switzer. */
+strong,
+b {
+  font-weight: var(--fw-label);
 }
 
 a {
@@ -104,7 +125,7 @@ svg {
   border: 1px solid var(--border-strong);
   background: var(--surface);
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   font-size: 0.95rem;
   text-decoration: none;
   transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
@@ -199,7 +220,7 @@ a.btn.btn--primary:visited {
 }
 .field__label {
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--fw-label);
   font-size: 0.875rem;
   color: var(--text-muted);
 }
@@ -259,7 +280,7 @@ a.btn.btn--primary:visited {
   background: var(--panel);
   border: 1px solid var(--border);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: var(--fw-label);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
@@ -267,7 +288,7 @@ a.btn.btn--primary:visited {
 .eyebrow {
   font-family: var(--font-heading);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: var(--fw-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-subtle);

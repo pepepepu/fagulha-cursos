@@ -9,6 +9,7 @@ import { ColorPicker } from "../../components/teacher/ColorPicker";
 import { IconPicker } from "../../components/teacher/IconPicker";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
+import { SplitPage } from "../../components/ScrollPane";
 import { cleanText } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
 import { useConfirm } from "../../dialog/ConfirmContext";
@@ -56,22 +57,24 @@ export function CategoriesPage() {
 
   return (
     <AppShell>
-      <div className="page page--wide">
-        <header className="page-head">
-          <div>
-            <span className="eyebrow">Painel do professor</span>
-            <h1>Categorias</h1>
-            <p className="muted">
-              Formações e cursos podem ter até 3; módulos, até 5. A primeira escolhida define o ícone principal do item.
-            </p>
-          </div>
-          {!formOpen && (
-            <button type="button" className="btn btn--primary" onClick={openForm}>
-              <Plus size={18} weight="bold" /> Nova categoria
-            </button>
-          )}
-        </header>
-
+      <SplitPage
+        head={
+          <header className="page-head">
+            <div>
+              <span className="eyebrow">Painel do professor</span>
+              <h1>Categorias</h1>
+              <p className="muted">
+                Formações e cursos podem ter até 3; módulos, até 5. A primeira escolhida define o ícone principal do item.
+              </p>
+            </div>
+            {!formOpen && (
+              <button type="button" className="btn btn--primary" onClick={openForm}>
+                <Plus size={18} weight="bold" /> Nova categoria
+              </button>
+            )}
+          </header>
+        }
+      >
         {formOpen && (
           <form
             className="card stack"
@@ -140,7 +143,7 @@ export function CategoriesPage() {
             ))}
           </ul>
         </section>
-      </div>
+      </SplitPage>
     </AppShell>
   );
 }

@@ -2,6 +2,7 @@ import { Rows, SidebarSimple } from "@phosphor-icons/react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "../auth/useAuth";
 import { GradualBlur } from "../components/GradualBlur";
+import { EDGE_BLUR, EdgeBlurs } from "../components/ScrollPane";
 import { IconButton } from "../components/IconButton";
 import { DESKTOP_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { DURATION, dur, EASE, gsap, useGSAP } from "../lib/motion";
@@ -142,9 +143,7 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
             {listScroll === "panel" && (
               <GradualBlur
                 position="bottom"
-                height="3.5rem"
-                strength={1.2}
-                layers={6}
+                {...EDGE_BLUR.bottom}
                 autoHide
                 zIndex={2}
                 tint="color-mix(in srgb, var(--panel) 80%, transparent)"
@@ -180,7 +179,7 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
           <div className="shell__main-scroll scroll-area" id="conteudo">
             {children}
           </div>
-          <GradualBlur position="bottom" height="4.5rem" strength={1.4} layers={6} autoHide zIndex={5} />
+          <EdgeBlurs zIndex={5} />
           <div ref={setFooterSlot} className="shell__footer-slot no-print" />
         </main>
 

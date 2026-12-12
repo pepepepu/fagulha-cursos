@@ -18,6 +18,7 @@ export const stagger = (seconds: number) => (prefersReducedMotion() ? 0 : second
  *   power4.out    = cubic-bezier(0.22, 1, 0.36, 1)   → --ease-out
  *   power2.in     = cubic-bezier(0.55, 0, 1, 0.45)   → --ease-in
  *   power3.inOut  = cubic-bezier(0.76, 0, 0.24, 1)   → --ease-in-out
+ *   back.out(1.7) = cubic-bezier(0.34, 1.56, 0.64, 1) → --ease-pop
  * Regra: animar só transform e opacity sempre que possível.
  */
 export const EASE = {
@@ -29,6 +30,8 @@ export const EASE = {
   inOut: "power3.inOut",
   /** Loops ambientes (flutuar, pulsar). */
   ambient: "sine.inOut",
+  /** Pequeno "estalo" de chegada (ícones, marcos de trilha). */
+  pop: "back.out(1.7)",
 } as const;
 
 export const DURATION = {

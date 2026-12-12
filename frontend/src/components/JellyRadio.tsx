@@ -95,8 +95,9 @@ export function JellyRadio<T extends string>({
   size = "md",
   gap = 8,
   radius = 18,
-  swell = 0.2,
-  barge = 6,
+  /* Crescimento do chip escolhido: só um toque (era 0.2 = 20%). */
+  swell = 0.06,
+  barge = 2,
   shrink = 0.05,
   jelly = 1,
   bounce = 0.25,

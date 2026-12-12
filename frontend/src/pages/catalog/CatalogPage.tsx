@@ -8,6 +8,7 @@ import { CategoryBadge } from "../../components/CategoryBadge";
 import { categoryStyle } from "../../components/categories";
 import { FormErrors } from "../../components/FormErrors";
 import { GradualBlur } from "../../components/GradualBlur";
+import { SplitPage } from "../../components/ScrollPane";
 import { JellyRadio, type JellyRadioItem } from "../../components/JellyRadio";
 import { type Level } from "../../components/LevelShape";
 import { StaggerList } from "../../components/StaggerList";
@@ -98,48 +99,52 @@ export function CatalogPage({ level }: { level: Level }) {
 
   return (
     <AppShell>
-      <div className="page page--wide">
-        <header className="catalog-header">
-          <div>
-            <span className="eyebrow">Catálogo</span>
-            <h1>{config.title}</h1>
-            <p className="muted">{config.subtitle}</p>
-          </div>
-        </header>
+      <SplitPage
+        head={
+          <>
+            <header className="catalog-header">
+              <div>
+                <span className="eyebrow">Catálogo</span>
+                <h1>{config.title}</h1>
+                <p className="muted">{config.subtitle}</p>
+              </div>
+            </header>
 
-        {data && items.length > 0 && (
-          <div className="catalog-toolbar">
-            <CategoryChips
-              total={items.length}
-              categories={categoriesInUse}
-              selected={filter}
-              onSelect={setFilter}
-            />
-            <div className="view-toggle" role="group" aria-label="Visualização">
-              <button
-                type="button"
-                className="view-toggle__btn"
-                aria-pressed={!grouped}
-                onClick={() => changeView(false)}
-                title="Grade"
-              >
-                <SquaresFour size={18} weight={grouped ? "regular" : "duotone"} />
-                <span className="visually-hidden">Grade</span>
-              </button>
-              <button
-                type="button"
-                className="view-toggle__btn"
-                aria-pressed={grouped}
-                onClick={() => changeView(true)}
-                title="Agrupar por categoria"
-              >
-                <Rows size={18} weight={grouped ? "duotone" : "regular"} />
-                <span className="visually-hidden">Agrupar por categoria</span>
-              </button>
-            </div>
-          </div>
-        )}
-
+            {data && items.length > 0 && (
+              <div className="catalog-toolbar">
+                <CategoryChips
+                  total={items.length}
+                  categories={categoriesInUse}
+                  selected={filter}
+                  onSelect={setFilter}
+                />
+                <div className="view-toggle" role="group" aria-label="Visualização">
+                  <button
+                    type="button"
+                    className="view-toggle__btn"
+                    aria-pressed={!grouped}
+                    onClick={() => changeView(false)}
+                    title="Grade"
+                  >
+                    <SquaresFour size={18} weight={grouped ? "regular" : "duotone"} />
+                    <span className="visually-hidden">Grade</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="view-toggle__btn"
+                    aria-pressed={grouped}
+                    onClick={() => changeView(true)}
+                    title="Agrupar por categoria"
+                  >
+                    <Rows size={18} weight={grouped ? "duotone" : "regular"} />
+                    <span className="visually-hidden">Agrupar por categoria</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        }
+      >
         {loading && !data && <LoadingState label={`Carregando ${config.title.toLowerCase()}…`} />}
 
         {error !== null && !data && <FormErrors error={error} onRetry={reload} />}
@@ -175,7 +180,7 @@ export function CatalogPage({ level }: { level: Level }) {
             ))}
           </StaggerList>
         )}
-      </div>
+      </SplitPage>
     </AppShell>
   );
 }
@@ -240,8 +245,8 @@ function CategoryChips({
           onChange={(value) => onSelect(value === ALL ? null : value)}
         />
       </div>
-      <GradualBlur position="left" width="2rem" strength={1} layers={5} autoHide zIndex={2} />
-      <GradualBlur position="right" width="2rem" strength={1} layers={5} autoHide zIndex={2} />
+      <GradualBlur position="left" width="1.5rem" strength={0.5} layers={4} autoHide zIndex={2} />
+      <GradualBlur position="right" width="1.5rem" strength={0.5} layers={4} autoHide zIndex={2} />
     </div>
   );
 }

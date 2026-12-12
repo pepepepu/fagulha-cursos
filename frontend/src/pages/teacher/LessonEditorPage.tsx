@@ -22,6 +22,7 @@ import { adminApi } from "../../api/admin";
 import { isNotFoundError } from "../../api/client";
 import { FormErrors } from "../../components/FormErrors";
 import { GradualBlur } from "../../components/GradualBlur";
+import { EDGE_BLUR, EdgeBlurs, ListPane } from "../../components/ScrollPane";
 import { WarmTooltip, WarmTooltipGroup } from "../../components/WarmTooltip";
 import { MarkdownRenderer } from "../../components/MarkdownRenderer";
 import { DangerZone } from "../../components/teacher/DangerZone";
@@ -127,6 +128,7 @@ export function LessonEditorPage() {
   return (
     <AppShell
       initialMobilePane="content"
+      listScroll="content"
       list={
         <LessonNav
           courseId={courseId}
@@ -160,15 +162,18 @@ function LessonNav({
 }) {
   const { showContent } = useShell();
   return (
-    <>
-      <div className="panel-header">
-        <div>
-          <Link to={`/teacher/courses/${courseId}`} className="back-link">
-            <ArrowLeft size={16} /> Voltar ao curso
-          </Link>
-          <h2>{courseTitle ?? "Curso"}</h2>
+    <ListPane
+      head={
+        <div className="panel-header">
+          <div>
+            <Link to={`/teacher/courses/${courseId}`} className="back-link">
+              <ArrowLeft size={16} /> Voltar ao curso
+            </Link>
+            <h2>{courseTitle ?? "Curso"}</h2>
+          </div>
         </div>
-      </div>
+      }
+    >
       <div className="admin-list">
         {lessons.map((c, index) => (
           <NavLink
@@ -194,7 +199,7 @@ function LessonNav({
           <Plus size={18} weight="bold" /> Nova aula
         </Link>
       </div>
-    </>
+    </ListPane>
   );
 }
 
@@ -443,7 +448,8 @@ function LessonEditor({
             spellCheck
             placeholder={"# Título\n\nEscreva em Markdown, cole o conteúdo ou importe um arquivo .md.\n\nUm link do YouTube sozinho numa linha vira vídeo."}
           />
-          <GradualBlur position="bottom" height="3rem" strength={1.2} layers={6} autoHide zIndex={2} tint="var(--surface-sunken)" />
+          <GradualBlur position="top" {...EDGE_BLUR.top} autoHide zIndex={2} tint="var(--surface-sunken)" />
+          <GradualBlur position="bottom" {...EDGE_BLUR.bottom} autoHide zIndex={2} tint="var(--surface-sunken)" />
         </label>
         <div className="md-workspace__pane">
           <div className="md-workspace__preview scroll-area" aria-label="Pré-visualização">
@@ -453,8 +459,7 @@ function LessonEditor({
               <p className="muted">O preview aparece aqui, exatamente como o aluno vai ver.</p>
             )}
           </div>
-          <GradualBlur position="top" height="2.5rem" strength={1} layers={5} autoHide zIndex={2} tint="var(--surface)" />
-          <GradualBlur position="bottom" height="3.5rem" strength={1.2} layers={6} autoHide zIndex={2} tint="var(--surface)" />
+          <EdgeBlurs tint="var(--surface)" />
         </div>
       </div>
 

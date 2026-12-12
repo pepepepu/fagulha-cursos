@@ -8,6 +8,7 @@ import type { Level } from "../../components/LevelShape";
 import { StaggerList } from "../../components/StaggerList";
 import { useCatalog } from "../../hooks/useCatalog";
 import { AppShell } from "../../layout/AppShell";
+import { SplitPage } from "../../components/ScrollPane";
 import { cleanText } from "../../lib/sanitize";
 import { searchCatalog } from "../../lib/search";
 import { LoadingState } from "../../components/StateViews";
@@ -28,36 +29,42 @@ export function SearchPage() {
 
   return (
     <AppShell>
-      <div className="page page--wide">
-        <header>
-          <span className="eyebrow">Busca global</span>
-          <h1>O que você quer estudar?</h1>
-        </header>
+      <SplitPage
+        head={
+          <>
+            <header className="page-head">
+              <div>
+                <span className="eyebrow">Busca global</span>
+                <h1>O que você quer estudar?</h1>
+              </div>
+            </header>
 
-        <div className="search-hero">
-          <MagnifyingGlass size={22} className="search-hero__icon" aria-hidden="true" />
-          <input
-            className="input search-hero__input"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Busque por título ou categoria (ex.: UIUX, react hooks)"
-            aria-label="Buscar formações, módulos e cursos"
-            autoFocus
-            maxLength={120}
-          />
-        </div>
+            <div className="search-hero">
+              <MagnifyingGlass size={22} className="search-hero__icon" aria-hidden="true" />
+              <input
+                className="input search-hero__input"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Busque por título ou categoria (ex.: UIUX, react hooks)"
+                aria-label="Buscar formações, módulos e cursos"
+                autoFocus
+                maxLength={120}
+              />
+            </div>
 
-        {!query && (
-          <div className="badge-row" aria-label="Sugestões">
-            {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" className="pill pill--button" onClick={() => setQuery(s)}>
-                {s}
-              </button>
-            ))}
-          </div>
-        )}
-
+            {!query && (
+              <div className="badge-row" aria-label="Sugestões">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} type="button" className="pill pill--button" onClick={() => setQuery(s)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        }
+      >
         {loading && !data && <LoadingState label="Carregando o catálogo…" />}
         {error !== null && <FormErrors error={error} />}
 
@@ -102,7 +109,7 @@ export function SearchPage() {
             </StaggerList>
           </>
         )}
-      </div>
+      </SplitPage>
     </AppShell>
   );
 }

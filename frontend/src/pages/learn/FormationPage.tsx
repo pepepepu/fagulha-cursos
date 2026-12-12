@@ -1,4 +1,4 @@
-import { GraduationCap, Stack } from "@phosphor-icons/react";
+import { GraduationCap, Stack, Trophy } from "@phosphor-icons/react";
 import { Link, useParams } from "react-router";
 import { learnApi } from "../../api/learn";
 import { CategoryBadges } from "../../components/CategoryBadge";
@@ -13,6 +13,9 @@ import { LoadingState } from "../../components/StateViews";
 import { isNotFoundError } from "../../api/client";
 import { NotFoundPage } from "../NotFoundPage";
 import { BackButton } from "../../components/BackButton";
+import { ListPane } from "../../components/ScrollPane";
+import { OverviewStat } from "../../components/OverviewStat";
+import { useOverviewEnter } from "../../hooks/useOverviewEnter";
 
 export function FormationPage() {
   const { id = "" } = useParams();
@@ -23,15 +26,19 @@ export function FormationPage() {
   return (
     <AppShell
       initialMobilePane="content"
+      listScroll="content"
       list={
         data ? (
-          <>
-            <div className="panel-header">
-              <div>
-                <span className="eyebrow">Módulos da formação</span>
-                <h2>{data.title}</h2>
+          <ListPane
+            head={
+              <div className="panel-header">
+                <div>
+                  <span className="eyebrow">Módulos da formação</span>
+                  <h2>{data.title}</h2>
+                </div>
               </div>
-            </div>
+            }
+          >
             <StaggerList animationKey={data.id}>
               {data.modules.map((m, index) => (
                 <Link key={m.id} to={`/learn/modules/${m.id}`} className="section-card" style={{ textDecoration: "none" }}>
@@ -48,7 +55,7 @@ export function FormationPage() {
                 </Link>
               ))}
             </StaggerList>
-          </>
+          </ListPane>
         ) : (
           <LoadingState label="Carregando módulos…" />
         )
@@ -69,8 +76,9 @@ function FormationOverview({
 }) {
   const { showList } = useShell();
   const next = data.modules.find((m) => m.progress.ratio < 1);
+  const ref = useOverviewEnter<HTMLDivElement>(data.id);
   return (
-    <div className="page">
+    <div ref={ref} className="page page--choreo">
       <BackButton fallback="/formations">
         <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
           Ver módulos
@@ -99,16 +107,12 @@ function FormationOverview({
         </p>
       )}
       <div className="stat-grid">
-        <div className="card">
-          <div className="section-card__title">
-            {data.progress.completedCourses}/{data.progress.totalCourses} cursos
-          </div>
-          <div className="section-card__desc">concluídos (cursos repetidos contam uma vez)</div>
-        </div>
-        <div className="card">
-          <div className="section-card__title">{data.modules.length} módulos</div>
-          <div className="section-card__desc">na ordem sugerida</div>
-        </div>
+        <OverviewStat
+          icon={Trophy}
+          value={`${data.progress.completedCourses}/${data.progress.totalCourses} cursos`}
+          label="concluídos (cursos repetidos contam uma vez)"
+        />
+        <OverviewStat icon={Stack} value={`${data.modules.length} módulos`} label="na ordem sugerida" />
       </div>
       {next && (
         <Link to={`/learn/modules/${next.id}`} className="btn btn--primary btn--lg">

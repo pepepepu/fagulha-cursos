@@ -17,7 +17,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("[e-lux] Erro inesperado na interface:", error, info.componentStack);
+    console.error("[Fagulha] Erro inesperado na interface:", error, info.componentStack);
   }
 
   componentDidUpdate(prev: Props) {
@@ -56,7 +56,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <FallbackScreen
         icon={SmileySad}
-        title={staleBuild ? "Tem uma versão nova do e-lux" : "Algo deu errado por aqui"}
+        title={staleBuild ? "Tem uma versão nova da Fagulha" : "Algo deu errado por aqui"}
         description={
           staleBuild
             ? "Recarregue a página para usar a versão mais recente."
