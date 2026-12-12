@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { safeRedirect } from "../../auth/redirect";
 import { useAuth } from "../../auth/useAuth";
+import { Grainient } from "../../components/Grainient";
 import { IconButton } from "../../components/IconButton";
 import { PasswordInput } from "../../components/PasswordInput";
 import { LogoMark } from "../../layout/Logo";
@@ -26,6 +27,16 @@ const COPY: Record<Mode, { title: string; subtitle: string; submit: string; busy
     submit: "Criar conta",
     busy: "Criando…",
   },
+};
+
+/*
+ * Cores do fundo Grainient, tiradas da paleta "Linho & Tinta" (styles/tokens.css).
+ * A primeira é o --bg de cada tema, para as bordas se fundirem à página; as demais
+ * são lilás, periwinkle (marca), rosa e pêssego, em tons médios que deixam o card de vidro legível.
+ */
+const GRAINIENT_COLORS: Record<"light" | "dark", string[]> = {
+  light: ["#ece8e1", "#cfc8e6", "#a9addc", "#d9b3ab", "#e8cda9"],
+  dark: ["#1b1a21", "#312d42", "#544f84", "#6e4f5b", "#8187c6"],
 };
 
 const FEATURES = [
@@ -89,10 +100,18 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   return (
     <div ref={rootRef} className="auth scroll-area">
       <div className="auth__backdrop" aria-hidden="true">
-        <span className="auth__orb auth__orb--a" />
-        <span className="auth__orb auth__orb--b" />
-        <span className="auth__orb auth__orb--c" />
-        <span className="auth__grain" />
+        <Grainient
+          colors={GRAINIENT_COLORS[theme === "dark" ? "dark" : "light"]}
+          angle={135}
+          flow={0.9}
+          scale={1.2}
+          speed={0.7}
+          silk={0.3}
+          grainAmount={theme === "dark" ? 0.06 : 0.05}
+          grainSize={1.2}
+          stir={0.7}
+          clickSwirl={false}
+        />
       </div>
 
       <header className="auth__top">
@@ -137,77 +156,79 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             </Link>
           </nav>
 
-          <div className="auth__heading">
-            <h1 className="auth__title">{copy.title}</h1>
-            <p className="auth__subtitle">{copy.subtitle}</p>
-          </div>
+          <div className="auth__card-body">
+            <div className="auth__heading">
+              <h1 className="auth__title">{copy.title}</h1>
+              <p className="auth__subtitle">{copy.subtitle}</p>
+            </div>
 
-          <form className="auth__form" onSubmit={handleSubmit}>
-            <div className="auth__fields">
-              {mode === "register" && (
+            <form className="auth__form" onSubmit={handleSubmit}>
+              <div className="auth__fields">
+                {mode === "register" && (
+                  <label className="field">
+                    <span className="field__label">Nome</span>
+                    <span className="input-wrap input-wrap--icon">
+                      <User className="input-wrap__icon" size={18} aria-hidden="true" />
+                      <input
+                        className="input"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        onBlur={() => setName((v) => cleanText(v))}
+                        autoComplete="name"
+                        placeholder="Como podemos te chamar?"
+                        minLength={2}
+                        maxLength={100}
+                        required
+                      />
+                    </span>
+                  </label>
+                )}
+
                 <label className="field">
-                  <span className="field__label">Nome</span>
+                  <span className="field__label">E-mail</span>
                   <span className="input-wrap input-wrap--icon">
-                    <User className="input-wrap__icon" size={18} aria-hidden="true" />
+                    <Envelope className="input-wrap__icon" size={18} aria-hidden="true" />
                     <input
                       className="input"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      onBlur={() => setName((v) => cleanText(v))}
-                      autoComplete="name"
-                      placeholder="Como podemos te chamar?"
-                      minLength={2}
-                      maxLength={100}
+                      type="email"
+                      inputMode="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      onBlur={() => setEmail((v) => cleanEmail(v))}
+                      autoComplete="email"
+                      placeholder="voce@email.com"
+                      maxLength={254}
                       required
                     />
                   </span>
                 </label>
-              )}
 
-              <label className="field">
-                <span className="field__label">E-mail</span>
-                <span className="input-wrap input-wrap--icon">
-                  <Envelope className="input-wrap__icon" size={18} aria-hidden="true" />
-                  <input
-                    className="input"
-                    type="email"
-                    inputMode="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    onBlur={() => setEmail((v) => cleanEmail(v))}
-                    autoComplete="email"
-                    placeholder="voce@email.com"
-                    maxLength={254}
-                    required
-                  />
-                </span>
-              </label>
+                <PasswordInput
+                  label={mode === "register" ? "Senha (mínimo 8 caracteres)" : "Senha"}
+                  icon={Lock}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === "register" ? "new-password" : "current-password"}
+                  placeholder={mode === "register" ? "Crie uma senha" : "Sua senha"}
+                  minLength={mode === "register" ? 8 : 1}
+                  maxLength={128}
+                  required
+                />
+              </div>
 
-              <PasswordInput
-                label={mode === "register" ? "Senha (mínimo 8 caracteres)" : "Senha"}
-                icon={Lock}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={mode === "register" ? "new-password" : "current-password"}
-                placeholder={mode === "register" ? "Crie uma senha" : "Sua senha"}
-                minLength={mode === "register" ? 8 : 1}
-                maxLength={128}
-                required
-              />
-            </div>
+              <button type="submit" className="btn btn--primary btn--lg btn--block btn--glow" disabled={submitting}>
+                {submitting ? copy.busy : copy.submit}
+                {!submitting && <ArrowRight size={18} weight="bold" />}
+              </button>
+            </form>
 
-            <button type="submit" className="btn btn--primary btn--lg btn--block btn--glow" disabled={submitting}>
-              {submitting ? copy.busy : copy.submit}
-              {!submitting && <ArrowRight size={18} weight="bold" />}
-            </button>
-          </form>
-
-          <p className="auth__alt">
-            {mode === "login" ? "Ainda não tem conta? " : "Já tem conta? "}
-            <Link to={mode === "login" ? "/register" : "/login"} replace state={location.state}>
-              {mode === "login" ? "Crie agora" : "Entre aqui"}
-            </Link>
-          </p>
+            <p className="auth__alt">
+              {mode === "login" ? "Ainda não tem conta? " : "Já tem conta? "}
+              <Link to={mode === "login" ? "/register" : "/login"} replace state={location.state}>
+                {mode === "login" ? "Crie agora" : "Entre aqui"}
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>
