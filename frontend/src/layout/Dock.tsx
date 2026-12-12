@@ -91,9 +91,14 @@ export function Dock() {
         <Printer size={20} />
       </IconButton>
 
-      <span className="dock__divider" aria-hidden="true" />
+      {/* No celular o tema fica no cabeçalho; aqui some junto com o divisor. */}
+      <span className="dock__divider dock__theme" aria-hidden="true" />
 
-      <IconButton label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"} onClick={toggleTheme}>
+      <IconButton
+        className="dock__theme"
+        label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"}
+        onClick={toggleTheme}
+      >
         {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
       </IconButton>
     </div>

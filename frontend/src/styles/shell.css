@@ -289,11 +289,26 @@
   padding: 0 14px;
 }
 
-.mobile-nav {
+.mobile-nav,
+.mobile-top {
   display: none;
 }
 
 @media (max-width: 899px) {
+  /* No celular nada passa da largura da tela: no máximo 100dvw, sem rolagem lateral. */
+  html,
+  body,
+  #root,
+  .shell {
+    max-width: 100dvw;
+    overflow-x: clip;
+  }
+  .shell__main,
+  .shell__main-scroll {
+    max-width: 100dvw;
+    min-width: 0;
+  }
+
   .shell__sidebar,
   .shell__toggles {
     display: none;
@@ -307,7 +322,7 @@
     width: 100%;
     border: 0;
     border-radius: 0;
-    padding: 72px 16px 120px;
+    padding: 76px 16px 120px;
   }
 
   .shell[data-pane="content"] .shell__list {
@@ -318,38 +333,77 @@
   }
 
   .shell__main-scroll {
-    padding: 72px 18px 128px;
+    padding: 76px 18px 128px;
   }
   .shell__footer-slot {
     right: 18px;
     bottom: 84px;
   }
 
+  /* Cabeçalho do celular: marca à esquerda, tema e sair à direita. */
+  .mobile-top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 0 16px;
+    /* Transparente: sem fundo, sem desfoque e sem linha divisória. */
+    background: none;
+    pointer-events: none;
+  }
+  .mobile-top > * {
+    pointer-events: auto;
+  }
+  .mobile-top__logo {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px;
+    margin-left: -6px;
+    border-radius: var(--radius-md);
+  }
+  .mobile-top__actions {
+    display: flex;
+    gap: 8px;
+  }
+  .shell[data-focus="true"] .mobile-top {
+    display: none;
+  }
+
+  /* A dock de estudo (aula) fica centralizada logo acima da navegação. */
   .dock {
-    left: auto;
-    right: 12px;
-    top: 12px;
-    bottom: auto;
-    translate: none;
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: 80px;
+    translate: -50% 0;
     padding: 4px;
+  }
+  .dock .dock__theme {
+    display: none;
+  }
+  .shell:has(> .dock) .shell__main-scroll {
+    padding-bottom: 180px;
   }
   .dock .icon-btn {
     width: 36px;
     height: 36px;
   }
   .dock__menu {
-    top: calc(100% + 8px);
-    bottom: auto;
-    left: auto;
-    right: 0;
-    translate: none;
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
   }
 
   .pomodoro {
     left: 12px;
     right: 12px;
     width: auto;
-    bottom: 92px;
+    bottom: 136px;
   }
 
   .mobile-nav {
@@ -727,6 +781,8 @@
 .page__body {
   height: 100%;
   display: grid;
+  /* Coluna presa à largura disponível: conteúdo longo encolhe em vez de vazar para o lado. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 24px;
   padding: 6px 14px 128px;

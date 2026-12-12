@@ -816,7 +816,8 @@ label .input-wrap {
 }
 .shell > .dock,
 .shell > .pomodoro,
-.shell > .mobile-nav {
+.shell > .mobile-nav,
+.shell > .mobile-top {
   position: fixed;
   z-index: 40;
 }

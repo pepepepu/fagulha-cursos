@@ -316,8 +316,10 @@
 }
 .status-list li {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   padding: 14px 18px;
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -868,6 +870,14 @@
 .users__role {
   flex: 0 0 auto;
   width: 168px;
+}
+.status-list li .stat > span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .users__role {
+    width: 132px;
+  }
 }
 
 .category-picker {
