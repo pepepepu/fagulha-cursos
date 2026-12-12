@@ -37,6 +37,7 @@ import { useToast } from "../../toast/ToastContext";
 import { useConfirm } from "../../dialog/ConfirmContext";
 import { LoadingState } from "../../components/StateViews";
 import { NotFoundPage } from "../NotFoundPage";
+import { Spinner } from "../../components/Spinner";
 
 type View = "edit" | "split" | "preview";
 const VIEW_KEY = "elux:md-view";
@@ -472,6 +473,7 @@ function LessonEditor({
             onClick={save}
             disabled={busy || !dirty || !title.trim() || !content.trim()}
           >
+            {busy && <Spinner />}
             {busy ? "Salvando…" : isNew ? "Criar aula" : "Salvar"}
           </button>
         </WarmTooltip>

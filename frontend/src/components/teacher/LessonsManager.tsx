@@ -7,6 +7,7 @@ import { cleanText } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
 import { IconButton } from "../IconButton";
 import { StatusPill } from "./StatusPill";
+import { Spinner } from "../Spinner";
 
 const titleFromFilename = (name: string) =>
   cleanText(name.replace(/\.(md|markdown|mdx?|txt)$/i, "").replace(/^\d+[\s._-]*/, "").replace(/[-_]+/g, " "));
@@ -164,8 +165,8 @@ export function LessonsManager({
       )}
 
       {importStatus && (
-        <p className="field__hint" role="status">
-          {importStatus}
+        <p className="field__hint inline-loading" role="status">
+          <Spinner size={14} /> {importStatus}
         </p>
       )}
 

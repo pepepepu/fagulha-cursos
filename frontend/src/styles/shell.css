@@ -713,6 +713,9 @@
 .page--split > .page__head {
   flex: none;
   display: grid;
+  /* minmax(0, 1fr): sem isso a coluna cresce até caber a fileira de filtros inteira,
+     a fileira passa da borda da tela e o último chip fica cortado sem dar para rolar. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 .page__scroll {

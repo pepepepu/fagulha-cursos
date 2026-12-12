@@ -21,7 +21,7 @@ export function Sidebar() {
     <div className="shell__sidebar-inner">
       <Link to={user?.role === "TEACHER" ? "/teacher" : "/"} className="sidebar__logo">
         <LogoMark />
-        Fagulha
+        fagulha
       </Link>
 
       {user?.role !== "TEACHER" && <SidebarSearch />}

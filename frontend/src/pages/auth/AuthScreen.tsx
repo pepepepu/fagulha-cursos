@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpenText, Envelope, Lock, Moon, Path, Sun, Timer, User } from "@phosphor-icons/react";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { safeRedirect } from "../../auth/redirect";
 import { useAuth } from "../../auth/useAuth";
@@ -13,6 +13,7 @@ import { enterFrom, gsap, lockTransitions, RISE, STAGGER, stagger, useGSAP } fro
 import { cleanEmail, cleanText } from "../../lib/sanitize";
 import { useTheme } from "../../theme/ThemeContext";
 import { useToast } from "../../toast/ToastContext";
+import { Spinner } from "../../components/Spinner";
 
 type Mode = "login" | "register";
 
@@ -32,7 +33,7 @@ const COPY: Record<Mode, { title: string; subtitle: string; submit: string; busy
 };
 
 /*
- * Cores do fundo Grainient, derivadas da paleta "Fagulha" (styles/tokens.css).
+ * Cores do fundo Grainient, derivadas da paleta "fagulha" (styles/tokens.css).
  * A primeira é o --bg de cada tema, para as bordas se fundirem à página; as demais
  * são tons do laranja primário e do âmbar secundário, médios o bastante para o card de vidro seguir legível.
  */
@@ -82,6 +83,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     try {
       const safeEmail = cleanEmail(email);
@@ -101,6 +103,16 @@ export function AuthScreen({ mode }: { mode: Mode }) {
 
   const copy = COPY[mode];
 
+  /* Durante o envio, trocar entre Entrar e Criar conta fica bloqueado
+     (nada de requisições repetidas ou formulário trocando no meio). */
+  const lockedLink = submitting
+    ? {
+        "aria-disabled": true,
+        tabIndex: -1,
+        onClick: (event: MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
+      }
+    : {};
+
   return (
     <div ref={rootRef} className="auth scroll-area">
       <div className="auth__backdrop" aria-hidden="true">
@@ -119,9 +131,9 @@ export function AuthScreen({ mode }: { mode: Mode }) {
       </div>
 
       <header className="auth__top">
-        <Link to="/login" className="auth__logo" aria-label="Fagulha">
+        <Link to="/login" className="auth__logo" aria-label="fagulha">
           <LogoMark />
-          <span>Fagulha</span>
+          <span>fagulha</span>
         </Link>
         <IconButton glass label={theme === "dark" ? "Usar tema claro" : "Usar tema escuro"} onClick={toggleTheme}>
           {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
@@ -149,12 +161,29 @@ export function AuthScreen({ mode }: { mode: Mode }) {
         </section>
 
         <div className="auth__card glass-panel auth__reveal">
-          <nav className="auth__tabs" data-mode={mode} aria-label="Entrar ou criar conta">
+          <nav
+            className="auth__tabs"
+            data-mode={mode}
+            data-disabled={submitting || undefined}
+            aria-label="Entrar ou criar conta"
+          >
             <span className="auth__tabs-indicator" aria-hidden="true" />
-            <Link to="/login" replace state={location.state} aria-current={mode === "login" ? "page" : undefined}>
+            <Link
+              to="/login"
+              replace
+              state={location.state}
+              aria-current={mode === "login" ? "page" : undefined}
+              {...lockedLink}
+            >
               Entrar
             </Link>
-            <Link to="/register" replace state={location.state} aria-current={mode === "register" ? "page" : undefined}>
+            <Link
+              to="/register"
+              replace
+              state={location.state}
+              aria-current={mode === "register" ? "page" : undefined}
+              {...lockedLink}
+            >
               Criar conta
             </Link>
           </nav>
@@ -166,8 +195,9 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                 <p className="auth__subtitle">{copy.subtitle}</p>
               </div>
 
-              <form className="auth__form" onSubmit={handleSubmit}>
-                <div className="auth__fields">
+              <form className="auth__form" onSubmit={handleSubmit} aria-busy={submitting}>
+                {/* Enquanto a requisição corre, o fieldset desabilita todos os campos de uma vez. */}
+                <fieldset className="auth__fields" disabled={submitting}>
                   {mode === "register" && (
                     <label className="field">
                       <span className="field__label">Nome</span>
@@ -218,17 +248,18 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                     maxLength={128}
                     required
                   />
-                </div>
+                </fieldset>
 
                 <button type="submit" className="btn btn--primary btn--lg btn--block btn--glow" disabled={submitting}>
+                  {submitting && <Spinner />}
                   {submitting ? copy.busy : copy.submit}
                   {!submitting && <ArrowRight size={18} weight="bold" />}
                 </button>
               </form>
 
-              <p className="auth__alt">
+              <p className="auth__alt" data-disabled={submitting || undefined}>
                 {mode === "login" ? "Ainda não tem conta? " : "Já tem conta? "}
-                <Link to={mode === "login" ? "/register" : "/login"} replace state={location.state}>
+                <Link to={mode === "login" ? "/register" : "/login"} replace state={location.state} {...lockedLink}>
                   {mode === "login" ? "Crie agora" : "Entre aqui"}
                 </Link>
               </p>

@@ -58,6 +58,13 @@ h3 {
 
 /* ---------- Botões ---------- */
 
+/* Spinner dentro de botão usa a cor do texto do próprio botão. */
+.btn .spinner,
+.icon-btn .spinner,
+.action-btn .spinner {
+  color: currentColor;
+}
+
 .btn {
   transition:
     background-color var(--dur-base) var(--ease-out),
@@ -727,6 +734,29 @@ label .input-wrap {
 .auth__fields {
   display: grid;
   gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* Durante o envio: campos, abas e link de troca ficam visivelmente travados. */
+.auth__fields:disabled {
+  opacity: 0.6;
+}
+.auth__fields:disabled .input {
+  cursor: not-allowed;
+}
+.auth__tabs[data-disabled] a:not([aria-current="page"]),
+.auth__alt[data-disabled] a {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+.auth__tabs[data-disabled] a {
+  pointer-events: none;
+}
+.auth__alt[data-disabled] a {
+  pointer-events: none;
 }
 .auth .input {
   min-height: 48px;
@@ -982,7 +1012,11 @@ label .input-wrap {
 }
 .category-radio .jelly-radio {
   --jr-active: var(--brand-gradient);
+  /* A fileira ocupa a largura real dos chips e termina com um respiro, para o
+     último chip não encostar na borda (nem ficar sob o desfoque) no fim da rolagem. */
+  width: max-content;
   padding-left: 12px;
+  padding-right: 28px;
 }
 .category-radio .jelly-radio__icon svg {
   color: var(--cat, currentColor);

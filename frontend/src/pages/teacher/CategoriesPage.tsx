@@ -13,6 +13,7 @@ import { SplitPage } from "../../components/ScrollPane";
 import { cleanText } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
 import { useConfirm } from "../../dialog/ConfirmContext";
+import { Spinner } from "../../components/Spinner";
 
 export function CategoriesPage() {
   const list = useQuery("admin:categories", () => adminApi.categories.list());
@@ -97,7 +98,7 @@ export function CategoriesPage() {
                 autoFocus
               />
               <button type="submit" className="btn btn--primary" disabled={!name.trim() || creating}>
-                <Check size={18} weight="bold" /> {creating ? "Criando…" : "Criar"}
+                {creating ? <Spinner /> : <Check size={18} weight="bold" />} {creating ? "Criando…" : "Criar"}
               </button>
               <IconButton label="Cancelar" onClick={closeForm} disabled={creating}>
                 <X size={18} />
@@ -163,6 +164,7 @@ function CategoryRow({
   const [icon, setIcon] = useState<string | null>(category.icon);
   const [color, setColor] = useState<string | null>(category.color);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const startEditing = () => {
     setName(category.name);
@@ -194,7 +196,13 @@ function CategoryRow({
       tone: "danger",
       icon: Trash,
     });
-    if (ok) await onDelete();
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      await onDelete();
+    } finally {
+      setDeleting(false);
+    }
   };
 
   if (editing) {
@@ -215,8 +223,8 @@ function CategoryRow({
               if (e.key === "Escape") setEditing(false);
             }}
           />
-          <IconButton label="Salvar" onClick={save} disabled={saving || !name.trim()}>
-            <Check size={18} weight="bold" />
+          <IconButton label={saving ? "Salvando…" : "Salvar"} onClick={save} disabled={saving || !name.trim()}>
+            {saving ? <Spinner /> : <Check size={18} weight="bold" />}
           </IconButton>
           <IconButton label="Cancelar" onClick={() => setEditing(false)} disabled={saving}>
             <X size={18} />
@@ -236,11 +244,11 @@ function CategoryRow({
         <span className="muted">{category.usage ?? 0} em uso</span>
       </span>
       <span className="order-list__actions">
-        <IconButton label="Editar nome, cor e ícone" size="sm" onClick={startEditing}>
+        <IconButton label="Editar nome, cor e ícone" size="sm" onClick={startEditing} disabled={deleting}>
           <PencilSimple size={16} />
         </IconButton>
-        <IconButton label="Excluir" size="sm" onClick={() => void askDelete()}>
-          <Trash size={16} />
+        <IconButton label={deleting ? "Excluindo…" : "Excluir"} size="sm" onClick={() => void askDelete()} disabled={deleting}>
+          {deleting ? <Spinner size={16} /> : <Trash size={16} />}
         </IconButton>
       </span>
     </li>

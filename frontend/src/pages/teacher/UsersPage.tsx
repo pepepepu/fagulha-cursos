@@ -9,13 +9,18 @@ import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
 import { useToast } from "../../toast/ToastContext";
 import { Dropdown } from "../../components/popover/Dropdown";
+import { Spinner } from "../../components/Spinner";
+import { useState } from "react";
 
 export function UsersPage() {
   const { user: me } = useAuth();
   const list = useQuery("admin:users", () => adminApi.users.list());
   const toast = useToast();
 
+  const [pendingId, setPendingId] = useState<string | null>(null);
+
   const setRole = async (id: string, role: Role) => {
+    setPendingId(id);
     try {
       const { user } = await adminApi.users.setRole(id, role);
       await list.reload();
@@ -24,6 +29,8 @@ export function UsersPage() {
       });
     } catch (err) {
       toast.error(err);
+    } finally {
+      setPendingId(null);
     }
   };
 
@@ -58,11 +65,12 @@ export function UsersPage() {
                   </span>
                 </span>
               </span>
+              {pendingId === u.id && <Spinner className="users__pending" />}
               <Dropdown<Role>
                 size="sm"
                 className="users__role"
                 value={u.role}
-                disabled={u.id === me?.id}
+                disabled={u.id === me?.id || pendingId === u.id}
                 title={u.id === me?.id ? "Você não pode mudar o seu próprio papel" : undefined}
                 onChange={(role) => {
                   if (role !== u.role) void setRole(u.id, role);

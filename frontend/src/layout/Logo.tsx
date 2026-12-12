@@ -5,7 +5,7 @@ import mark from "../assets/fagulha-mark.png";
 const RATIO = 120 / 128;
 
 /**
- * Marca da Fagulha (a chama), pintada na cor do texto do tema: quase-preto no claro,
+ * Marca da fagulha (a chama), pintada na cor do texto do tema: quase-preto no claro,
  * quase-branco no escuro. A arte vira máscara, então a cor vem só do CSS.
  * O nome ao lado fica com quem usa, para cada tela escolher o tamanho.
  */

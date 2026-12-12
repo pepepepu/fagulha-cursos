@@ -17,6 +17,7 @@ import { StaggerList } from "../../components/StaggerList";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
 import { KIND_META, statusOf } from "./teacherMeta";
+import { Spinner } from "../../components/Spinner";
 
 const KINDS: ContainerKind[] = ["formations", "modules", "courses"];
 
@@ -56,7 +57,13 @@ export function TeacherHome() {
                   <div>
                     <div className="section-card__title">{meta.title}</div>
                     <div className="section-card__desc">
-                      {lists.loading ? "…" : `${items.length} no total · ${live} publicad${meta.article}s`}
+                      {lists.loading ? (
+                        <span className="inline-loading">
+                          <Spinner size={14} /> Carregando…
+                        </span>
+                      ) : (
+                        `${items.length} no total · ${live} publicad${meta.article}s`
+                      )}
                     </div>
                   </div>
                 </div>

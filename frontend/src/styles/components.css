@@ -1450,6 +1450,16 @@
   color: var(--accent);
   animation: spin 0.9s linear infinite;
 }
+/* Texto curto de carregamento com spinner ao lado (contadores, status de importação). */
+.inline-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.users__pending {
+  flex: none;
+  margin-left: auto;
+}
 @keyframes spin {
   to {
     transform: rotate(360deg);

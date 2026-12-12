@@ -18,6 +18,7 @@ import { useToast } from "../../toast/ToastContext";
 import { useConfirm } from "../../dialog/ConfirmContext";
 import { KIND_META } from "./teacherMeta";
 import { NotFoundPage } from "../NotFoundPage";
+import { Spinner } from "../../components/Spinner";
 
 type Form = { title: string; description: string; categoryIds: string[]; isPublished: boolean };
 const EMPTY: Form = { title: "", description: "", categoryIds: [], isPublished: false };
@@ -199,7 +200,7 @@ export function ContainerEditor({
     {
       id: "save",
       label: busy ? "Salvando…" : isNew ? `Criar ${meta.singular}` : "Salvar alterações",
-      icon: FloppyDisk,
+      icon: busy ? Spinner : FloppyDisk,
       onAction: () => save(),
       tone: "primary",
       disabled: busy || !dirty,

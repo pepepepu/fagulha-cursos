@@ -3,6 +3,7 @@ import { useState } from "react";
 import { learnApi, type Enrollment, type EnrollmentType } from "../api/learn";
 import { useConfirm } from "../dialog/ConfirmContext";
 import { useToast } from "../toast/ToastContext";
+import { Spinner } from "./Spinner";
 
 const LABEL: Record<EnrollmentType, { cta: string; noun: string; done: string }> = {
   courses: { cta: "Matricule-se neste curso", noun: "curso", done: "Matrícula no curso confirmada" },
@@ -65,7 +66,7 @@ export function EnrollButton({
   if (!enrollment.isEnrolled) {
     return (
       <button type="button" className="btn btn--primary btn--enroll" onClick={() => void run(true)} disabled={busy}>
-        <PlusCircle size={18} weight="bold" /> {busy ? "Matriculando…" : label.cta}
+        {busy ? <Spinner /> : <PlusCircle size={18} weight="bold" />} {busy ? "Matriculando…" : label.cta}
       </button>
     );
   }
@@ -84,7 +85,8 @@ export function EnrollButton({
         <CheckCircle size={18} weight="fill" /> Matriculado
       </span>
       <button type="button" className="btn btn--ghost" onClick={() => void askUnenroll()} disabled={busy}>
-        Cancelar matrícula
+        {busy && <Spinner />}
+        {busy ? "Cancelando…" : "Cancelar matrícula"}
       </button>
     </span>
   );

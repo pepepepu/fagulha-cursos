@@ -3,7 +3,7 @@ import { notifyMutation } from "../lib/queryCache";
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:3333").replace(/\/+$/, "");
 
 if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
-  console.error("[Fagulha] VITE_API_URL não foi definida no build: a API vai apontar para localhost.");
+  console.error("[fagulha] VITE_API_URL não foi definida no build: a API vai apontar para localhost.");
 }
 export const TOKEN_KEY = "auth_token";
 

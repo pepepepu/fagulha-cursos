@@ -1,4 +1,4 @@
-# Fagulha
+# fagulha
 
 Plataforma de estudos para organizar conteúdo em **formações, módulos, cursos e aulas** escritas em Markdown. Professores montam e publicam as trilhas; alunos se matriculam, estudam com leitura confortável e acompanham o próprio progresso.
 

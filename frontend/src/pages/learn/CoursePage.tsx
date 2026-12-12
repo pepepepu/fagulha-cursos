@@ -19,6 +19,7 @@ import { NotFoundPage } from "../NotFoundPage";
 import { BackButton } from "../../components/BackButton";
 import { ListPane } from "../../components/ScrollPane";
 import { useOverviewEnter } from "../../hooks/useOverviewEnter";
+import { Spinner } from "../../components/Spinner";
 
 export function CoursePage() {
   const { courseId = "", lessonId } = useParams();
@@ -345,11 +346,11 @@ function LessonReader({
         <div className="lesson-footer__main">
           {data.isCompleted ? (
             <button type="button" className="btn" onClick={() => void toggle(false)} disabled={busy}>
-              <CheckCircle size={18} weight="fill" color="var(--success-solid)" /> Concluída · desfazer
+              {busy ? <Spinner /> : <CheckCircle size={18} weight="fill" color="var(--success-solid)" />} Concluída · desfazer
             </button>
           ) : (
             <button type="button" className="btn btn--success" onClick={() => void toggle(true)} disabled={busy}>
-              <CheckCircle size={18} /> {data.nextId ? "Concluir e avançar" : "Concluir curso"}
+              {busy ? <Spinner /> : <CheckCircle size={18} />} {data.nextId ? "Concluir e avançar" : "Concluir curso"}
             </button>
           )}
         </div>
