@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowClockwise, House, type Icon } from "@phosphor-icons/react";
 import { useRef, type ReactNode } from "react";
+import { useInShell } from "../layout/AppShell";
 import { LogoMark } from "../layout/Logo";
-import { dur, EASE, enterFrom, gsap, STAGGER, stagger, useGSAP } from "../lib/motion";
+import { dur, EASE, enterFrom, gsap, lockTransitions, STAGGER, stagger, useGSAP } from "../lib/motion";
 import { LevelShape } from "./LevelShape";
 
 type Props = {
@@ -14,14 +15,19 @@ type Props = {
   inline?: boolean;
 };
 
-export function FallbackScreen({ code, title, description, icon, actions, details, inline }: Props) {
+export function FallbackScreen({ code, title, description, icon, actions, details, inline: inlineProp }: Props) {
+  /* Dentro da moldura do app, a tela de erro ocupa só a área de conteúdo. */
+  const inShell = useInShell();
+  const inline = inlineProp ?? inShell;
   const rootRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const shapes = gsap.utils.toArray<HTMLElement>(".fallback__shape");
-      gsap.from(".fallback__content > *", enterFrom({ stagger: stagger(STAGGER) }));
-      if (dur(1) === 0) return;
+      const release = lockTransitions(rootRef.current, () =>
+        gsap.from(".fallback__content > *", enterFrom({ stagger: stagger(STAGGER) })),
+      );
+      if (dur(1) === 0) return release;
       shapes.forEach((shape, i) => {
         gsap.to(shape, {
           y: i % 2 ? 10 : -10,
@@ -32,6 +38,7 @@ export function FallbackScreen({ code, title, description, icon, actions, detail
           yoyo: true,
         });
       });
+      return release;
     },
     { scope: rootRef },
   );

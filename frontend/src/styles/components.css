@@ -85,7 +85,6 @@
 }
 .course-card:hover:not(:disabled) {
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-md);
 }
 .course-card[aria-current="true"] {
   border-color: var(--accent-border);
@@ -1497,7 +1496,7 @@
   background: var(--glass-bg);
   -webkit-backdrop-filter: blur(10px) saturate(130%);
   backdrop-filter: blur(10px) saturate(130%);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow-btn);
   color: var(--text);
   font-family: var(--font-heading);
   font-weight: var(--fw-label);
@@ -2076,8 +2075,6 @@
 }
 .quick-action:hover {
   border-color: var(--accent-border);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
 }
 .quick-action__icon {
   width: 42px;

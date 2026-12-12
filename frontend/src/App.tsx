@@ -9,6 +9,7 @@ import { ModulePage } from "./pages/learn/ModulePage";
 import { SearchPage } from "./pages/search/SearchPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { HomePage } from "./pages/student/HomePage";
+import { ShellFrame } from "./layout/AppShell";
 import { TeacherRoutes } from "./pages/teacher/TeacherRoutes";
 
 function HomeRoute() {
@@ -22,17 +23,20 @@ export default function App() {
       <Route path="/login" element={<AuthScreen mode="login" />} />
       <Route path="/register" element={<AuthScreen mode="register" />} />
 
-      <Route path="/" element={<ProtectedRoute><HomeRoute /></ProtectedRoute>} />
-      <Route path="/formations" element={<ProtectedRoute><CatalogPage key="formation" level="formation" /></ProtectedRoute>} />
-      <Route path="/modules" element={<ProtectedRoute><CatalogPage key="module" level="module" /></ProtectedRoute>} />
-      <Route path="/courses" element={<ProtectedRoute><CatalogPage key="course" level="course" /></ProtectedRoute>} />
-      <Route path="/search" element={<ProtectedRoute><SearchPage /></ProtectedRoute>} />
-      <Route path="/learn/formations/:id" element={<ProtectedRoute><FormationPage /></ProtectedRoute>} />
-      <Route path="/learn/modules/:id" element={<ProtectedRoute><ModulePage /></ProtectedRoute>} />
-      <Route path="/learn/courses/:courseId" element={<ProtectedRoute><CoursePage /></ProtectedRoute>} />
-      <Route path="/learn/courses/:courseId/:lessonId" element={<ProtectedRoute><CoursePage /></ProtectedRoute>} />
+      {/* A moldura (menu lateral, trilha, dock) é montada uma vez; só a rota troca dentro dela. */}
+      <Route element={<ProtectedRoute><ShellFrame /></ProtectedRoute>}>
+        <Route path="/" element={<HomeRoute />} />
+        <Route path="/formations" element={<CatalogPage key="formation" level="formation" />} />
+        <Route path="/modules" element={<CatalogPage key="module" level="module" />} />
+        <Route path="/courses" element={<CatalogPage key="course" level="course" />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/learn/formations/:id" element={<FormationPage />} />
+        <Route path="/learn/modules/:id" element={<ModulePage />} />
+        <Route path="/learn/courses/:courseId" element={<CoursePage />} />
+        <Route path="/learn/courses/:courseId/:lessonId" element={<CoursePage />} />
 
-      <Route path="/teacher/*" element={<ProtectedRoute roles={["TEACHER"]}><TeacherRoutes /></ProtectedRoute>} />
+        <Route path="/teacher/*" element={<ProtectedRoute roles={["TEACHER"]}><TeacherRoutes /></ProtectedRoute>} />
+      </Route>
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

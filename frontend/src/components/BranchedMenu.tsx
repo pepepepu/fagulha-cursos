@@ -71,7 +71,15 @@ export function BranchedMenu({
   className = "",
   "aria-label": ariaLabel,
 }: Props) {
-  const [open, setOpen] = useState(() => toSet(defaultOpen));
+  // A seção do item ativo já nasce aberta: abrir depois de montar faria o menu
+  // "se reorganizar" (dobra + galho desenhando) logo após a tela aparecer.
+  const [open, setOpen] = useState(() => {
+    const initial = toSet(defaultOpen);
+    const current = controlled ?? defaultActive;
+    const section = current ? items.findIndex((it) => it.children?.some((kid) => kid.value === current)) : -1;
+    if (section >= 0) initial.add(section);
+    return initial;
+  });
   const [inner, setInner] = useState(() => {
     if (defaultActive) return defaultActive;
     const first = items.find((it, i) => it.children && toSet(defaultOpen).has(i));
@@ -81,6 +89,7 @@ export function BranchedMenu({
   const navRef = useRef<HTMLElement>(null);
   const heads = useRef<(HTMLElement | null)[]>([]);
   const markerRef = useRef<HTMLSpanElement>(null);
+  const placedOnce = useRef(false);
   const latest = useRef({ onSelect, onToggle });
   latest.current = { onSelect, onToggle };
 
@@ -107,7 +116,9 @@ export function BranchedMenu({
         m.style.transition = "";
       }
     };
-    place(true);
+    // Na primeira colocação o marcador já aparece no lugar; só desliza nas trocas seguintes.
+    place(placedOnce.current);
+    placedOnce.current = true;
     let first = true;
     const ro = new ResizeObserver(() => {
       if (first) {

@@ -1,5 +1,17 @@
 import { Rows, SidebarSimple } from "@phosphor-icons/react";
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { Outlet } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { GradualBlur } from "../components/GradualBlur";
 import { EDGE_BLUR, EdgeBlurs } from "../components/ScrollPane";
@@ -25,6 +37,8 @@ const LIST_BLUR_STYLE = {
 };
 
 type MobilePane = "list" | "content";
+type ListScroll = "panel" | "content";
+type PageConfig = { hasList: boolean; listScroll: ListScroll };
 
 type ShellContextValue = {
   hasList: boolean;
@@ -44,14 +58,26 @@ const ShellContext = createContext<ShellContextValue>({
 
 export const useShell = () => useContext(ShellContext);
 
-type Props = {
-  list?: ReactNode;
-  children: ReactNode;
-  initialMobilePane?: MobilePane;
-  listScroll?: "panel" | "content";
+/* Canal interno entre a moldura (que vive o tempo todo) e a página da vez. */
+type FrameContextValue = {
+  configure: (config: PageConfig, initialPane: MobilePane) => void;
+  listInner: HTMLDivElement | null;
+  mainScroll: HTMLDivElement | null;
 };
 
-export function AppShell({ list, children, initialMobilePane = "list", listScroll = "panel" }: Props) {
+const FrameContext = createContext<FrameContextValue | null>(null);
+
+/** true quando o componente está dentro da moldura do app (menu lateral + conteúdo). */
+export const useInShell = () => useContext(FrameContext) !== null;
+
+const NO_PAGE: PageConfig = { hasList: false, listScroll: "panel" };
+
+/**
+ * Moldura persistente do app: menu lateral, coluna da trilha, dock e pomodoro.
+ * É montada UMA vez (rota de layout) e só o conteúdo da rota troca dentro dela,
+ * então nada do que já está na tela é recriado ao navegar.
+ */
+export function ShellFrame() {
   const { sidebarOpen, listOpen, focus, toggleSidebar, toggleList, pomodoroOpen, closePomodoro, exitFocus } =
     useStudyModes();
   const { user } = useAuth();
@@ -63,26 +89,34 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
   useEffect(() => {
     if (focus && !showDock) exitFocus();
   }, [focus, showDock, exitFocus]);
+
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  const hasList = list !== undefined && list !== null;
+  const [page, setPage] = useState<PageConfig>(NO_PAGE);
+  const { hasList, listScroll } = page;
 
   const sidebarVisible = sidebarOpen && !focus;
   const listVisible = hasList && listOpen && !focus;
 
-  const [mobilePane, setMobilePane] = useState<MobilePane>(hasList ? initialMobilePane : "content");
+  const [mobilePane, setMobilePane] = useState<MobilePane>("content");
   const [footerSlot, setFooterSlot] = useState<HTMLDivElement | null>(null);
+  const [listInner, setListInner] = useState<HTMLDivElement | null>(null);
+  const [mainScroll, setMainScroll] = useState<HTMLDivElement | null>(null);
 
   const shellRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const firstRun = useRef(true);
+  const lastHasList = useRef(hasList);
 
   useGSAP(
     () => {
-      const panels: [HTMLElement | null, boolean, number][] = [
-        [sidebarRef.current, sidebarVisible, SIDEBAR_W],
-        [listRef.current, listVisible, LIST_W],
+      const panels: [HTMLElement | null, boolean, number, boolean][] = [
+        [sidebarRef.current, sidebarVisible, SIDEBAR_W, false],
+        /* Trocar de uma tela sem trilha para outra com trilha não é "abrir o painel":
+           a coluna já nasce no lugar, sem animar. */
+        [listRef.current, listVisible, LIST_W, lastHasList.current !== hasList],
       ];
+      lastHasList.current = hasList;
 
       if (!isDesktop) {
         panels.forEach(([el]) => el && gsap.set(el, { clearProps: "width,opacity,visibility" }));
@@ -90,21 +124,33 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
         return;
       }
 
-      const duration = firstRun.current ? 0 : dur(DURATION.slow);
+      const animate = !firstRun.current;
       firstRun.current = false;
 
-      panels.forEach(([el, visible, width]) => {
+      panels.forEach(([el, visible, width, instant]) => {
         if (!el) return;
         gsap.to(el, {
           width: visible ? width : 0,
           autoAlpha: visible ? 1 : 0,
-          duration,
+          duration: animate && !instant ? dur(DURATION.slow) : 0,
           ease: EASE.inOut,
           overwrite: "auto",
         });
       });
     },
-    { dependencies: [sidebarVisible, listVisible, isDesktop], scope: shellRef },
+    { dependencies: [sidebarVisible, listVisible, hasList, isDesktop], scope: shellRef },
+  );
+
+  const configure = useCallback((config: PageConfig, initialPane: MobilePane) => {
+    setPage((prev) =>
+      prev.hasList === config.hasList && prev.listScroll === config.listScroll ? prev : config,
+    );
+    setMobilePane(config.hasList ? initialPane : "content");
+  }, []);
+
+  const frameValue = useMemo<FrameContextValue>(
+    () => ({ configure, listInner, mainScroll }),
+    [configure, listInner, mainScroll],
   );
 
   const shellValue = useMemo<ShellContextValue>(
@@ -119,28 +165,33 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
   );
 
   return (
-    <ShellContext.Provider value={shellValue}>
-      <div
-        ref={shellRef}
-        className="shell"
-        data-focus={focus}
-        data-pane={mobilePane}
-        data-has-list={hasList}
-      >
-        <aside ref={sidebarRef} className="shell__sidebar" aria-hidden={!sidebarVisible}>
-          <Sidebar />
-        </aside>
+    <FrameContext.Provider value={frameValue}>
+      <ShellContext.Provider value={shellValue}>
+        <div
+          ref={shellRef}
+          className="shell"
+          data-focus={focus}
+          data-pane={mobilePane}
+          data-has-list={hasList}
+        >
+          <aside ref={sidebarRef} className="shell__sidebar" aria-hidden={!sidebarVisible}>
+            <Sidebar />
+          </aside>
 
-        {hasList && (
-          <section ref={listRef} className="shell__list" aria-label="Trilha" aria-hidden={isDesktop && !listVisible}>
+          <section
+            ref={listRef}
+            className="shell__list"
+            aria-label="Trilha"
+            hidden={!hasList}
+            aria-hidden={isDesktop && !listVisible}
+          >
             <div
+              ref={setListInner}
               className={
                 listScroll === "content" ? "shell__list-inner shell__list-inner--fixed" : "shell__list-inner scroll-area"
               }
-            >
-              {list}
-            </div>
-            {listScroll === "panel" && (
+            />
+            {hasList && listScroll === "panel" && (
               <GradualBlur
                 position="bottom"
                 {...EDGE_BLUR.bottom}
@@ -151,42 +202,85 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
               />
             )}
           </section>
-        )}
 
-        <main className="shell__main">
-          {!focus && (
-            <div className="shell__toggles no-print">
-              <IconButton
-                glass
-                label={sidebarVisible ? "Recolher menu" : "Mostrar menu"}
-                active={!sidebarVisible}
-                onClick={toggleSidebar}
-              >
-                <SidebarSimple size={20} />
-              </IconButton>
-              {hasList && (
+          <main className="shell__main">
+            {!focus && (
+              <div className="shell__toggles no-print">
                 <IconButton
                   glass
-                  label={listVisible ? "Recolher trilha" : "Mostrar trilha"}
-                  active={!listVisible}
-                  onClick={toggleList}
+                  label={sidebarVisible ? "Recolher menu" : "Mostrar menu"}
+                  active={!sidebarVisible}
+                  onClick={toggleSidebar}
                 >
-                  <Rows size={20} />
+                  <SidebarSimple size={20} />
                 </IconButton>
-              )}
+                {hasList && (
+                  <IconButton
+                    glass
+                    label={listVisible ? "Recolher trilha" : "Mostrar trilha"}
+                    active={!listVisible}
+                    onClick={toggleList}
+                  >
+                    <Rows size={20} />
+                  </IconButton>
+                )}
+              </div>
+            )}
+            <div ref={setMainScroll} className="shell__main-scroll scroll-area" id="conteudo">
+              <Outlet />
             </div>
-          )}
-          <div className="shell__main-scroll scroll-area" id="conteudo">
-            {children}
-          </div>
-          <EdgeBlurs zIndex={5} />
-          <div ref={setFooterSlot} className="shell__footer-slot no-print" />
-        </main>
+            <EdgeBlurs zIndex={5} />
+            <div ref={setFooterSlot} className="shell__footer-slot no-print" />
+          </main>
 
-        {showDock && <Dock />}
-        {isStudent && pomodoroOpen && <Pomodoro onClose={closePomodoro} />}
-        <MobileNav />
-      </div>
-    </ShellContext.Provider>
+          {showDock && <Dock />}
+          {isStudent && pomodoroOpen && <Pomodoro onClose={closePomodoro} />}
+          <MobileNav />
+        </div>
+      </ShellContext.Provider>
+    </FrameContext.Provider>
+  );
+}
+
+type Props = {
+  list?: ReactNode;
+  children: ReactNode;
+  initialMobilePane?: MobilePane;
+  listScroll?: ListScroll;
+};
+
+/**
+ * Declara o que a página mostra dentro da moldura: o conteúdo principal (aqui mesmo)
+ * e, se houver, a trilha (enviada para a coluna da moldura por portal).
+ */
+export function AppShell({ list, children, initialMobilePane = "list", listScroll = "panel" }: Props) {
+  const frame = useContext(FrameContext);
+  const hasList = list !== undefined && list !== null;
+
+  const configure = frame?.configure;
+  useLayoutEffect(() => {
+    configure?.({ hasList, listScroll }, initialMobilePane);
+  }, [configure, hasList, listScroll, initialMobilePane]);
+
+  /* Uma página nova começa do topo (antes a moldura inteira era recriada e isso vinha de graça). */
+  const mainScroll = frame?.mainScroll;
+  const listInner = frame?.listInner;
+  useLayoutEffect(() => {
+    mainScroll?.scrollTo({ top: 0 });
+    listInner?.scrollTo({ top: 0 });
+  }, [mainScroll, listInner]);
+
+  useLayoutEffect(
+    () => () => {
+      configure?.(NO_PAGE, "content");
+    },
+    [configure],
+  );
+
+  return (
+    <>
+      {children}
+      {hasList && listInner && createPortal(list, listInner)}
+    </>
   );
 }

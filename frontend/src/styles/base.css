@@ -220,7 +220,7 @@ a.btn.btn--primary:visited {
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   backdrop-filter: blur(12px) saturate(140%);
   border-color: var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  box-shadow: var(--shadow-btn);
 }
 .icon-btn--sm {
   width: 34px;

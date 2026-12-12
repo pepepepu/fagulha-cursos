@@ -9,7 +9,7 @@ import { EDGE_BLUR } from "../../components/ScrollPane";
 import { IconButton } from "../../components/IconButton";
 import { PasswordInput } from "../../components/PasswordInput";
 import { LogoMark } from "../../layout/Logo";
-import { enterFrom, gsap, RISE, STAGGER, stagger, useGSAP } from "../../lib/motion";
+import { enterFrom, gsap, lockTransitions, RISE, STAGGER, stagger, useGSAP } from "../../lib/motion";
 import { cleanEmail, cleanText } from "../../lib/sanitize";
 import { useTheme } from "../../theme/ThemeContext";
 import { useToast } from "../../toast/ToastContext";
@@ -64,7 +64,9 @@ export function AuthScreen({ mode }: { mode: Mode }) {
 
   useGSAP(
     () => {
-      gsap.from(".auth__reveal", enterFrom({ stagger: stagger(STAGGER * 1.4) }));
+      return lockTransitions(rootRef.current, () =>
+        gsap.from(".auth__reveal", enterFrom({ stagger: stagger(STAGGER * 1.4) })),
+      );
     },
     { scope: rootRef },
   );

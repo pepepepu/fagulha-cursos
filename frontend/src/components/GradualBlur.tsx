@@ -194,14 +194,24 @@ export function GradualBlur({
     source.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     const observer = element && typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    if (observer && element) {
+    /* O conteúdo da área rolável pode trocar sem a área ser recriada (moldura
+       persistente do app): acompanha também os filhos que entram e saem. */
+    const watchChildren = () => {
+      if (!observer || !element) return;
+      observer.disconnect();
       observer.observe(element);
-      if (element.firstElementChild) observer.observe(element.firstElementChild);
-    }
+      Array.from(element.children).forEach((child) => observer.observe(child));
+      update();
+    };
+    watchChildren();
+    const mutations =
+      element && typeof MutationObserver !== "undefined" ? new MutationObserver(watchChildren) : null;
+    if (mutations && element) mutations.observe(element, { childList: true });
     return () => {
       source.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       observer?.disconnect();
+      mutations?.disconnect();
     };
   }, [autoHide, container, target, edge, vertical]);
 

@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { enterFrom, gsap, STAGGER, stagger, useGSAP } from "../lib/motion";
+import { enterFrom, gsap, lockTransitions, STAGGER, stagger, useGSAP } from "../lib/motion";
 
 export function StaggerList({
   children,
@@ -14,8 +14,9 @@ export function StaggerList({
 
   useGSAP(
     () => {
-      if (!ref.current) return;
-      gsap.from(ref.current.children, enterFrom({ stagger: stagger(STAGGER) }));
+      const root = ref.current;
+      if (!root) return;
+      return lockTransitions(root, () => gsap.from(root.children, enterFrom({ stagger: stagger(STAGGER) })));
     },
     { dependencies: [animationKey], scope: ref },
   );

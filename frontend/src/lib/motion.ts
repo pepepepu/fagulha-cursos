@@ -65,4 +65,31 @@ export const enterFrom = (extra: gsap.TweenVars = {}): gsap.TweenVars => ({
 
 gsap.defaults({ ease: EASE.out, duration: DURATION.base });
 
+/**
+ * Trava as transições CSS de um bloco enquanto o GSAP anima a entrada dele.
+ * Sem isso, cartões com "transition: transform/opacity" (hover, foco) brigam com o
+ * GSAP: o navegador suaviza cada quadro por conta própria, o item fica para trás
+ * e "se ajeita" depois que a entrada termina (o engasgo de reorganização).
+ * A trava entra antes de a animação nascer e sai sozinha no fim.
+ * Devolve a função que solta a trava (use como limpeza do useGSAP).
+ */
+export function lockTransitions(
+  root: Element | null | undefined,
+  create: () => gsap.core.Animation | void,
+): () => void {
+  if (!root) {
+    create();
+    return () => {};
+  }
+  root.classList.add("motion-lock");
+  const release = () => root.classList.remove("motion-lock");
+  const animation = create();
+  if (!animation || animation.duration() === 0) release();
+  else {
+    animation.eventCallback("onComplete", release);
+    animation.eventCallback("onInterrupt", release);
+  }
+  return release;
+}
+
 export { gsap, useGSAP };

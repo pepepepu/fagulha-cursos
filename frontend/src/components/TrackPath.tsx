@@ -1,6 +1,6 @@
 import { Check, Lock } from "@phosphor-icons/react";
 import { useRef, type CSSProperties } from "react";
-import { DURATION, dur, EASE, enterFrom, gsap, STAGGER, stagger, useGSAP } from "../lib/motion";
+import { DURATION, dur, EASE, enterFrom, gsap, lockTransitions, STAGGER, stagger, useGSAP } from "../lib/motion";
 import { CourseCard, type CourseCardProps } from "./CourseCard";
 
 export type TrackCourse = Omit<CourseCardProps, "selected" | "onSelect" | "showPosition"> & { id: string };
@@ -21,15 +21,19 @@ export function TrackPath({ courses, selectedId, onSelect, animationKey }: Props
       // Os marcos estalam um a um, o cartão de cada etapa desliza da esquerda logo atrás
       // e a linha entre eles cresce para baixo (CSS, com o mesmo ritmo via --i).
       const step = stagger(STAGGER * 2.4);
-      gsap.from(".trail__node", {
-        scale: 0.4,
-        autoAlpha: 0,
-        duration: dur(DURATION.slow * 1.4),
-        stagger: step,
-        ease: EASE.pop,
-        clearProps: "transform,opacity,visibility",
+      return lockTransitions(ref.current, () => {
+        const tl = gsap.timeline();
+        tl.from(".trail__node", {
+          scale: 0.4,
+          autoAlpha: 0,
+          duration: dur(DURATION.slow * 1.4),
+          stagger: step,
+          ease: EASE.pop,
+          clearProps: "transform,opacity,visibility",
       });
-      gsap.from(".trail__item > :not(.trail__node)", enterFrom({ x: -16, y: 0, stagger: step, delay: dur(0.06) }));
+      tl.from(".trail__item > :not(.trail__node)", enterFrom({ x: -16, y: 0, stagger: step }), dur(0.06));
+      return tl;
+      });
     },
     { scope: ref, dependencies: [animationKey] },
   );

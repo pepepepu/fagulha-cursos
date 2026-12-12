@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { DURATION, dur, EASE, gsap, RISE, STAGGER, stagger, useGSAP } from "../lib/motion";
+import { DURATION, dur, EASE, gsap, lockTransitions, RISE, STAGGER, stagger, useGSAP } from "../lib/motion";
 
 /*
  * Abertura das telas de formação, módulo e curso (lado do aluno), em sequência:
@@ -21,35 +21,38 @@ export function useOverviewEnter<T extends HTMLElement>(animationKey: string) {
       const q = gsap.utils.selector(root);
       const clear = "transform,opacity,visibility";
       const step = stagger(STAGGER * 1.6);
-      const tl = gsap.timeline({ defaults: { ease: EASE.out, duration: dur(DURATION.enter), clearProps: clear } });
+      return lockTransitions(root, () => {
+        const tl = gsap.timeline({ defaults: { ease: EASE.out, duration: dur(DURATION.enter), clearProps: clear } });
 
-      tl.from(q(".page-topbar"), { x: -14, autoAlpha: 0 })
-        .from(
-          q(".course-header .level"),
-          { scale: 0.45, rotation: -14, autoAlpha: 0, ease: EASE.pop, duration: dur(DURATION.slow * 1.6) },
-          dur(0.06),
-        )
-        .from(
-          q(".course-header__text > .eyebrow, .course-header__text > h1"),
-          { y: RISE * 1.5, autoAlpha: 0, stagger: step },
-          dur(0.12),
-        )
-        .from(
-          q(".course-header__text .badge"),
-          { scale: 0.8, autoAlpha: 0, ease: EASE.pop, stagger: stagger(STAGGER) },
-          dur(0.28),
-        )
-        .from(q(".course-header .ring"), { scale: 0.7, rotation: -60, autoAlpha: 0, ease: EASE.pop }, dur(0.2))
-        .from(
-          q(":scope > :not(.page-topbar):not(.course-header)"),
-          { y: RISE, autoAlpha: 0, stagger: step },
-          dur(0.32),
-        )
-        .from(
-          q(".overview-stat__icon"),
-          { scale: 0.5, rotation: -10, autoAlpha: 0, ease: EASE.pop, stagger: stagger(STAGGER * 2) },
-          dur(0.5),
-        );
+        tl.from(q(".page-topbar"), { x: -14, autoAlpha: 0 })
+          .from(
+            q(".course-header .level"),
+            { scale: 0.45, rotation: -14, autoAlpha: 0, ease: EASE.pop, duration: dur(DURATION.slow * 1.6) },
+            dur(0.06),
+          )
+          .from(
+            q(".course-header__text > .eyebrow, .course-header__text > h1"),
+            { y: RISE * 1.5, autoAlpha: 0, stagger: step },
+            dur(0.12),
+          )
+          .from(
+            q(".course-header__text .badge"),
+            { scale: 0.8, autoAlpha: 0, ease: EASE.pop, stagger: stagger(STAGGER) },
+            dur(0.28),
+          )
+          .from(q(".course-header .ring"), { scale: 0.7, rotation: -60, autoAlpha: 0, ease: EASE.pop }, dur(0.2))
+          .from(
+            q(":scope > :not(.page-topbar):not(.course-header)"),
+            { y: RISE, autoAlpha: 0, stagger: step },
+            dur(0.32),
+          )
+          .from(
+            q(".overview-stat__icon"),
+            { scale: 0.5, rotation: -10, autoAlpha: 0, ease: EASE.pop, stagger: stagger(STAGGER * 2) },
+            dur(0.5),
+          );
+        return tl;
+      });
     },
     { scope: ref, dependencies: [animationKey] },
   );
