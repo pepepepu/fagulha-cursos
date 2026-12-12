@@ -50,6 +50,29 @@ export const CATEGORY_COLORS: Record<string, { label: string; color: string; bg:
   ardosia: { label: "Ardósia", color: "#4e5566", bg: "#e5e4e6" },
   android: { label: "Android", color: "#4c7c4e", bg: "#e2ebdf" },
   ios: { label: "iOS", color: "#3f6aa9", bg: "#e2e8f1" },
+  /* Tons extras (dez/2026): vivos (mais saturados) e profundos (bem escuros), para se
+     distinguirem dos 14 tons suaves acima. O texto dos selos passa de 4.5:1 nos dois temas.
+     As chaves vão para o banco: não renomear. */
+  fucsia: { label: "Fúcsia", color: "#d13d91", bg: "#fce3ee" },
+  chiclete: { label: "Chiclete", color: "#d95b7f", bg: "#fee3e8" },
+  coral: { label: "Coral", color: "#dc5f52", bg: "#ffe4e0" },
+  tangerina: { label: "Tangerina", color: "#de6907", bg: "#fde6da" },
+  ouro: { label: "Ouro", color: "#c38e01", bg: "#f5ead5" },
+  pistache: { label: "Pistache", color: "#75a322", bg: "#e5efda" },
+  esmeralda: { label: "Esmeralda", color: "#009a5c", bg: "#dbf2e4" },
+  ciano: { label: "Ciano", color: "#00a1a9", bg: "#d5f2f3" },
+  ceu: { label: "Céu", color: "#1c90cb", bg: "#d9effd" },
+  royal: { label: "Royal", color: "#315dd4", bg: "#e1ebff" },
+  eletrico: { label: "Roxo elétrico", color: "#8448d9", bg: "#ede7fd" },
+  orquidea: { label: "Orquídea", color: "#bb5bb9", bg: "#f7e5f6" },
+  vinho: { label: "Vinho", color: "#71232f", bg: "#ffe4e5" },
+  chocolate: { label: "Chocolate", color: "#613f27", bg: "#f5e8e0" },
+  musgo: { label: "Musgo", color: "#49531a", bg: "#e9eedc" },
+  floresta: { label: "Floresta", color: "#1d4e2b", bg: "#e0f0e3" },
+  abissal: { label: "Abissal", color: "#0d4b51", bg: "#deeff1" },
+  marinho: { label: "Marinho", color: "#1e345e", bg: "#e3ecfc" },
+  berinjela: { label: "Berinjela", color: "#512b5a", bg: "#f4e6f7" },
+  chumbo: { label: "Chumbo", color: "#2a2e33", bg: "#eaebed" },
 };
 
 export type CategoryInput = string | { slug: string; icon?: string | null; color?: string | null; name?: string };

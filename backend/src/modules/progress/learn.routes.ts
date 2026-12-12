@@ -301,8 +301,9 @@ export async function learnRoutes(app: FastifyInstance) {
     const inProgress = cards.filter((c) => !c.isCompleted && c.completedLessons > 0);
     const notStarted = cards.filter((c) => !c.isCompleted && c.completedLessons === 0);
 
+    // "Continue de onde parou": só cursos com pelo menos uma aula concluída.
     const resume = [];
-    for (const c of [...inProgress, ...notStarted]) {
+    for (const c of inProgress) {
       if (resume.length >= 6 || !c.next) continue;
       const course = enrolledCourses.find((x) => x.id === c.id)!;
       const access = await getCourseAccess(c.id, userId, course.lessons.map((l) => l.id));

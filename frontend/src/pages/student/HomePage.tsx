@@ -29,6 +29,9 @@ export function HomePage() {
   const data = dash.data;
   const firstName = user?.name.split(" ")[0] ?? "";
   const noEnrollments = data !== null && data.stats.enrollments === 0;
+  /* "Continue de onde parou" mostra só cursos com pelo menos uma aula concluída
+     (o back-end já filtra; aqui garante o mesmo com uma API mais antiga). */
+  const resume = (data?.resume ?? []).filter((r) => r.completedLessons > 0);
 
   return (
     <AppShell>
@@ -71,11 +74,11 @@ export function HomePage() {
           </StaggerList>
         )}
 
-        {data && data.resume.length > 0 && (
+        {resume.length > 0 && (
           <section className="dash-section">
             <h2 className="dash-section__title">Continue de onde parou</h2>
             <StaggerList animationKey="dash-resume" className="resume-grid">
-              {data.resume.map((r) => (
+              {resume.map((r) => (
                 <Link key={r.courseId} to={`/learn/courses/${r.courseId}/${r.lesson.id}`} className="resume-card">
                   <span className="resume-card__head">
                     <span className="resume-card__icon" aria-hidden="true">

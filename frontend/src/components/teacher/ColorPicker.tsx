@@ -26,7 +26,7 @@ export function ColorPicker({
     setHovered(null);
     if (focusTrigger) triggerRef.current?.focus();
   };
-  const { rootRef, triggerRef, placement } = usePopover(open, () => close(false), { width: 300, height: 160 });
+  const { rootRef, triggerRef, placement } = usePopover(open, () => close(false), { width: 300, height: 260 });
 
   const options: Option[] = [
     { key: null, label: "Cor padrão", ...defaultCategoryColor(slug ?? "") },
