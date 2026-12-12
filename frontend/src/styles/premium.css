@@ -1010,6 +1010,34 @@ label .input-wrap {
 .category-radio__scroll::-webkit-scrollbar {
   display: none;
 }
+/* As pontas da fileira esmaecem os próprios chips (máscara), em vez de um desfoque
+   retangular por cima do fundo. Cada ponta só aparece quando há chips escondidos ali. */
+.category-radio {
+  --fade-start: 0px;
+  --fade-end: 0px;
+}
+.category-radio[data-fade-start] {
+  --fade-start: 28px;
+}
+.category-radio[data-fade-end] {
+  --fade-end: 40px;
+}
+.category-radio__scroll {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent 100%
+  );
+}
 .category-radio .jelly-radio {
   --jr-active: var(--brand-gradient);
   /* A fileira ocupa a largura real dos chips e termina com um respiro, para o

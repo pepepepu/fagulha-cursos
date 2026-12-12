@@ -467,7 +467,8 @@
 
 .catalog-toolbar {
   display: flex;
-  align-items: flex-start;
+  /* Chips e botões de visualização na mesma linha de centro. */
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }

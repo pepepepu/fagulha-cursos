@@ -7,7 +7,6 @@ import { CatalogCard, LEVEL_ICON, learnPath, plural } from "../../components/Cat
 import { CategoryBadge } from "../../components/CategoryBadge";
 import { categoryStyle } from "../../components/categories";
 import { FormErrors } from "../../components/FormErrors";
-import { GradualBlur } from "../../components/GradualBlur";
 import { SplitPage } from "../../components/ScrollPane";
 import { JellyRadio, type JellyRadioItem } from "../../components/JellyRadio";
 import { type Level } from "../../components/LevelShape";
@@ -208,6 +207,27 @@ function CategoryChips({
     scroller.scrollTo({ left: Math.max(0, left), behavior: reduce ? "auto" : "smooth" });
   }, [selected]);
 
+  // Bordas da fileira: esmaecem só quando há chips escondidos daquele lado.
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const update = () => {
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      const next = { start: scroller.scrollLeft > 1, end: scroller.scrollLeft < max - 1 };
+      setEdges((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+    };
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller);
+    if (scroller.firstElementChild) observer.observe(scroller.firstElementChild);
+    return () => {
+      scroller.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+
   const items: JellyRadioItem[] = [
     {
       value: ALL,
@@ -236,7 +256,7 @@ function CategoryChips({
   ];
 
   return (
-    <div className="category-radio">
+    <div className="category-radio" data-fade-start={edges.start || undefined} data-fade-end={edges.end || undefined}>
       <div ref={scrollRef} className="category-radio__scroll">
         <JellyRadio
           ariaLabel="Filtrar por categoria"
@@ -245,8 +265,6 @@ function CategoryChips({
           onChange={(value) => onSelect(value === ALL ? null : value)}
         />
       </div>
-      <GradualBlur position="left" width="1.5rem" strength={0.5} layers={4} autoHide zIndex={2} />
-      <GradualBlur position="right" width="1.5rem" strength={0.5} layers={4} autoHide zIndex={2} />
     </div>
   );
 }
