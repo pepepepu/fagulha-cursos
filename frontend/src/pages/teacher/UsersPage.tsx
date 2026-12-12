@@ -1,6 +1,4 @@
-import { ChalkboardTeacher, PencilLine, Student, UserPlus } from "@phosphor-icons/react";
 import { adminApi } from "../../api/admin";
-import { HeroTrail } from "../../components/HeroTrail";
 import { SplitPage } from "../../components/ScrollPane";
 import type { Role } from "../../api/auth";
 import { useAuth } from "../../auth/useAuth";
@@ -16,9 +14,6 @@ export function UsersPage() {
   const { user: me } = useAuth();
   const list = useQuery("admin:users", () => adminApi.users.list());
   const toast = useToast();
-  const users = list.data?.users;
-  const teachers = users?.filter((u) => u.role === "TEACHER").length ?? 0;
-  const students = (users?.length ?? 0) - teachers;
 
   const setRole = async (id: string, role: Role) => {
     try {
@@ -40,18 +35,6 @@ export function UsersPage() {
             <span className="eyebrow">Painel do professor</span>
             <h1>Usuários</h1>
             <p className="muted">Todo cadastro entra como aluno. Promova aqui quem vai criar conteúdo.</p>
-            {users && (
-              <HeroTrail
-                label="Do cadastro à criação de conteúdo"
-                animationKey="users-trail"
-                steps={[
-                  { icon: UserPlus, label: "cadastros", value: users.length, done: users.length > 0 },
-                  { icon: Student, label: "alunos estudando", value: students, done: students > 0 },
-                  { icon: ChalkboardTeacher, label: "professores", value: teachers, done: teachers > 0 },
-                  { icon: PencilLine, label: "criam as trilhas", done: teachers > 0 },
-                ]}
-              />
-            )}
           </header>
         }
       >

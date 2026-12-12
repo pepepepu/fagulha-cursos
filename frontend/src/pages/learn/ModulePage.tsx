@@ -139,8 +139,12 @@ function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnr
         <Link
           to={current.nextLessonId ? `/learn/courses/${current.id}/${current.nextLessonId}` : `/learn/courses/${current.id}`}
           className="btn btn--primary btn--lg"
+          title={current.title}
         >
-          {current.completedLessons > 0 ? "Continuar" : "Começar"}: {current.title} <ArrowRight size={18} weight="bold" />
+          <span className="btn__label">
+            {current.completedLessons > 0 ? "Continuar" : "Começar"}: {current.title}
+          </span>
+          <ArrowRight size={18} weight="bold" />
         </Link>
       ) : p.totalCourses > 0 && p.completedCourses === p.totalCourses ? (
         <p className="notice" style={{ margin: 0 }}>

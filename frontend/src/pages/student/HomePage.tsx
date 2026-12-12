@@ -1,8 +1,6 @@
 import {
   ArrowRight,
   BookOpenText,
-  CheckCircle,
-  ClockCounterClockwise,
   GraduationCap,
   Lightning,
   PlayCircle,
@@ -17,24 +15,13 @@ import { useAuth } from "../../auth/useAuth";
 import { categoryStyle } from "../../components/categories";
 import { CategoryBadges } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
-import { HeroTrail } from "../../components/HeroTrail";
+import { OverviewStat } from "../../components/OverviewStat";
 import { LevelShape, type Level } from "../../components/LevelShape";
 import { ProgressBar, ProgressRing } from "../../components/Progress";
 import { StaggerList } from "../../components/StaggerList";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
 import { LoadingState } from "../../components/StateViews";
-
-const relative = (iso: string) => {
-  const diff = Date.now() - new Date(iso).getTime();
-  const min = Math.round(diff / 60000);
-  if (min < 1) return "agora";
-  if (min < 60) return `há ${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `há ${h} h`;
-  const d = Math.round(h / 24);
-  return d === 1 ? "ontem" : `há ${d} dias`;
-};
 
 export function HomePage() {
   const { user } = useAuth();
@@ -54,28 +41,6 @@ export function HomePage() {
               ? "Escolha o que você quer estudar e matricule-se para começar."
               : "Um passo de cada vez. Aqui está onde você parou."}
           </p>
-          {data && !noEnrollments && (
-            <HeroTrail
-              label="Seu caminho até aqui"
-              animationKey="dash-trail"
-              steps={[
-                { icon: SealCheck, label: "matrículas", value: data.stats.enrollments, done: data.stats.enrollments > 0 },
-                {
-                  icon: Lightning,
-                  label: "cursos em andamento",
-                  value: data.stats.inProgressCourses,
-                  done: data.stats.inProgressCourses > 0 || data.stats.completedCourses > 0,
-                },
-                {
-                  icon: BookOpenText,
-                  label: "aulas estudadas",
-                  value: data.stats.completedLessons,
-                  done: data.stats.completedLessons > 0,
-                },
-                { icon: Trophy, label: "cursos concluídos", value: data.stats.completedCourses, done: data.stats.completedCourses > 0 },
-              ]}
-            />
-          )}
         </header>
 
         {dash.error !== null && <FormErrors error={dash.error} onRetry={() => void dash.reload()} />}
@@ -95,6 +60,15 @@ export function HomePage() {
               <Link to="/courses" className="btn">Ver cursos</Link>
             </div>
           </div>
+        )}
+
+        {data && !noEnrollments && (
+          <StaggerList animationKey="dash-stats" className="stat-grid">
+            <OverviewStat icon={SealCheck} value={data.stats.enrollments} label="matrículas" />
+            <OverviewStat icon={Lightning} value={data.stats.inProgressCourses} label="cursos em andamento" />
+            <OverviewStat icon={BookOpenText} value={data.stats.completedLessons} label="aulas estudadas" />
+            <OverviewStat icon={Trophy} value={data.stats.completedCourses} label="cursos concluídos" />
+          </StaggerList>
         )}
 
         {data && data.resume.length > 0 && (
@@ -161,30 +135,8 @@ export function HomePage() {
         )}
 
         {data && data.inProgress.length > 0 && <CourseSection title="Em andamento" courses={data.inProgress} />}
-        {data && data.notStarted.length > 0 && <CourseSection title="Para começar" courses={data.notStarted} />}
         {data && data.completed.length > 0 && <CourseSection title="Concluídos" courses={data.completed} />}
 
-        {data && data.recent.length > 0 && (
-          <section className="dash-section">
-            <h2 className="dash-section__title">
-              <ClockCounterClockwise size={20} weight="duotone" /> Histórico recente
-            </h2>
-            <ul className="status-list">
-              {data.recent.map((item) => (
-                <li key={item.lessonId}>
-                  <Link to={`/learn/courses/${item.courseId}/${item.lessonId}`} className="history-link">
-                    <CheckCircle size={18} weight="fill" color="var(--success-solid)" />
-                    <span>
-                      <strong>{item.lessonTitle}</strong>
-                      <span className="muted"> · {item.courseTitle}</span>
-                    </span>
-                  </Link>
-                  <span className="muted">{relative(item.completedAt)}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
       </div>
     </AppShell>
   );

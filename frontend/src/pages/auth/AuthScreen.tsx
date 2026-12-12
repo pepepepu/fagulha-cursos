@@ -128,7 +128,6 @@ export function AuthScreen({ mode }: { mode: Mode }) {
 
       <div className="auth__layout">
         <section className="auth__story" aria-label="Sobre a plataforma">
-          <span className="auth__kicker auth__reveal">Plataforma de estudos</span>
           <p className="auth__headline auth__reveal">
             Aprender com calma, <em>um passo de cada vez.</em>
           </p>

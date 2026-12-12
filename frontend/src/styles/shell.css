@@ -423,8 +423,13 @@
   text-align: center;
   pointer-events: none;
 }
-.sidebar-search__input:focus + .sidebar-search__kbd {
+.sidebar-search__input:focus + .sidebar-search__kbd,
+.sidebar-search__input:not(:placeholder-shown) + .sidebar-search__kbd {
   opacity: 0;
+}
+/* Com texto, o atalho "/" some e o botão de limpar vai para o canto. */
+.sidebar-search__input:not(:placeholder-shown) {
+  padding-right: 12px;
 }
 
 @media (max-width: 899px) {

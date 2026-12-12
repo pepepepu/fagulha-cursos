@@ -3,7 +3,6 @@ import {
   FileArrowUp,
   GraduationCap,
   Plus,
-  RocketLaunch,
   Stack,
   Tag,
   Users,
@@ -12,7 +11,6 @@ import {
 import { Link } from "react-router";
 import { adminApi, type ContainerKind } from "../../api/admin";
 import { useAuth } from "../../auth/useAuth";
-import { HeroTrail } from "../../components/HeroTrail";
 import { LevelShape } from "../../components/LevelShape";
 import { ProgressBar } from "../../components/Progress";
 import { StaggerList } from "../../components/StaggerList";
@@ -34,14 +32,6 @@ const QUICK_ACTIONS: { to: string; label: string; desc: string; icon: Icon }[] =
 export function TeacherHome() {
   const { user } = useAuth();
   const lists = useQuery("admin:overview", () => Promise.all(KINDS.map((k) => adminApi.list(k))));
-  const categories = useQuery("admin:categories", () => adminApi.categories.list());
-
-  const count = (i: number) => lists.data?.[i]?.items.length ?? 0;
-  const published = (lists.data ?? []).reduce(
-    (sum, list) => sum + list.items.filter((item) => statusOf(item) === "published").length,
-    0,
-  );
-  const categoryCount = categories.data?.items.length ?? 0;
 
   return (
     <AppShell>
@@ -50,19 +40,6 @@ export function TeacherHome() {
           <span className="eyebrow">Painel do professor</span>
           <h1>Olá, {user?.name.split(" ")[0]}.</h1>
           <p className="muted">Crie, organize e publique as trilhas. O que estiver em rascunho ou arquivado não aparece para os alunos.</p>
-          {lists.data && (
-            <HeroTrail
-              label="Como uma trilha é montada"
-              animationKey="teacher-trail"
-              steps={[
-                { icon: Tag, label: "categorias", value: categoryCount, done: categoryCount > 0 },
-                { icon: BookOpenText, label: "cursos com aulas", value: count(2), done: count(2) > 0 },
-                { icon: Stack, label: "módulos", value: count(1), done: count(1) > 0 },
-                { icon: GraduationCap, label: "formações", value: count(0), done: count(0) > 0 },
-                { icon: RocketLaunch, label: "publicados", value: published, done: published > 0 },
-              ]}
-            />
-          )}
         </header>
 
         <StaggerList animationKey="teacher-home" className="stat-grid">

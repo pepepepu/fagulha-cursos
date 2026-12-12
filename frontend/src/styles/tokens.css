@@ -42,19 +42,42 @@
   font-display: swap;
 }
 
+/* Literata (títulos e marca), auto-hospedada. Licença SIL OFL. */
+@font-face {
+  font-family: "Literata";
+  src: url("/fonts/literata/Literata-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Literata";
+  src: url("/fonts/literata/Literata-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Literata";
+  src: url("/fonts/literata/Literata-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 /*
  * Paleta "Fagulha"
  * Claro: papel quente (#F9F8F6) com laranja de destaque; escuro: carvão quente (#121110).
  * Regra: nenhum elemento usa preto absoluto (#000) nem branco absoluto (#FFF).
  * Texto: tons quentes da própria paleta (nada de preto extremo).
- * Tipografia: títulos em serifada clássica (Times New Roman) e o resto em Switzer
+ * Tipografia: títulos em Literata (serifada) e o resto em Switzer
  * (auto-hospedada em /fonts/switzer, licença Fontshare FFL).
  */
 :root {
   color-scheme: light;
 
-  /* Títulos e marca: serifada clássica. Interface (labels, subtítulos, corpo): Switzer. */
-  --font-display: "Times New Roman", Times, "Liberation Serif", "Tinos", serif;
+  /* Títulos e marca: Literata. Interface (labels, subtítulos, corpo): Switzer. */
+  --font-display: "Literata", "Times New Roman", Georgia, serif;
   --font-heading: "Switzer", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Switzer", ui-sans-serif, system-ui, sans-serif;
   /* Pesos leves: nada acima de 500. Os títulos serifados ficam no regular. */
@@ -135,9 +158,13 @@
   --glass-highlight: inset 0 1px 0 rgba(249, 248, 246, 0.75);
 
   --brand: var(--color-primary);
-  --brand-hover: #ea5f40;
-  --brand-ink: var(--color-on-primary);
-  --brand-gradient: linear-gradient(135deg, #ee5d39 0%, #e84a27 55%, #e45a22 100%);
+  /* Preenchimento dos botões primários: a mesma brasa um tom abaixo, para o texto claro
+     passar no AA (#F9F8F6 sobre #C93D1F = 4.7:1; sobre o #E84A27 seria só 3.6:1). */
+  --brand-solid: #c93d1f;
+  --brand-solid-hover: #c5421b;
+  --brand-hover: var(--brand-solid-hover);
+  --brand-ink: #f9f8f6;
+  --brand-gradient: linear-gradient(135deg, #cd401e 0%, #c93d1f 55%, #c4431c 100%);
   --accent: var(--color-primary-strong);
   --accent-soft: rgba(232, 74, 39, 0.1);
   --accent-border: rgba(232, 74, 39, 0.34);
@@ -224,9 +251,12 @@
   --glass-highlight: inset 0 1px 0 rgba(234, 231, 225, 0.06);
 
   --brand: var(--color-primary);
-  --brand-hover: #fd7252;
-  --brand-ink: var(--color-on-primary);
-  --brand-gradient: linear-gradient(135deg, #ff7452 0%, #ff6542 55%, #f9733a 100%);
+  /* Mesmo preenchimento do claro: texto claro com AA nos dois temas. */
+  --brand-solid: #c93d1f;
+  --brand-solid-hover: #c5421b;
+  --brand-hover: var(--brand-solid-hover);
+  --brand-ink: #f9f8f6;
+  --brand-gradient: linear-gradient(135deg, #cd401e 0%, #c93d1f 55%, #c4431c 100%);
   --accent: var(--color-primary-strong);
   --accent-soft: rgba(255, 101, 66, 0.12);
   --accent-border: rgba(255, 101, 66, 0.4);

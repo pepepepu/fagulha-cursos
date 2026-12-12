@@ -1,4 +1,4 @@
-import { GraduationCap, Stack, Trophy } from "@phosphor-icons/react";
+import { ArrowRight, GraduationCap, Stack, Trophy } from "@phosphor-icons/react";
 import { Link, useParams } from "react-router";
 import { learnApi } from "../../api/learn";
 import { CategoryBadges } from "../../components/CategoryBadge";
@@ -115,8 +115,9 @@ function FormationOverview({
         <OverviewStat icon={Stack} value={`${data.modules.length} módulos`} label="na ordem sugerida" />
       </div>
       {next && (
-        <Link to={`/learn/modules/${next.id}`} className="btn btn--primary btn--lg">
-          Ir para {next.title}
+        <Link to={`/learn/modules/${next.id}`} className="btn btn--primary btn--lg" title={next.title}>
+          <span className="btn__label">Ir para {next.title}</span>
+          <ArrowRight size={18} weight="bold" />
         </Link>
       )}
     </div>

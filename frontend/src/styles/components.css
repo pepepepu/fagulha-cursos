@@ -7,9 +7,10 @@
   padding: 4px 10px 4px 8px;
   border-radius: var(--radius-full);
   background: var(--cat-bg);
-  color: var(--cat);
+  /* Texto da etiqueta escurecido com a cor do texto: >= 5.5:1 em todas as cores de categoria. */
+  color: color-mix(in oklab, var(--cat) 58%, var(--text));
   font-family: var(--font-heading);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: var(--fw-label);
   line-height: 1.2;
   white-space: nowrap;
@@ -436,8 +437,8 @@
   color: var(--locked);
 }
 .trail__item[data-current="true"] .trail__node {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--brand-solid);
+  border-color: var(--brand-solid);
   color: var(--brand-ink);
   box-shadow: 0 0 0 6px var(--accent-soft);
 }
@@ -1538,7 +1539,7 @@
   cursor: not-allowed;
 }
 .action-btn[data-tone="primary"] {
-  background: var(--brand);
+  background: var(--brand-solid);
   border-color: transparent;
   color: var(--brand-ink);
 }

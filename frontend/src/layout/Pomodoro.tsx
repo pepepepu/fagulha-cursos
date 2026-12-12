@@ -13,6 +13,7 @@ import { IconButton } from "../components/IconButton";
 import { dur, gsap, useGSAP, DURATION, EASE, RISE, STAGGER } from "../lib/motion";
 import { readStorage, writeStorage } from "../lib/storage";
 import { useToast } from "../toast/ToastContext";
+import { MatchFlame, type MatchState } from "./MatchFlame";
 
 type Phase = "focus" | "break";
 type Settings = Record<Phase, number>;
@@ -163,9 +164,9 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
       if (!finished || !rootRef.current) return;
       gsap.fromTo(
         rootRef.current,
-        { boxShadow: "0 0 0 0 rgba(106, 154, 118, 0)" },
+        { boxShadow: "0 0 0 0 rgba(232, 74, 39, 0)" },
         {
-          boxShadow: "0 0 0 8px rgba(106, 154, 118, 0.22)",
+          boxShadow: "0 0 0 8px rgba(232, 74, 39, 0.2)",
           duration: dur(0.9),
           yoyo: true,
           repeat: 3,
@@ -219,6 +220,26 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
     if (!running && key === phase) setRemaining(minutes * 60);
   };
 
+  const total = settings[phase] * 60;
+  const progress = total > 0 ? 1 - remaining / total : 0;
+  const matchState: MatchState = running
+    ? "burning"
+    : finished
+      ? "done"
+      : remaining < total
+        ? "paused"
+        : "idle";
+  const caption =
+    matchState === "burning"
+      ? phase === "focus"
+        ? "A fagulha está acesa. Foco!"
+        : "Respire. A pausa também queima."
+      : matchState === "paused"
+        ? "Pausado. A brasa espera."
+        : matchState === "done"
+          ? "Apagou. Ciclo concluído."
+          : "Acenda para começar.";
+
   const style = position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined;
 
   return (
@@ -239,7 +260,7 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
       {compact ? (
         <div className="pomodoro__compact">
           <DotsSixVertical size={16} className="pomodoro__grip" aria-hidden="true" />
-          <span className="pomodoro__dot" aria-hidden="true" />
+          <MatchFlame progress={progress} state={matchState} size="sm" />
           <span className="pomodoro__time pomodoro__time--compact">{format(remaining)}</span>
           {running ? (
             <IconButton label="Pausar" size="sm" onClick={() => setRunning(false)}>
@@ -281,23 +302,28 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          <div className="pomodoro__time" aria-live="off">
-            {format(remaining)}
-          </div>
-
-          <div className="pomodoro__controls">
-            {running ? (
-              <IconButton label="Pausar" glass onClick={() => setRunning(false)}>
-                <Pause size={20} weight="fill" />
-              </IconButton>
-            ) : (
-              <IconButton label="Iniciar" glass onClick={start}>
-                <Play size={20} weight="fill" />
-              </IconButton>
-            )}
-            <IconButton label="Reiniciar" glass onClick={reset}>
-              <ArrowCounterClockwise size={20} />
-            </IconButton>
+          <div className="pomodoro__body">
+            <MatchFlame progress={progress} state={matchState} />
+            <div className="pomodoro__main">
+              <div className="pomodoro__time" aria-live="off">
+                {format(remaining)}
+              </div>
+              <p className="pomodoro__caption">{caption}</p>
+              <div className="pomodoro__controls">
+                {running ? (
+                  <IconButton label="Pausar" glass onClick={() => setRunning(false)}>
+                    <Pause size={20} weight="fill" />
+                  </IconButton>
+                ) : (
+                  <IconButton label="Iniciar" glass onClick={start}>
+                    <Play size={20} weight="fill" />
+                  </IconButton>
+                )}
+                <IconButton label="Reiniciar" glass onClick={reset}>
+                  <ArrowCounterClockwise size={20} />
+                </IconButton>
+              </div>
+            </div>
           </div>
 
           {showSettings && !running && (
