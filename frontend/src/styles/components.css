@@ -1201,8 +1201,10 @@
   resize: none;
   tab-size: 2;
 }
+.md-textarea:focus,
 .md-textarea:focus-visible {
-  box-shadow: inset var(--focus-ring);
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--brand);
 }
 /* Moldura do preview: segura o desfoque das bordas (GradualBlur) por cima da rolagem. */
 .md-workspace__pane {
@@ -1981,7 +1983,7 @@
   box-shadow: none;
 }
 .dropdown__search:focus-within {
-  box-shadow: var(--focus-ring);
+  box-shadow: inset 0 0 0 1px var(--brand);
 }
 .dropdown__list {
   display: grid;

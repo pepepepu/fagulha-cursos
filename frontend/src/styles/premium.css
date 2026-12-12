@@ -107,10 +107,19 @@ a.btn.btn--primary:visited {
   border-color: var(--border);
   background: color-mix(in srgb, var(--surface-sunken) 85%, transparent);
 }
+/* Foco em campos de texto: nada do contorno/anel padrão do navegador (o azul),
+   só a borda na cor da marca. */
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+}
+.input:focus,
 .input:focus-visible {
-  border-color: var(--accent-border);
+  outline: none;
+  border-color: var(--brand);
   background: var(--surface);
-  box-shadow: var(--focus-ring);
+  box-shadow: none;
 }
 .input-wrap--icon .input {
   padding-left: 44px;
@@ -228,7 +237,8 @@ label .input-wrap {
    texto usavam 68ch com fontes de tamanhos diferentes, e o botão "voltar"
    nem tinha coluna, então nada ficava alinhado. */
 .reader {
-  max-width: 68ch;
+  max-width: min(68ch, 100%);
+  min-width: 0;
   margin-inline: auto;
   font-family: var(--font-read);
   font-size: 1.075rem;

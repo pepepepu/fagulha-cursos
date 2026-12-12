@@ -145,3 +145,12 @@
     color: #1a1d21 !important;
   }
 }
+
+@media print {
+  .prose__table {
+    overflow: visible;
+  }
+  .prose table {
+    width: 100%;
+  }
+}
