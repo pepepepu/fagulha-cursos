@@ -38,8 +38,9 @@ function parentOf(pathname: string, home: string) {
 }
 
 /**
- * Navegação do celular: cabeçalho fixo no topo (voltar + marca à esquerda, tema e
- * sair à direita) e a dock de navegação no rodapé, só com os destinos.
+ * Navegação do celular: cabeçalho fixo no topo (marca à esquerda, tema e sair à
+ * direita), o botão "← Voltar" logo abaixo dele (fora das telas raiz) e a dock
+ * de navegação no rodapé, só com os destinos.
  */
 export function MobileNav() {
   const { user, logout } = useAuth();
@@ -69,16 +70,9 @@ export function MobileNav() {
   return (
     <>
       <header className="mobile-top no-print">
-        <div className="mobile-top__start">
-          {canGoBack && (
-            <IconButton glass label="Voltar" onClick={goBack}>
-              <ArrowLeft size={20} />
-            </IconButton>
-          )}
-          <Link to={home} className="mobile-top__logo" aria-label="fagulha: ir para o início">
-            <LogoMark size={26} />
-          </Link>
-        </div>
+        <Link to={home} className="mobile-top__logo" aria-label="fagulha: ir para o início">
+          <LogoMark size={26} />
+        </Link>
         <div className="mobile-top__actions">
           <IconButton glass label={theme === "dark" ? "Modo claro" : "Modo noite"} onClick={toggleTheme}>
             {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
@@ -88,6 +82,13 @@ export function MobileNav() {
           </IconButton>
         </div>
       </header>
+
+      {canGoBack && (
+        <button type="button" className="back-button mobile-back no-print" onClick={goBack}>
+          <ArrowLeft size={16} weight="bold" aria-hidden="true" />
+          Voltar
+        </button>
+      )}
 
       <nav className="mobile-nav glass no-print" aria-label="Navegação principal">
         <RubberSegment

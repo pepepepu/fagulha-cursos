@@ -290,7 +290,8 @@
 }
 
 .mobile-nav,
-.mobile-top {
+.mobile-top,
+.shell > .mobile-back {
   display: none;
 }
 
@@ -357,10 +358,22 @@
   .mobile-top > * {
     pointer-events: auto;
   }
-  .mobile-top__start {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  /* "← Voltar" fixo logo abaixo do cabeçalho; o conteúdo desce para não ficar por baixo. */
+  .shell > .mobile-back {
+    display: inline-flex;
+    position: fixed;
+    top: 64px;
+    left: 16px;
+    z-index: 40;
+  }
+  .shell:has(> .mobile-back) .shell__main-scroll,
+  .shell:has(> .mobile-back) .shell__list-inner {
+    padding-top: 116px;
+  }
+  /* Atalhos de painel da página ("Ver aulas"…) sobem para a mesma linha do "Voltar". */
+  .shell:has(> .mobile-back) .page-topbar {
+    margin-top: -52px;
+    min-height: 36px;
   }
   .mobile-top__logo {
     display: inline-flex;
