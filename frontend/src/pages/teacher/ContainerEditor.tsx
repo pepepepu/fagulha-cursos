@@ -191,7 +191,7 @@ export function ContainerEditor({
           onAction: toggleArchive,
           disabled: busy,
         },
-        { id: "delete", label: "Excluir", icon: Trash, onAction: remove, tone: "danger", holdMs: 5000, disabled: busy },
+        { id: "delete", label: "Excluir", icon: Trash, onAction: remove, tone: "danger", holdMs: 1500, disabled: busy },
       ]
     : [];
 

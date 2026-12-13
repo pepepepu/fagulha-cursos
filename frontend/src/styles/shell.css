@@ -357,6 +357,11 @@
   .mobile-top > * {
     pointer-events: auto;
   }
+  .mobile-top__start {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
   .mobile-top__logo {
     display: inline-flex;
     align-items: center;
@@ -413,25 +418,18 @@
     translate: -50% 0;
     z-index: 40;
     display: flex;
-    gap: 4px;
-    padding: 6px;
+    padding: 5px;
     border-radius: var(--radius-full);
   }
-  .mobile-nav a,
-  .mobile-nav button {
-    width: 48px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius-full);
-    border: 0;
-    background: transparent;
-    color: var(--text-muted);
+  /* A dock é o RubberSegment: a pílula de vidro é o trilho, o polegar é o item ativo. */
+  .mobile-nav .rubber-segment {
+    --rs-track: transparent;
+    --rs-slot: 52px;
   }
-  .mobile-nav .is-active {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-sm);
+  /* Colunas fixas: dentro da pílula (flex) as colunas 1fr encolhiam até sobrepor. */
+  .mobile-nav .rubber-segment[data-equal],
+  .mobile-nav .rubber-segment[data-equal] .rubber-segment__thumb {
+    grid-auto-columns: var(--rs-slot);
   }
 }
 
@@ -488,14 +486,12 @@
 
 @media (max-width: 899px) {
   .mobile-nav {
-    max-width: calc(100vw - 24px);
-    overflow-x: auto;
-    scrollbar-width: none;
+    max-width: calc(100dvw - 24px);
   }
-  .mobile-nav a,
-  .mobile-nav button {
-    flex: 0 0 auto;
-    width: 46px;
+}
+@media (max-width: 380px) {
+  .mobile-nav .rubber-segment {
+    --rs-slot: 46px;
   }
 }
 

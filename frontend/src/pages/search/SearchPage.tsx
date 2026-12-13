@@ -1,4 +1,3 @@
-import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { CatalogCard, learnPath, plural } from "../../components/CatalogCard";
@@ -8,6 +7,7 @@ import type { Level } from "../../components/LevelShape";
 import { StaggerList } from "../../components/StaggerList";
 import { useCatalog } from "../../hooks/useCatalog";
 import { AppShell } from "../../layout/AppShell";
+import { SearchField } from "../../components/SearchField";
 import { SplitPage } from "../../components/ScrollPane";
 import { cleanText } from "../../lib/sanitize";
 import { searchCatalog } from "../../lib/search";
@@ -39,19 +39,15 @@ export function SearchPage() {
               </div>
             </header>
 
-            <div className="search-hero">
-              <MagnifyingGlass size={22} className="search-hero__icon" aria-hidden="true" />
-              <input
-                className="input search-hero__input"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Busque por título ou categoria (ex.: UIUX, react hooks)"
-                aria-label="Buscar formações, módulos e cursos"
-                autoFocus
-                maxLength={120}
-              />
-            </div>
+            <SearchField
+              size="lg"
+              value={query}
+              onChange={setQuery}
+              placeholder="Busque por título ou categoria (ex.: UIUX, react hooks)"
+              aria-label="Buscar formações, módulos e cursos"
+              autoFocus
+              maxLength={120}
+            />
 
             {!query && (
               <div className="badge-row" aria-label="Sugestões">

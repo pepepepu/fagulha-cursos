@@ -1,26 +1,75 @@
-import { Moon, SignOut, Sun } from "@phosphor-icons/react";
-import { Link, NavLink } from "react-router";
+import { ArrowLeft, Moon, SignOut, Sun } from "@phosphor-icons/react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { IconButton } from "../components/IconButton";
+import { RubberSegment } from "../components/RubberSegment";
 import { useTheme } from "../theme/ThemeContext";
 import { LogoMark } from "./Logo";
-import { navItemsFor } from "./nav";
+import { navItemsFor, type NavItem } from "./nav";
+
+/** Páginas de estudo pertencem à seção do catálogo correspondente. */
+const LEARN_SECTION: Record<string, string> = {
+  formations: "/formations",
+  modules: "/modules",
+  courses: "/courses",
+};
+
+/** Item da dock que corresponde à rota atual (o mais específico); "" se nenhum. */
+function activeItem(items: NavItem[], pathname: string) {
+  const learn = /^\/learn\/(formations|modules|courses)\b/.exec(pathname);
+  const path = (learn && LEARN_SECTION[learn[1] ?? ""]) || pathname;
+  const matches = items.filter((item) =>
+    item.end ? path === item.to : path === item.to || path.startsWith(`${item.to}/`),
+  );
+  return matches.sort((a, b) => b.to.length - a.to.length)[0]?.to ?? "";
+}
+
+/** Para onde "voltar" leva quando não há histórico dentro do app (link aberto direto). */
+function parentOf(pathname: string, home: string) {
+  const lesson = /^(\/learn\/courses\/[^/]+)\/[^/]+$/.exec(pathname);
+  if (lesson?.[1]) return lesson[1];
+  const learn = /^\/learn\/(formations|modules|courses)\//.exec(pathname);
+  if (learn) return LEARN_SECTION[learn[1] ?? ""] ?? home;
+  const teacherLesson = /^(\/teacher\/courses\/[^/]+)\/lessons\//.exec(pathname);
+  if (teacherLesson?.[1]) return teacherLesson[1];
+  const teacherItem = /^(\/teacher\/[^/]+)\/[^/]+$/.exec(pathname);
+  if (teacherItem?.[1]) return teacherItem[1];
+  return home;
+}
 
 /**
- * Navegação do celular: cabeçalho fixo no topo (marca à esquerda, tema e sair à
- * direita) e a dock de navegação no rodapé, só com os destinos.
+ * Navegação do celular: cabeçalho fixo no topo (voltar + marca à esquerda, tema e
+ * sair à direita) e a dock de navegação no rodapé, só com os destinos.
  */
 export function MobileNav() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const home = user?.role === "TEACHER" ? "/teacher" : "/";
+  const items = navItemsFor(user?.role, "mobile");
+
+  // Fora das telas raiz da dock sempre há um "voltar".
+  const canGoBack = !items.some((item) => item.to === pathname);
+  const goBack = () => {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (idx > 0) navigate(-1);
+    else navigate(parentOf(pathname, home));
+  };
 
   return (
     <>
       <header className="mobile-top no-print">
-        <Link to={home} className="mobile-top__logo" aria-label="fagulha: ir para o início">
-          <LogoMark size={26} />
-        </Link>
+        <div className="mobile-top__start">
+          {canGoBack && (
+            <IconButton glass label="Voltar" onClick={goBack}>
+              <ArrowLeft size={20} />
+            </IconButton>
+          )}
+          <Link to={home} className="mobile-top__logo" aria-label="fagulha: ir para o início">
+            <LogoMark size={26} />
+          </Link>
+        </div>
         <div className="mobile-top__actions">
           <IconButton glass label={theme === "dark" ? "Modo claro" : "Modo noite"} onClick={toggleTheme}>
             {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
@@ -32,18 +81,20 @@ export function MobileNav() {
       </header>
 
       <nav className="mobile-nav glass no-print" aria-label="Navegação principal">
-        {navItemsFor(user?.role, "mobile").map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            aria-label={label}
-            title={label}
-            className={({ isActive }) => (isActive ? "is-active" : "")}
-          >
-            {({ isActive }) => <Icon size={22} weight={isActive ? "duotone" : "regular"} />}
-          </NavLink>
-        ))}
+        <RubberSegment
+          aria-label="Navegação principal"
+          size="xl"
+          radius={26}
+          inset={0}
+          value={activeItem(items, pathname)}
+          onChange={(to) => navigate(to)}
+          items={items.map(({ to, label, icon: Icon }) => ({
+            value: to,
+            label,
+            icon: <Icon size={22} aria-hidden="true" />,
+            activeIcon: <Icon size={22} weight="fill" aria-hidden="true" />,
+          }))}
+        />
       </nav>
     </>
   );

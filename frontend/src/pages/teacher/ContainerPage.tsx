@@ -7,6 +7,7 @@ import { categoryStyle } from "../../components/categories";
 import { FormErrors } from "../../components/FormErrors";
 import { ListPane } from "../../components/ScrollPane";
 import { LevelShape } from "../../components/LevelShape";
+import { SearchField } from "../../components/SearchField";
 import { SegmentedTabs } from "../../components/SegmentedTabs";
 import { EmptyState, LoadingState } from "../../components/StateViews";
 import { StatusPill } from "../../components/teacher/StatusPill";
@@ -112,18 +113,12 @@ function ContainerList({
             </Link>
           </div>
 
-          <div className="search-hero">
-            <MagnifyingGlass size={18} className="search-hero__icon" aria-hidden="true" />
-            <input
-              className="input"
-              style={{ paddingLeft: 44 }}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Filtrar ${meta.title.toLowerCase()}…`}
-              aria-label={`Filtrar ${meta.title.toLowerCase()}`}
-            />
-          </div>
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder={`Filtrar ${meta.title.toLowerCase()}…`}
+            aria-label={`Filtrar ${meta.title.toLowerCase()}`}
+          />
 
           <SegmentedTabs
             label="Filtrar por situação"

@@ -698,20 +698,66 @@
 
 .search-hero {
   position: relative;
+  display: flex;
+  align-items: center;
 }
 .search-hero__icon {
   position: absolute;
-  left: 20px;
+  left: 16px;
   top: 50%;
   translate: 0 -50%;
   color: var(--text-subtle);
   pointer-events: none;
 }
 .search-hero__input {
+  width: 100%;
+  padding-left: 44px;
+  padding-right: 48px;
+}
+.search-hero--lg .search-hero__icon {
+  left: 20px;
+}
+.search-hero--lg .search-hero__input {
   min-height: 60px;
   padding-left: 54px;
+  padding-right: 56px;
   font-size: 1.1rem;
 }
+/* O "x" nativo some: no celular ele não respeitava o padding e escapava do campo. */
+.search-hero__input::-webkit-search-cancel-button,
+.search-hero__input::-webkit-search-decoration {
+  display: none;
+  -webkit-appearance: none;
+}
+/* "x" próprio, sempre centralizado na altura do campo. */
+.search-hero__clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.search-hero--lg .search-hero__clear {
+  right: 12px;
+}
+.search-hero__clear:hover,
+.search-hero__clear:focus-visible {
+  opacity: 1;
+  color: var(--text);
+  outline: none;
+}
+
 .pill--button {
   cursor: pointer;
   font-family: var(--font-heading);

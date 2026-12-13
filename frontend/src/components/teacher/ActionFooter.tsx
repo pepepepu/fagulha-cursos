@@ -50,17 +50,21 @@ function ActionButton({ label, icon: IconComponent, onAction, tone = "default", 
   );
 }
 
+/** Segundos em décimos, no formato brasileiro: 1500 → "1,5"; 2000 → "2". */
+const secondsLabel = (ms: number) =>
+  (Math.ceil(ms / 100) / 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+
 function HoldButton({ label, icon: IconComponent, onAction, tone = "danger", disabled, holdMs }: FooterAction & { holdMs: number }) {
   const fillRef = useRef<HTMLSpanElement>(null);
   const tween = useRef<gsap.core.Tween | null>(null);
   const [holding, setHolding] = useState(false);
-  const [remaining, setRemaining] = useState(Math.ceil(holdMs / 1000));
+  const [remaining, setRemaining] = useState(secondsLabel(holdMs));
 
   const stop = () => {
     tween.current?.kill();
     tween.current = null;
     setHolding(false);
-    setRemaining(Math.ceil(holdMs / 1000));
+    setRemaining(secondsLabel(holdMs));
     if (fillRef.current) gsap.to(fillRef.current, { scaleX: 0, duration: dur(DURATION.base), ease: EASE.out });
   };
 
@@ -74,7 +78,7 @@ function HoldButton({ label, icon: IconComponent, onAction, tone = "danger", dis
       ease: "none",
       onUpdate: () => {
         if (fillRef.current) gsap.set(fillRef.current, { scaleX: progress.value });
-        setRemaining(Math.max(1, Math.ceil(((1 - progress.value) * holdMs) / 1000)));
+        setRemaining(secondsLabel(Math.max(100, (1 - progress.value) * holdMs)));
       },
       onComplete: () => {
         tween.current = null;
@@ -96,7 +100,7 @@ function HoldButton({ label, icon: IconComponent, onAction, tone = "danger", dis
     if (event.key === " " || event.key === "Enter") stop();
   };
 
-  const seconds = Math.ceil(holdMs / 1000);
+  const seconds = secondsLabel(holdMs);
   return (
     <button
       type="button"
