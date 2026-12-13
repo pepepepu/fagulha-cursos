@@ -1,4 +1,4 @@
-import { Archive, ArrowCounterClockwise, ArrowLeft, FloppyDisk, PencilSimple, Trash, X } from "@phosphor-icons/react";
+import { Archive, ArrowCounterClockwise, FloppyDisk, PencilSimple, Trash, X } from "@phosphor-icons/react";
 import { useEffect, useState, type FormEvent } from "react";
 import { adminApi, type AdminContainerDetail, type ChildRef, type ContainerKind } from "../../api/admin";
 import { isNotFoundError } from "../../api/client";
@@ -12,7 +12,6 @@ import { ChildrenManager } from "../../components/teacher/ChildrenManager";
 import { LessonsManager } from "../../components/teacher/LessonsManager";
 import { StatusPill } from "../../components/teacher/StatusPill";
 import { useQuery } from "../../hooks/useQuery";
-import { useShell } from "../../layout/AppShell";
 import { cleanText } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
 import { useConfirm } from "../../dialog/ConfirmContext";
@@ -48,7 +47,6 @@ export function ContainerEditor({
 }) {
   const meta = KIND_META[kind];
   const isNew = id === "new";
-  const { showList } = useShell();
   const toast = useToast();
   const confirm = useConfirm();
 
@@ -209,10 +207,6 @@ export function ContainerEditor({
 
   return (
     <div className="page page--editor">
-      <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
-        <ArrowLeft size={18} /> {meta.title}
-      </button>
-
       <header className="editor-header">
         <LevelShape level={meta.level} icon={meta.icon} size={52} />
         <div style={{ minWidth: 0 }}>

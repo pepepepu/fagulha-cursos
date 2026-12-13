@@ -359,7 +359,7 @@ function LessonEditor({
   return (
     <div className="lesson-editor">
       <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
-        <ArrowLeft size={18} /> Aulas
+        Ver aulas
       </button>
 
       <header className="lesson-editor__head">

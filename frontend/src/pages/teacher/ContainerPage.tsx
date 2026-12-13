@@ -1,4 +1,4 @@
-import { ArrowLeft, MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router";
 import { adminApi, type AdminContainer, type ContainerKind } from "../../api/admin";
@@ -192,12 +192,8 @@ function ContainerList({
 
 function NothingSelected({ kind }: { kind: ContainerKind }) {
   const meta = KIND_META[kind];
-  const { showList } = useShell();
   return (
     <div className="page page--fill">
-      <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
-        <ArrowLeft size={18} /> {meta.title}
-      </button>
       <EmptyState
         level={meta.level}
         icon={meta.icon}

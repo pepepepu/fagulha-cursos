@@ -43,6 +43,8 @@ type PageConfig = { hasList: boolean; listScroll: ListScroll };
 type ShellContextValue = {
   hasList: boolean;
   mobilePane: MobilePane;
+  /** Painel em que a página abre no celular; o "voltar" do topo retorna a ele. */
+  startPane: MobilePane;
   showList: () => void;
   showContent: () => void;
   footerSlot: HTMLElement | null;
@@ -51,6 +53,7 @@ type ShellContextValue = {
 const ShellContext = createContext<ShellContextValue>({
   hasList: false,
   mobilePane: "content",
+  startPane: "content",
   showList: () => {},
   showContent: () => {},
   footerSlot: null,
@@ -98,6 +101,7 @@ export function ShellFrame() {
   const listVisible = hasList && listOpen && !focus;
 
   const [mobilePane, setMobilePane] = useState<MobilePane>("content");
+  const [startPane, setStartPane] = useState<MobilePane>("content");
   const [footerSlot, setFooterSlot] = useState<HTMLDivElement | null>(null);
   const [listInner, setListInner] = useState<HTMLDivElement | null>(null);
   const [mainScroll, setMainScroll] = useState<HTMLDivElement | null>(null);
@@ -145,7 +149,9 @@ export function ShellFrame() {
     setPage((prev) =>
       prev.hasList === config.hasList && prev.listScroll === config.listScroll ? prev : config,
     );
-    setMobilePane(config.hasList ? initialPane : "content");
+    const pane = config.hasList ? initialPane : "content";
+    setMobilePane(pane);
+    setStartPane(pane);
   }, []);
 
   const frameValue = useMemo<FrameContextValue>(
@@ -157,11 +163,12 @@ export function ShellFrame() {
     () => ({
       hasList,
       mobilePane,
+      startPane,
       showList: () => setMobilePane("list"),
       showContent: () => setMobilePane("content"),
       footerSlot,
     }),
-    [hasList, mobilePane, footerSlot],
+    [hasList, mobilePane, startPane, footerSlot],
   );
 
   return (

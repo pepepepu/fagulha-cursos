@@ -2311,3 +2311,17 @@
 .back-button svg {
   transition: transform var(--dur-base) var(--ease-out);
 }
+/* No celular o único "voltar" é o do cabeçalho fixo (MobileNav): os das páginas
+   somem para não duplicar. Fica só o que troca de painel (ex.: "Ver aulas"). */
+@media (max-width: 899px) {
+  .page-topbar .back-button,
+  .back-link {
+    display: none;
+  }
+  .page-topbar:not(:has(> :not(.back-button))) {
+    display: none;
+  }
+  .page-topbar {
+    justify-content: flex-end;
+  }
+}
