@@ -25,8 +25,6 @@ type Props<T extends string> = {
   className?: string;
 };
 
-const MENU_WIDTH = 340;
-const MENU_HEIGHT = 340;
 
 export function Dropdown<T extends string>({
   value,
@@ -52,10 +50,7 @@ export function Dropdown<T extends string>({
     setQuery("");
     if (focusTrigger) triggerRef.current?.focus();
   };
-  const { rootRef, triggerRef, placement } = usePopover(open, () => close(false), {
-    width: MENU_WIDTH,
-    height: MENU_HEIGHT,
-  });
+  const { rootRef, triggerRef, menuProps } = usePopover(open, () => close(false));
 
   const withSearch = searchable ?? options.length > 7;
   const selected = options.find((o) => o.value === value) ?? null;
@@ -106,9 +101,7 @@ export function Dropdown<T extends string>({
 
       {open && (
         <div
-          className="popover dropdown__menu"
-          data-up={placement.up || undefined}
-          data-right={placement.right || undefined}
+          className="popover dropdown__menu" {...menuProps}
           onKeyDown={(event) => handleOptionKeys(event, listRef.current, 1, close)}
         >
           {withSearch && (

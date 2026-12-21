@@ -26,7 +26,7 @@ export function ColorPicker({
     setHovered(null);
     if (focusTrigger) triggerRef.current?.focus();
   };
-  const { rootRef, triggerRef, placement } = usePopover(open, () => close(false), { width: 300, height: 260 });
+  const { rootRef, triggerRef, menuProps } = usePopover(open, () => close(false));
 
   const options: Option[] = [
     { key: null, label: "Cor padrão", ...defaultCategoryColor(slug ?? "") },
@@ -71,9 +71,7 @@ export function ColorPicker({
 
       {open && (
         <div
-          className="popover icon-select__pop color-select__pop"
-          data-up={placement.up || undefined}
-          data-right={placement.right || undefined}
+          className="popover icon-select__pop color-select__pop" {...menuProps}
         >
           <div className="icon-select__head">
             <span className="field__label">Cor</span>

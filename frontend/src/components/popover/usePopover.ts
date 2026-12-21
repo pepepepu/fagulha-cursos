@@ -2,22 +2,51 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 
 export type Placement = { up: boolean; right: boolean };
 
-export function usePopover(open: boolean, close: () => void, size: { width: number; height: number }) {
+const GAP = 8;
+const EDGE = 12;
+
+export function usePopover(open: boolean, close: () => void) {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<Placement>({ up: false, right: false });
   const closeRef = useRef(close);
   closeRef.current = close;
 
   useLayoutEffect(() => {
-    if (!open || !triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    const below = window.innerHeight - rect.bottom;
-    setPlacement({
-      up: below < size.height + 16 && rect.top > below,
-      right: rect.left + size.width > window.innerWidth - 12,
-    });
-  }, [open, size.height, size.width]);
+    const menu = menuRef.current;
+    const trigger = triggerRef.current;
+    if (!open || !menu || !trigger) return;
+    if (typeof menu.showPopover === "function" && !menu.matches(":popover-open")) menu.showPopover();
+
+    const place = () => {
+      const rect = trigger.getBoundingClientRect();
+      menu.style.setProperty("--trigger-w", `${rect.width}px`);
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const width = menu.offsetWidth;
+      const height = menu.offsetHeight;
+      const below = vh - rect.bottom;
+      const up = below < height + GAP * 2 && rect.top > below;
+      const right = rect.left + width > vw - EDGE;
+      const left = Math.max(EDGE, Math.min(right ? rect.right - width : rect.left, vw - width - EDGE));
+      const top = Math.max(EDGE, Math.min(up ? rect.top - GAP - height : rect.bottom + GAP, vh - height - EDGE));
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+      setPlacement((prev) => (prev.up === up && prev.right === right ? prev : { up, right }));
+    };
+
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(menu);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -28,7 +57,14 @@ export function usePopover(open: boolean, close: () => void, size: { width: numb
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
 
-  return { rootRef, triggerRef, placement };
+  const menuProps = {
+    ref: menuRef,
+    popover: "manual" as const,
+    "data-up": placement.up || undefined,
+    "data-right": placement.right || undefined,
+  };
+
+  return { rootRef, triggerRef, menuProps };
 }
 
 export function handleOptionKeys(
@@ -69,6 +105,12 @@ export function focusSelected(container: HTMLElement | null) {
   const target =
     container?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ??
     container?.querySelector<HTMLElement>('[role="option"]');
-  target?.focus({ preventScroll: true });
-  target?.scrollIntoView({ block: "nearest" });
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  const list = target.closest<HTMLElement>('[role="listbox"]');
+  if (!list) return;
+  const offset = target.offsetTop - list.offsetTop;
+  if (offset < list.scrollTop) list.scrollTop = offset;
+  else if (offset + target.offsetHeight > list.scrollTop + list.clientHeight)
+    list.scrollTop = offset + target.offsetHeight - list.clientHeight;
 }

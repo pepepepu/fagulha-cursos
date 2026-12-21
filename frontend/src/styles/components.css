@@ -1766,10 +1766,14 @@
   transform: rotate(180deg);
 }
 .popover {
-  position: absolute;
-  top: calc(100% + 8px);
+  position: fixed;
+  inset: auto;
+  top: 0;
   left: 0;
-  z-index: 60;
+  margin: 0;
+  z-index: 1000;
+  overflow: visible;
+  color: inherit;
   display: grid;
   gap: 10px;
   padding: 12px;
@@ -1783,14 +1787,13 @@
   animation: pop-in var(--dur-base) var(--ease-out);
 }
 .popover[data-up] {
-  top: auto;
-  bottom: calc(100% + 8px);
   transform-origin: bottom left;
 }
 .popover[data-right] {
-  left: auto;
-  right: 0;
   transform-origin: top right;
+}
+.popover[data-up][data-right] {
+  transform-origin: bottom right;
 }
 @keyframes pop-in {
   from {
@@ -2001,7 +2004,7 @@
   color: var(--text-muted);
 }
 .dropdown__menu {
-  width: max(100%, min(340px, calc(100vw - 32px)));
+  width: max(var(--trigger-w, 0px), min(340px, calc(100vw - 32px)));
   padding: 8px;
   gap: 6px;
 }
