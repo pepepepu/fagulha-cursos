@@ -8,11 +8,13 @@ export function SegmentedTabs<T extends string>({
   value,
   onChange,
   label,
+  inline = false,
 }: {
   options: SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  inline?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -57,10 +59,10 @@ export function SegmentedTabs<T extends string>({
   return (
     <div
       ref={rootRef}
-      className="segmented-tabs"
+      className={`segmented-tabs${inline ? " segmented-tabs--inline" : ""}`}
       role="tablist"
       aria-label={label}
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${options.length}, ${inline ? "auto" : "minmax(0, 1fr)"})` }}
     >
       <span ref={indicatorRef} className="segmented-tabs__indicator" aria-hidden="true" />
       {options.map((option) => (

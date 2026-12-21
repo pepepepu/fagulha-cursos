@@ -8,17 +8,17 @@ export function PageHeader({
 }: {
   eyebrow: string;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   action?: ReactNode;
 }) {
   return (
-    <header className="catalog-header">
-      <div>
+    <header className="page-header">
+      <div className="page-header__text">
         <span className="eyebrow">{eyebrow}</span>
         <h1>{title}</h1>
-        <p className="muted">{subtitle}</p>
+        {subtitle && <p className="page-header__subtitle">{subtitle}</p>}
       </div>
-      {action && <div className="catalog-header__actions">{action}</div>}
+      {action && <div className="page-header__actions">{action}</div>}
     </header>
   );
 }

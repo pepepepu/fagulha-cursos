@@ -1,13 +1,16 @@
 import {
   ArrowRight,
   BookOpenText,
+  CheckCircle,
   GraduationCap,
   Lightning,
   PlayCircle,
   SealCheck,
   Sparkle,
   Stack,
+  TrendUp,
   Trophy,
+  type Icon,
 } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { learnApi, type DashboardCourse, type DashboardEnrollment } from "../../api/learn";
@@ -64,7 +67,7 @@ export function HomePage() {
         )}
 
         {data && !noEnrollments && (
-          <StaggerList animationKey="dash-stats" className="stat-grid">
+          <StaggerList animationKey="dash-stats" className="stat-grid stat-grid--four">
             <OverviewStat icon={SealCheck} value={data.stats.enrollments} label={pluralize(data.stats.enrollments, "matrícula", "matrículas")} />
             <OverviewStat
               icon={Lightning}
@@ -86,7 +89,7 @@ export function HomePage() {
 
         {resume.length > 0 && (
           <section className="dash-section">
-            <h2 className="dash-section__title">Continue de onde parou</h2>
+            <SectionTitle icon={PlayCircle}>Continue de onde parou</SectionTitle>
             <StaggerList animationKey="dash-resume" className="resume-grid">
               {resume.map((r) => (
                 <Link key={r.courseId} to={`/learn/courses/${r.courseId}/${r.lesson.id}`} className="resume-card">
@@ -116,9 +119,7 @@ export function HomePage() {
 
         {data && !noEnrollments && (
           <section className="dash-section">
-            <h2 className="dash-section__title">
-              <SealCheck size={20} weight="duotone" /> Minhas matrículas
-            </h2>
+            <SectionTitle icon={SealCheck}>Minhas matrículas</SectionTitle>
             <StaggerList animationKey="dash-enrollments" className="catalog-grid">
               {data.enrollments.formations.map((f) => (
                 <EnrollmentCard key={f.id} level="formation" item={f} to={`/learn/formations/${f.id}`} />
@@ -147,8 +148,8 @@ export function HomePage() {
           </section>
         )}
 
-        {data && data.inProgress.length > 0 && <CourseSection title="Em andamento" courses={data.inProgress} />}
-        {data && data.completed.length > 0 && <CourseSection title="Concluídos" courses={data.completed} />}
+        {data && data.inProgress.length > 0 && <CourseSection title="Em andamento" icon={TrendUp} courses={data.inProgress} />}
+        {data && data.completed.length > 0 && <CourseSection title="Concluídos" icon={CheckCircle} courses={data.completed} />}
 
       </div>
     </AppShell>
@@ -174,10 +175,12 @@ function EnrollmentCard({ level, item, to }: { level: Level; item: DashboardEnro
         <span className="catalog-card__title">{item.title}</span>
         <ProgressBar value={ratio} label={`Progresso em ${item.title}`} />
         <span className="catalog-card__meta">
-          <span className="pill">{Math.round(ratio * 100)}%</span>
-          {item.progress && level !== "course" && (
+          <span className="pill">{Math.round(ratio * 100)}%{level === "course" ? "" : " das aulas"}</span>
+          {item.progress && (
             <span>
-              {item.progress.completedCourses}/{plural(item.progress.totalCourses, "curso", "cursos")}
+              {level === "course"
+                ? `${item.progress.completedLessons}/${plural(item.progress.totalLessons, "aula", "aulas")}`
+                : `${item.progress.completedCourses}/${plural(item.progress.totalCourses, "curso concluído", "cursos concluídos")}`}
             </span>
           )}
         </span>
@@ -186,10 +189,18 @@ function EnrollmentCard({ level, item, to }: { level: Level; item: DashboardEnro
   );
 }
 
-function CourseSection({ title, courses }: { title: string; courses: DashboardCourse[] }) {
+function SectionTitle({ icon: Glyph, children }: { icon: Icon; children: string }) {
+  return (
+    <h2 className="dash-section__title">
+      <Glyph size={22} weight="duotone" aria-hidden="true" /> {children}
+    </h2>
+  );
+}
+
+function CourseSection({ title, icon, courses }: { title: string; icon: Icon; courses: DashboardCourse[] }) {
   return (
     <section className="dash-section">
-      <h2 className="dash-section__title">{title}</h2>
+      <SectionTitle icon={icon}>{title}</SectionTitle>
       <StaggerList animationKey={`dash-${title}`} className="catalog-grid">
         {courses.map((c) => {
           const ratio = c.totalLessons ? c.completedLessons / c.totalLessons : 0;

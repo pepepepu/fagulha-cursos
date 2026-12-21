@@ -95,8 +95,11 @@
   --radius-lg: 22px;
   --radius-xl: 28px;
   --radius-2xl: 16px;
-  --radius-button: 12px;
+  --radius-button: 9999px;
   --radius-full: 9999px;
+
+  --title-leading: 1.18;
+  --title-gap: 12px;
 
   --sidebar-w: 248px;
   --list-w: 384px;

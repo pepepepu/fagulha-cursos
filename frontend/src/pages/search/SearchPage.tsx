@@ -9,6 +9,7 @@ import { StaggerList } from "../../components/StaggerList";
 import { useCatalog } from "../../hooks/useCatalog";
 import { AppShell } from "../../layout/AppShell";
 import { SearchField } from "../../components/SearchField";
+import { PageHeader } from "../../components/PageHeader";
 import { SplitPage } from "../../components/ScrollPane";
 import { cleanText } from "../../lib/sanitize";
 import { searchCatalog } from "../../lib/search";
@@ -33,12 +34,7 @@ export function SearchPage() {
       <SplitPage
         head={
           <>
-            <header className="page-head">
-              <div>
-                <span className="eyebrow">Busca global</span>
-                <h1>O que você quer estudar?</h1>
-              </div>
-            </header>
+            <PageHeader eyebrow="Busca global" title="O que você quer estudar?" />
 
             <SearchField
               size="lg"

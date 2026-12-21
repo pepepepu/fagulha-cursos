@@ -60,9 +60,12 @@ export function NotebooksPage() {
           title="Cadernos"
           subtitle="Anotações livres em blocos de texto, salvas automaticamente."
           action={
-            <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
-              <Plus size={18} weight="bold" /> Novo caderno
-            </button>
+            notebooks &&
+            notebooks.length > 0 && (
+              <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+                <Plus size={18} weight="bold" /> Novo caderno
+              </button>
+            )
           }
         />
 

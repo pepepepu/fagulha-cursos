@@ -1,4 +1,4 @@
-import { CaretLeft, CaretRight, Rows, SquaresFour } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, MagnifyingGlass, Rows, SealCheck, SquaresFour } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import type { Catalog, CategoryRef } from "../../api/catalog";
@@ -9,12 +9,15 @@ import { categoryStyle } from "../../components/categories";
 import { FormErrors } from "../../components/FormErrors";
 import { PageHeader } from "../../components/PageHeader";
 import { SplitPage } from "../../components/ScrollPane";
+import { SearchField } from "../../components/SearchField";
+import { SegmentedTabs } from "../../components/SegmentedTabs";
 import { JellyRadio, type JellyRadioItem } from "../../components/JellyRadio";
 import { type Level } from "../../components/LevelShape";
 import { StaggerList } from "../../components/StaggerList";
 import { useCatalog } from "../../hooks/useCatalog";
 import { AppShell } from "../../layout/AppShell";
 import { plural } from "../../lib/plural";
+import { normalizeForSearch } from "../../lib/sanitize";
 import { readStorage, writeStorage } from "../../lib/storage";
 import { groupByCategory } from "../../lib/search";
 import { EmptyState, LoadingState } from "../../components/StateViews";
@@ -36,6 +39,7 @@ type LevelConfig = {
   title: string;
   subtitle: string;
   empty: string;
+  emptyEnrolled: string;
   items: (catalog: Catalog) => Item[];
 };
 
@@ -44,6 +48,7 @@ const CONFIG: Record<Level, LevelConfig> = {
     title: "Formações",
     subtitle: "Caminhos completos, do zero ao avançado.",
     empty: "Nenhuma formação publicada ainda.",
+    emptyEnrolled: "Você ainda não está em nenhuma formação",
     items: (c) =>
       c.formations.map((f) => ({ ...f, meta: plural(f.moduleCount, "módulo", "módulos") })),
   },
@@ -51,6 +56,7 @@ const CONFIG: Record<Level, LevelConfig> = {
     title: "Módulos",
     subtitle: "Cursos reunidos em torno de um tema.",
     empty: "Nenhum módulo publicado ainda.",
+    emptyEnrolled: "Você ainda não está em nenhum módulo",
     items: (c) =>
       c.modules.map((m) => ({ ...m, meta: plural(m.courseCount, "curso", "cursos"), parents: m.formations })),
   },
@@ -58,10 +64,15 @@ const CONFIG: Record<Level, LevelConfig> = {
     title: "Cursos",
     subtitle: "Sequências de aulas para estudar no seu ritmo.",
     empty: "Nenhum curso publicado ainda.",
+    emptyEnrolled: "Você ainda não está em nenhum curso",
     items: (c) =>
       c.courses.map((co) => ({ ...co, meta: plural(co.lessonCount, "aula", "aulas"), parents: co.modules })),
   },
 };
+
+type Scope = "all" | "enrolled";
+
+const inCategory = (item: Item, slug: string | null) => !slug || item.categories.some((c) => c.slug === slug);
 
 const GROUP_KEY = "elux:catalog-grouped";
 
@@ -69,21 +80,41 @@ export function CatalogPage({ level }: { level: Level }) {
   const config = CONFIG[level];
   const { data, loading, error, reload } = useCatalog();
   const [filter, setFilter] = useState<string | null>(null);
+  const [scope, setScope] = useState<Scope>("all");
+  const [query, setQuery] = useState("");
   const [grouped, setGrouped] = useState<boolean>(() => readStorage(GROUP_KEY, false));
 
   const items = useMemo(() => (data ? config.items(data) : []), [data, config]);
+  const matching = useMemo(() => {
+    const q = normalizeForSearch(query);
+    if (!q) return items;
+    return items.filter((i) =>
+      [i.title, ...i.categories.map((c) => c.name)].some((text) => normalizeForSearch(text).includes(q)),
+    );
+  }, [items, query]);
+  const scoped = useMemo(
+    () => (scope === "enrolled" ? matching.filter((i) => i.isEnrolled) : matching),
+    [matching, scope],
+  );
   const categoriesInUse = useMemo(
     () =>
       (data?.categories ?? [])
-        .map((category) => ({
-          category,
-          count: items.filter((i) => i.categories.some((c) => c.slug === category.slug)).length,
-        }))
-        .filter((c) => c.count > 0),
-    [data, items],
+        .map((category) => ({ category, count: scoped.filter((i) => inCategory(i, category.slug)).length }))
+        .filter((c) => c.count > 0 || c.category.slug === filter),
+    [data, scoped, filter],
   );
+  const scopeCounts = useMemo(() => {
+    const inFilter = matching.filter((i) => inCategory(i, filter));
+    return { all: inFilter.length, enrolled: inFilter.filter((i) => i.isEnrolled).length };
+  }, [matching, filter]);
 
-  const visibleItems = filter ? items.filter((i) => i.categories.some((c) => c.slug === filter)) : items;
+  const visibleItems = useMemo(() => scoped.filter((i) => inCategory(i, filter)), [scoped, filter]);
+  const hasEnrollments = items.some((i) => i.isEnrolled);
+  const clearFilters = () => {
+    setScope("all");
+    setFilter(null);
+    setQuery("");
+  };
   const groups = useMemo(
     () =>
       groupByCategory(
@@ -106,35 +137,53 @@ export function CatalogPage({ level }: { level: Level }) {
             <PageHeader eyebrow="Catálogo" title={config.title} subtitle={config.subtitle} />
 
             {data && items.length > 0 && (
-              <div className="catalog-toolbar">
+              <div className="catalog-filters">
+                <div className="list-toolbar">
+                  <SegmentedTabs<Scope>
+                    inline
+                    label="Filtrar por matrícula"
+                    value={scope}
+                    onChange={setScope}
+                    options={[
+                      { value: "all", label: "Todos", count: scopeCounts.all },
+                      { value: "enrolled", label: "Matriculados", count: scopeCounts.enrolled },
+                    ]}
+                  />
+                  <SearchField
+                    value={query}
+                    onChange={setQuery}
+                    placeholder={`Buscar em ${config.title.toLowerCase()}…`}
+                    aria-label={`Buscar em ${config.title.toLowerCase()}`}
+                  />
+                  <div className="view-toggle" role="group" aria-label="Visualização">
+                    <button
+                      type="button"
+                      className="view-toggle__btn"
+                      aria-pressed={!grouped}
+                      onClick={() => changeView(false)}
+                      title="Grade"
+                    >
+                      <SquaresFour size={18} weight={grouped ? "regular" : "duotone"} />
+                      <span className="visually-hidden">Grade</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="view-toggle__btn"
+                      aria-pressed={grouped}
+                      onClick={() => changeView(true)}
+                      title="Agrupar por categoria"
+                    >
+                      <Rows size={18} weight={grouped ? "duotone" : "regular"} />
+                      <span className="visually-hidden">Agrupar por categoria</span>
+                    </button>
+                  </div>
+                </div>
                 <CategoryChips
-                  total={items.length}
+                  total={scoped.length}
                   categories={categoriesInUse}
                   selected={filter}
                   onSelect={setFilter}
                 />
-                <div className="view-toggle" role="group" aria-label="Visualização">
-                  <button
-                    type="button"
-                    className="view-toggle__btn"
-                    aria-pressed={!grouped}
-                    onClick={() => changeView(false)}
-                    title="Grade"
-                  >
-                    <SquaresFour size={18} weight={grouped ? "regular" : "duotone"} />
-                    <span className="visually-hidden">Grade</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="view-toggle__btn"
-                    aria-pressed={grouped}
-                    onClick={() => changeView(true)}
-                    title="Agrupar por categoria"
-                  >
-                    <Rows size={18} weight={grouped ? "duotone" : "regular"} />
-                    <span className="visually-hidden">Agrupar por categoria</span>
-                  </button>
-                </div>
               </div>
             )}
           </>
@@ -146,8 +195,27 @@ export function CatalogPage({ level }: { level: Level }) {
 
         {data && items.length === 0 && <CatalogEmpty level={level} message={config.empty} />}
 
-        {data && items.length > 0 && grouped && (
-          <StaggerList animationKey={`${level}-${filter}-grouped`} className="catalog-groups">
+        {data && items.length > 0 && visibleItems.length === 0 && (
+          <EmptyState
+            icon={scope === "enrolled" && !query ? SealCheck : MagnifyingGlass}
+            title={scope === "enrolled" && !hasEnrollments ? config.emptyEnrolled : "Nada neste recorte"}
+            description={
+              scope === "enrolled"
+                ? hasEnrollments
+                  ? "Nenhuma matrícula sua combina com a categoria ou a busca escolhida."
+                  : "Abra um item do catálogo e use Matricule-se para vê-lo aqui."
+                : "Nenhum item combina com a categoria ou a busca escolhida."
+            }
+            action={
+              <button type="button" className="btn" onClick={clearFilters}>
+                {scope === "enrolled" && !hasEnrollments ? "Ver todo o catálogo" : "Limpar filtros"}
+              </button>
+            }
+          />
+        )}
+
+        {visibleItems.length > 0 && grouped && (
+          <StaggerList animationKey={`${level}-${scope}-${filter}-grouped`} className="catalog-groups">
             {groups.map((group) => (
               <section key={group.category?.slug ?? "none"} className="catalog-group">
                 <header className="catalog-group__header">
@@ -168,8 +236,8 @@ export function CatalogPage({ level }: { level: Level }) {
           </StaggerList>
         )}
 
-        {data && items.length > 0 && !grouped && (
-          <StaggerList animationKey={`${level}-${filter}-flat`} className="catalog-grid">
+        {visibleItems.length > 0 && !grouped && (
+          <StaggerList animationKey={`${level}-${scope}-${filter}-flat`} className="catalog-grid">
             {visibleItems.map((item) => (
               <CatalogCard key={item.id} level={level} {...item} to={learnPath(level, item.id)} />
             ))}

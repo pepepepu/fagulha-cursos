@@ -201,7 +201,7 @@
   min-width: 0;
 }
 .fc-overview__head h1 {
-  margin: 2px 0 0;
+  margin: 6px 0 0;
 }
 .fc-overview__actions {
   display: flex;
@@ -354,7 +354,6 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px 10px;
-  border-radius: var(--radius-lg);
   min-height: 56px;
 }
 .fc-rating kbd {

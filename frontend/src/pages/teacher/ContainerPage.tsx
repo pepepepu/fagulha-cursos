@@ -53,7 +53,7 @@ export function ContainerPage({ kind }: { kind: ContainerKind }) {
           onCancelNew={() => navigate(`/teacher/${kind}`, { replace: true })}
         />
       ) : (
-        <NothingSelected kind={kind} />
+        <NothingSelected kind={kind} total={list.data?.items.length ?? null} />
       )}
     </AppShell>
   );
@@ -108,8 +108,14 @@ function ContainerList({
                 {items && <span className="count-pill" title={`${total} no total`}>{total}</span>}
               </h2>
             </div>
-            <Link to={`/teacher/${kind}/new`} className="btn btn--primary" onClick={showContent}>
-              <Plus size={18} weight="bold" /> Novo
+            <Link
+              to={`/teacher/${kind}/new`}
+              className="icon-btn icon-btn--primary"
+              aria-label={meta.newLabel}
+              title={meta.newLabel}
+              onClick={showContent}
+            >
+              <Plus size={18} weight="bold" aria-hidden="true" />
             </Link>
           </div>
 
@@ -143,15 +149,8 @@ function ContainerList({
           title={total === 0 ? `Nenhum${meta.article === "a" ? "a" : ""} ${meta.singular} ainda` : "Nada por aqui"}
           description={
             total === 0
-              ? `Crie ${meta.article === "a" ? "a primeira" : "o primeiro"} para começar.`
+              ? `Use o + acima para criar ${meta.article === "a" ? "a primeira" : "o primeiro"}.`
               : "Nenhum item com esse filtro ou busca."
-          }
-          action={
-            total === 0 ? (
-              <Link to={`/teacher/${kind}/new`} className="btn btn--primary" onClick={showContent}>
-                <Plus size={18} weight="bold" /> {meta.newLabel}
-              </Link>
-            ) : undefined
           }
         />
       )}
@@ -190,21 +189,33 @@ function ContainerList({
   );
 }
 
-function NothingSelected({ kind }: { kind: ContainerKind }) {
+function NothingSelected({ kind, total }: { kind: ContainerKind; total: number | null }) {
   const meta = KIND_META[kind];
+  const feminine = meta.article === "a";
+  if (total === null) return <div className="page page--fill" />;
+
   return (
     <div className="page page--fill">
-      <EmptyState
-        level={meta.level}
-        icon={meta.icon}
-        title={`Escolha ${meta.article === "a" ? "uma" : "um"} ${meta.singular} na lista`}
-        description={`Ou crie ${meta.article === "a" ? "uma nova" : "um novo"}.`}
-        action={
-          <Link to={`/teacher/${kind}/new`} className="btn btn--primary">
-            <Plus size={18} weight="bold" /> {meta.newLabel}
-          </Link>
-        }
-      />
+      {total === 0 ? (
+        <EmptyState
+          level={meta.level}
+          icon={meta.icon}
+          title={`Crie ${feminine ? "sua primeira" : "seu primeiro"} ${meta.singular}`}
+          description="O que estiver em rascunho não aparece para os alunos."
+          action={
+            <Link to={`/teacher/${kind}/new`} className="btn btn--primary">
+              <Plus size={18} weight="bold" /> {meta.newLabel}
+            </Link>
+          }
+        />
+      ) : (
+        <EmptyState
+          level={meta.level}
+          icon={meta.icon}
+          title={`Escolha ${feminine ? "uma" : "um"} ${meta.singular}`}
+          description={`Selecione na lista à esquerda ou clique no + acima dela para criar ${feminine ? "outra" : "outro"}.`}
+        />
+      )}
     </div>
   );
 }

@@ -206,10 +206,6 @@
   padding: 6px;
   border-radius: var(--radius-full);
 }
-.dock .icon-btn,
-.pomodoro[data-compact] .icon-btn {
-  border-radius: var(--radius-full);
-}
 .dock__divider {
   width: 1px;
   height: 22px;
@@ -693,6 +689,21 @@
 .segmented-tabs__item[aria-selected="true"] {
   color: var(--text);
 }
+.segmented-tabs--inline {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+}
+.segmented-tabs--inline .segmented-tabs__item {
+  min-height: 36px;
+  padding: 6px 16px;
+  font-size: 0.86rem;
+}
+@media (max-width: 767px) {
+  .segmented-tabs--inline .segmented-tabs__item {
+    padding-inline: 12px;
+  }
+}
 .segmented-tabs__label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -800,7 +811,7 @@
   /* minmax(0, 1fr): sem isso a coluna cresce até caber a fileira de filtros inteira,
      a fileira passa da borda da tela e o último chip fica cortado sem dar para rolar. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 22px;
 }
 .page__scroll {
   position: relative;
