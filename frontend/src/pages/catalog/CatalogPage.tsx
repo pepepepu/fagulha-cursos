@@ -1,6 +1,6 @@
 import { Rows, SquaresFour } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 import type { Catalog, CategoryRef } from "../../api/catalog";
 import { useAuth } from "../../auth/useAuth";
 import { CatalogCard, LEVEL_ICON, learnPath, plural } from "../../components/CatalogCard";
@@ -63,6 +63,12 @@ const CONFIG: Record<Level, LevelConfig> = {
 
 const GROUP_KEY = "elux:catalog-grouped";
 
+const CATALOG_SECTIONS = [
+  { to: "/formations", label: "Formações" },
+  { to: "/modules", label: "Módulos" },
+  { to: "/courses", label: "Cursos" },
+];
+
 export function CatalogPage({ level }: { level: Level }) {
   const config = CONFIG[level];
   const { data, loading, error, reload } = useCatalog();
@@ -108,6 +114,14 @@ export function CatalogPage({ level }: { level: Level }) {
                 <p className="muted">{config.subtitle}</p>
               </div>
             </header>
+
+            <nav className="catalog-switch" aria-label="Seções do catálogo">
+              {CATALOG_SECTIONS.map((section) => (
+                <NavLink key={section.to} to={section.to} className="catalog-switch__item">
+                  {section.label}
+                </NavLink>
+              ))}
+            </nav>
 
             {data && items.length > 0 && (
               <div className="catalog-toolbar">

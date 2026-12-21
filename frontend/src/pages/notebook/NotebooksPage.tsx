@@ -6,6 +6,7 @@ import { FormErrors } from "../../components/FormErrors";
 import { IconButton } from "../../components/IconButton";
 import { Modal } from "../../components/Modal";
 import { NOTEBOOK_COLORS, NOTEBOOK_COVERS, NotebookCoverArt } from "../../components/notebook/NotebookCoverArt";
+import { ShelfArt } from "../../components/ShelfArt";
 import { EmptyState, LoadingState } from "../../components/StateViews";
 import { useConfirm } from "../../dialog/ConfirmContext";
 import { useQuery } from "../../hooks/useQuery";
@@ -70,6 +71,7 @@ export function NotebooksPage() {
         {notebooks && notebooks.length === 0 && (
           <EmptyState
             icon={NotebookIcon}
+            art={<ShelfArt />}
             title="Nenhum caderno ainda"
             description="Crie o primeiro para guardar resumos, dúvidas e ideias."
             action={
@@ -166,7 +168,7 @@ export function NotebookFormModal({
   return (
     <Modal open={target !== null} onClose={onClose} labelledBy={titleId} size="md">
       <form className="nb-form" onSubmit={submit}>
-        <div className="nb-form__preview">
+        <div className="nb-form__preview" data-color={form.color}>
           <NotebookCoverArt color={form.color} cover={form.cover} />
           <span className="nb-form__preview-title">{form.title || "Sem título"}</span>
         </div>

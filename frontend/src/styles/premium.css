@@ -43,7 +43,6 @@ h3 {
   letter-spacing: 0;
 }
 
-/* A chama da marca: imagem própria, com um brilho suave da cor primária. */
 .logo-mark {
   display: inline-block;
   flex: none;
@@ -79,22 +78,28 @@ h3 {
 .btn.btn--primary,
 a.btn.btn--primary,
 a.btn.btn--primary:visited {
-  background: var(--brand-gradient);
-  background-color: var(--brand-solid);
+  background: var(--brand-solid);
   color: var(--brand-ink);
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.14), 0 4px 12px -7px color-mix(in srgb, var(--brand-solid) 42%, transparent);
+  box-shadow: none;
 }
 .btn.btn--primary:hover:not(:disabled) {
-  background: var(--brand-gradient);
+  background: var(--brand-hover);
   color: var(--brand-ink);
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.18), 0 6px 14px -8px color-mix(in srgb, var(--brand-solid) 48%, transparent);
-  filter: brightness(1.04);
 }
-.btn--glow {
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.16), 0 8px 18px -10px color-mix(in srgb, var(--brand-solid) 50%, transparent) !important;
+.btn--highlight,
+a.btn--highlight {
+  background: var(--highlight);
+  color: var(--highlight-ink);
+  border-color: transparent;
 }
-.btn--success {
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.14), 0 4px 12px -7px color-mix(in srgb, var(--success-solid) 40%, transparent);
+.btn--highlight:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--highlight) 88%, var(--text));
+}
+.btn:not(.btn--primary):not(.btn--ink):not(.btn--success):not(.btn--danger):not(.btn--highlight):not(.btn--ghost):hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+.btn--ink:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 86%, var(--bg));
 }
 .btn--danger {
   background: var(--danger-solid);
@@ -143,36 +148,20 @@ label .input-wrap {
 /* ---------- Vidro ---------- */
 
 .glass {
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: var(--glass-shadow), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--glass-shadow);
 }
 .glass-panel {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  backdrop-filter: blur(28px) saturate(160%);
+  background: var(--glass-strong);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-lg), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+  box-shadow: var(--shadow-lg);
 }
 
-/* Vidro da coluna da trilha num ::before: o painel não vira "raiz de backdrop" e os
-   desfoques da lista (GradualBlur) desfocam o conteúdo de verdade, sem faixa clara. */
 .shell__list-inner {
   position: relative;
   z-index: 0;
-  background: transparent;
-  box-shadow: var(--glass-highlight);
-}
-.shell__list-inner::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
-  pointer-events: none;
+  background: var(--panel);
 }
 
 /* Painéis laterais: isolam o próprio layout para a animação de abrir/fechar
@@ -191,8 +180,8 @@ label .input-wrap {
 .quick-action,
 .section-card {
   border-color: var(--border);
-  box-shadow: var(--shadow-sm), var(--glass-highlight);
-  transition: border-color var(--dur-base) var(--ease-out);
+  box-shadow: none;
+  transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
 }
 /* Hover dos cartões: só a borda acende. Nada de subir nem de sombra crescendo. */
 .catalog-card:hover,
@@ -201,7 +190,7 @@ label .input-wrap {
 .course-card:hover:not(:disabled):not([data-state="locked"]) {
   transform: none;
   border-color: var(--card-hover-border);
-  box-shadow: var(--shadow-sm), var(--glass-highlight);
+  box-shadow: none;
 }
 
 /* Enquanto o GSAP anima uma entrada, as transições CSS ficam desligadas
@@ -212,9 +201,7 @@ label .input-wrap {
 }
 
 .back-button {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: var(--surface);
 }
 
 /* ---------- Entrada de página ---------- */
@@ -263,9 +250,8 @@ label .input-wrap {
   margin-bottom: 36px;
   padding: 12px 14px 12px 12px;
   border-radius: var(--radius-xl);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-sm), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+  background: var(--surface-tonal);
+  border: 1px solid var(--border);
 }
 .reader__head-text {
   flex: 1;
@@ -339,22 +325,15 @@ label .input-wrap {
   width: 760px;
 }
 .modal::backdrop {
-  background: color-mix(in srgb, var(--ink) 34%, transparent);
-  -webkit-backdrop-filter: blur(6px) saturate(120%);
-  backdrop-filter: blur(6px) saturate(120%);
+  background: var(--scrim);
   animation: modal-fade var(--dur-base) var(--ease-out);
-}
-[data-theme="dark"] .modal::backdrop {
-  background: rgba(12, 11, 16, 0.55);
 }
 .modal__panel {
   padding: 28px;
   border-radius: var(--radius-xl);
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-lg), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
   animation: modal-in var(--dur-slow) var(--ease-out);
 }
 .modal[data-state="closing"] .modal__panel {
@@ -464,28 +443,11 @@ label .input-wrap {
   font-weight: var(--fw-subtitle);
 }
 
-/* ---------- Tela de login / cadastro ---------- */
-
 .auth {
   position: relative;
   height: 100dvh;
   isolation: isolate;
   background: var(--bg);
-}
-.auth__backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    radial-gradient(70vw 60vh at 0% 0%, color-mix(in srgb, var(--hue-lilac) 55%, transparent), transparent 70%),
-    radial-gradient(60vw 60vh at 100% 100%, color-mix(in srgb, var(--hue-sage) 45%, transparent), transparent 70%),
-    var(--bg);
-}
-.auth__backdrop .grainient-container {
-  position: absolute;
-  inset: 0;
 }
 
 .auth__top {
@@ -497,85 +459,108 @@ label .input-wrap {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 20px 0 24px;
+  padding: calc(14px + env(safe-area-inset-top)) 20px 0 24px;
 }
 .auth__logo {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   color: var(--text);
   text-decoration: none;
 }
 
 .auth__layout {
   min-height: 100%;
-  width: min(1140px, 100%);
+  width: min(1180px, 100%);
   margin-inline: auto;
   display: grid;
   align-items: center;
   justify-items: center;
-  gap: 56px;
-  padding: 92px 20px 48px;
+  gap: 40px;
+  padding: calc(88px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));
 }
 .auth__story {
   display: none;
 }
 @media (min-width: 960px) {
   .auth__layout {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    padding-inline: 48px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    padding-inline: 40px;
   }
   .auth__story {
+    position: relative;
+    overflow: hidden;
     display: grid;
+    align-content: center;
     gap: 22px;
-    max-width: 520px;
-    justify-self: start;
+    width: 100%;
+    min-height: min(620px, calc(100dvh - 140px));
+    padding: 48px 44px;
+    border-radius: 36px;
+    background: var(--tone-bg);
+    color: var(--tone-ink);
   }
 }
-.auth__kicker {
-  justify-self: start;
-  padding: 6px 12px;
+.auth__shape {
+  position: absolute;
   border-radius: var(--radius-full);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 0 0 1px var(--glass-edge);
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: var(--fw-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  pointer-events: none;
+}
+.auth__shape--a {
+  width: 320px;
+  height: 320px;
+  right: -90px;
+  top: -110px;
+  background: color-mix(in srgb, var(--beige) 38%, transparent);
+}
+.auth__shape--b {
+  width: 220px;
+  height: 220px;
+  right: 60px;
+  bottom: -120px;
+  background: color-mix(in srgb, var(--reddish) 22%, transparent);
+}
+[data-theme="dark"] .auth__shape--a {
+  background: color-mix(in srgb, var(--tangerine) 14%, transparent);
+}
+[data-theme="dark"] .auth__shape--b {
+  background: color-mix(in srgb, var(--tea-green) 10%, transparent);
+}
+.auth__badge {
+  position: relative;
+  justify-self: start;
+  width: 104px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  border-radius: 32px;
+  background: var(--beige);
+}
+[data-theme="dark"] .auth__badge {
+  background: var(--surface-raised);
 }
 .auth__headline {
+  position: relative;
   font-family: var(--font-display);
   font-weight: var(--fw-title);
-  font-optical-sizing: auto;
-  font-size: clamp(2.7rem, 4.6vw, 4.1rem);
-  line-height: 1.06;
+  font-size: clamp(2.6rem, 4.4vw, 3.9rem);
+  line-height: 1.04;
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-/* O gradiente recortado no texto cortava a inclinação do itálico nas bordas:
-   o respiro lateral (compensado na margem) e o clone por linha evitam isso. */
 .auth__headline em {
+  display: block;
   font-style: italic;
   font-weight: var(--fw-title);
-  padding: 0 0.12em 0.06em 0.04em;
-  margin: 0 -0.08em 0 -0.04em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  background: var(--brand-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 .auth__features {
+  position: relative;
   list-style: none;
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   padding: 0;
   display: grid;
-  gap: 16px;
+  gap: 14px;
 }
 .auth__feature {
   display: flex;
@@ -583,16 +568,18 @@ label .input-wrap {
   gap: 14px;
 }
 .auth__feature-icon {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-sm), 0 0 0 1px var(--glass-edge);
-  color: var(--accent);
+  border-radius: var(--radius-full);
+  background: var(--tone-ink);
+  color: var(--tone-bg);
+}
+[data-theme="dark"] .auth__feature-icon {
+  background: var(--tone-accent);
+  color: var(--ink);
 }
 .auth__feature-text {
   display: grid;
@@ -604,12 +591,10 @@ label .input-wrap {
   font-weight: var(--fw-subtitle);
 }
 .auth__feature-text span {
-  color: var(--text-muted);
+  color: var(--tone-muted);
   font-size: 0.93rem;
 }
 
-/* Altura fixa e igual no login e no cadastro: o card não muda de tamanho ao trocar de aba.
-   O que passar da altura rola dentro de .auth__card-body; as abas ficam sempre visíveis. */
 .auth__card {
   --auth-card-h: 532px;
   width: min(440px, 100%);
@@ -619,6 +604,8 @@ label .input-wrap {
   gap: 22px;
   padding: 28px 28px 24px;
   border-radius: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 @media (min-width: 600px) {
   .auth__card {
@@ -626,29 +613,11 @@ label .input-wrap {
     padding: 36px 36px 28px;
   }
 }
-/* O vidro do card fica num ::before. Assim o card não vira "raiz de backdrop" e o GradualBlur
-   da rolagem desfoca o que está atrás de verdade (sem isso ele só enxerga o fundo do card e vira uma faixa clara). */
 .auth__card.glass-panel {
   position: relative;
   z-index: 0;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.auth__card.glass-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  backdrop-filter: blur(28px) saturate(160%);
-  pointer-events: none;
-}
-/* No escuro o gradiente é mais vivo que o card: vidro um pouco mais denso para manter o contraste. */
-[data-theme="dark"] .auth__card.glass-panel::before {
-  background: var(--glass-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
 }
 /* Moldura da rolagem: segura o desfoque das bordas (GradualBlur) por cima do conteúdo. */
 .auth__card-scroll {
@@ -686,7 +655,7 @@ label .input-wrap {
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--surface-sunken) 80%, transparent);
+  background: var(--surface-sunken);
   box-shadow: inset 0 0 0 1px var(--border);
 }
 .auth__tabs-indicator {
@@ -696,8 +665,7 @@ label .input-wrap {
   left: 4px;
   width: calc(50% - 4px);
   border-radius: var(--radius-full);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm), var(--glass-highlight);
+  background: var(--primary);
   transition: transform var(--dur-slow) var(--ease-out);
 }
 .auth__tabs[data-mode="register"] .auth__tabs-indicator {
@@ -717,9 +685,11 @@ label .input-wrap {
   text-decoration: none;
   transition: color var(--dur-base) var(--ease-out);
 }
-.auth__tabs a:hover,
-.auth__tabs a[aria-current="page"] {
+.auth__tabs a:hover {
   color: var(--text);
+}
+.auth__tabs a[aria-current="page"] {
+  color: var(--primary-text);
 }
 
 .auth__heading {
@@ -729,8 +699,7 @@ label .input-wrap {
 .auth__title {
   font-family: var(--font-display);
   font-weight: var(--fw-title);
-  font-optical-sizing: auto;
-  font-size: clamp(1.6rem, 3vw, 1.85rem);
+  font-size: clamp(1.7rem, 3vw, 2rem);
   line-height: 1.15;
   letter-spacing: -0.006em;
 }
@@ -770,7 +739,7 @@ label .input-wrap {
 }
 .auth .input {
   min-height: 48px;
-  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  background: var(--surface-sunken);
 }
 .auth .input:focus-visible {
   background: var(--surface);
@@ -808,18 +777,6 @@ label .input-wrap {
  * Resto do app no mesmo idioma visual do login
  * ===================================================================== */
 
-/* Ambiente um pouco mais presente dentro do app (ainda suave). */
-.shell::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(38vw 34vh at 18% 0%, color-mix(in srgb, var(--hue-lilac) 30%, transparent), transparent 70%),
-    radial-gradient(34vw 30vh at 100% 30%, color-mix(in srgb, var(--hue-rose) 18%, transparent), transparent 70%),
-    radial-gradient(40vw 34vh at 60% 100%, color-mix(in srgb, var(--hue-sage) 18%, transparent), transparent 70%);
-}
 .shell > * {
   position: relative;
   z-index: 1;
@@ -851,7 +808,6 @@ label .input-wrap {
   font-size: 1.3rem;
 }
 
-/* Cabeçalho de boas-vindas (aluno e professor) vira um "hero" de vidro. */
 .dashboard > header,
 .hero,
 .page--wide > header:first-child:not(.catalog-header):not(.page-head) {
@@ -859,12 +815,8 @@ label .input-wrap {
   overflow: hidden;
   padding: 28px 30px;
   border-radius: var(--radius-xl);
-  background:
-    radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--hue-lilac) 45%, transparent), transparent 70%),
-    radial-gradient(50% 120% at 0% 100%, color-mix(in srgb, var(--hue-peach) 35%, transparent), transparent 70%),
-    var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-md), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+  background: var(--surface-tonal);
+  border: 1px solid var(--border);
 }
 .dashboard > header h1,
 .hero h1,
@@ -876,7 +828,6 @@ label .input-wrap {
   margin-top: 6px;
 }
 
-/* Cartões: superfície levemente translúcida com brilho no topo. */
 .card,
 .catalog-card,
 .course-card,
@@ -885,70 +836,66 @@ label .input-wrap {
 .section-card,
 .status-list li,
 .danger-zone__row {
-  background: color-mix(in srgb, var(--surface) 86%, transparent);
-}
-.resume-card {
-  background:
-    radial-gradient(120% 90% at 100% 0%, var(--accent-soft), transparent 60%),
-    color-mix(in srgb, var(--surface) 86%, transparent);
+  background: var(--surface);
 }
 
-/* Ícones de nível (formação, módulo, curso) com leve degradê. */
-.level--course,
-.level--module {
-  background: linear-gradient(145deg, var(--shape-bg), color-mix(in srgb, var(--shape-bg) 55%, transparent));
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.35);
-}
 .state-fill__icon,
 .quick-action__icon,
 .section-card__icon,
 .role-icon {
-  background: linear-gradient(145deg, var(--accent-soft), color-mix(in srgb, var(--hue-lilac) 22%, transparent));
+  background: var(--secondary-soft);
 }
 
-/* Progresso: preenchimento por transform (sem layout) e com degradê. */
 .progress {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
 }
 .progress__fill {
   width: 100%;
   transform: scaleX(0);
   transform-origin: left center;
   border-radius: 0;
-  background: var(--secondary); /* secundária = progresso */
+  background: var(--progress-fill);
 }
 .progress[data-complete="true"] .progress__fill {
-  background: var(--success-solid);
+  background: var(--progress-done);
 }
 
-/* Filtros e abas: estado ativo com a cor da marca, não preto. */
 .filter-chip:not(.filter-chip--category)[aria-pressed="true"] {
-  background: var(--brand-gradient);
+  background: var(--primary);
   border-color: transparent;
-  color: var(--brand-ink);
+  color: var(--primary-text);
 }
 .filter-chip {
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  background: var(--surface);
+  touch-action: manipulation;
 }
 .segmented-tabs,
 .segmented,
 .view-toggle {
-  background: color-mix(in srgb, var(--surface-sunken) 80%, transparent);
+  background: var(--surface-sunken);
   box-shadow: inset 0 0 0 1px var(--border);
 }
 .segmented-tabs__indicator,
 .segmented__item[aria-selected="true"],
 .view-toggle__btn[aria-pressed="true"] {
-  background: var(--surface);
-  box-shadow: var(--shadow-sm), var(--glass-highlight);
+  background: var(--primary);
+  color: var(--primary-text);
+  box-shadow: none;
+}
+.segmented-tabs__item[aria-selected="true"],
+.segmented-tabs__item[aria-selected="true"] .segmented-tabs__count {
+  color: var(--primary-text);
+}
+.segmented-tabs__item {
+  touch-action: manipulation;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
-/* Lista lateral: itens ativos com o mesmo vidro do menu. */
 .lesson-list__item[aria-current="page"],
 .admin-list__item[aria-current="page"],
 .filter-item[aria-current="true"] {
-  background: var(--glass-strong);
-  box-shadow: var(--shadow-sm), var(--glass-highlight);
+  background: var(--surface-raised);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 .lesson-list__item,
 .admin-list__item,
@@ -962,12 +909,11 @@ label .input-wrap {
     box-shadow var(--dur-base) var(--ease-out);
 }
 
-/* Perfil e busca da barra lateral em vidro. */
 .sidebar__profile,
 .sidebar-search__input {
-  background: var(--glass-bg);
-  border-color: var(--glass-border);
-  box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: none;
 }
 
 /* Trilha: nó atual com a marca. */
@@ -976,10 +922,18 @@ label .input-wrap {
   border-color: transparent;
 }
 
-/* Dock e barras flutuantes com o vidro padrão. */
 .dock,
 .mobile-nav {
-  box-shadow: var(--glass-shadow), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
+  background: var(--glass-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-shadow);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .mobile-nav {
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
 }
 
 /* Ícones de nível com categoria: as cores vêm inline (claras), então no
@@ -993,14 +947,10 @@ label .input-wrap {
 }
 .level--course,
 .level--module {
-  background: linear-gradient(145deg, var(--shape-tint), color-mix(in srgb, var(--shape-tint) 60%, transparent));
+  background: var(--shape-tint);
 }
 .level__hex {
   color: var(--shape-tint);
-}
-[data-theme="dark"] .level--course,
-[data-theme="dark"] .level--module {
-  box-shadow: inset 0 1px 0 rgba(230, 226, 218, 0.06);
 }
 
 /* ---------- Filtro de categorias (JellyRadio + GradualBlur) ---------- */
@@ -1050,7 +1000,8 @@ label .input-wrap {
   );
 }
 .category-radio .jelly-radio {
-  --jr-active: var(--brand-gradient);
+  --jr-active: var(--primary);
+  --jr-active-text: var(--primary-text);
   /* A fileira ocupa a largura real dos chips e termina com um respiro, para o
      último chip não encostar na borda (nem ficar sob o desfoque) no fim da rolagem. */
   width: max-content;
@@ -1149,7 +1100,7 @@ label .input-wrap {
   height: 42px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--radius-full);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -1197,7 +1148,7 @@ label .input-wrap {
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--radius-full);
   background: var(--secondary-soft);
   color: var(--secondary-strong);
 }

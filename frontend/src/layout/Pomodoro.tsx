@@ -164,14 +164,14 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
       if (!finished || !rootRef.current) return;
       gsap.fromTo(
         rootRef.current,
-        { boxShadow: "0 0 0 0 rgba(232, 74, 39, 0)" },
+        { scale: 1 },
         {
-          boxShadow: "0 0 0 8px rgba(232, 74, 39, 0.2)",
-          duration: dur(0.9),
+          scale: 1.03,
+          duration: dur(0.45),
           yoyo: true,
           repeat: 3,
           ease: EASE.ambient,
-          clearProps: "boxShadow",
+          clearProps: "scale",
         },
       );
     },

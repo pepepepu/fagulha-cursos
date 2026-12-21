@@ -359,7 +359,31 @@ export async function learnRoutes(app: FastifyInstance) {
     );
 
     const titleOf = new Map(enrolledCourses.map((c) => [c.id, c.title]));
+    const startedIds = cards.filter((c) => c.completedLessons > 0 || c.lastActivity !== null).map((c) => c.id);
+    const now = new Date();
+    const [deck, scheduled] = startedIds.length
+      ? await Promise.all([
+          prisma.flashcard.findMany({ where: { courseId: { in: startedIds } }, select: { id: true, courseId: true } }),
+          prisma.flashcardReview.findMany({
+            where: { userId, dueAt: { gt: now }, flashcard: { courseId: { in: startedIds } } },
+            select: { flashcardId: true },
+          }),
+        ])
+      : [[], []];
+    const notDue = new Set(scheduled.map((r) => r.flashcardId));
+    const duePerCourse = new Map<string, number>();
+    deck.forEach((card) => {
+      if (!notDue.has(card.id)) duePerCourse.set(card.courseId, (duePerCourse.get(card.courseId) ?? 0) + 1);
+    });
+    const flashcards = {
+      due: [...duePerCourse.values()].reduce((sum, n) => sum + n, 0),
+      courses: [...duePerCourse.entries()]
+        .map(([id, due]) => ({ id, title: titleOf.get(id) ?? "", due }))
+        .sort((a, b) => b.due - a.due)
+        .slice(0, 4),
+    };
     return {
+      flashcards,
       stats: {
         completedLessons: done.size,
         completedCourses: completed.length,

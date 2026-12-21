@@ -126,6 +126,7 @@ export type DashboardEnrollment = {
 };
 
 export type Dashboard = {
+  flashcards?: { due: number; courses: { id: string; title: string; due: number }[] };
   stats: { completedLessons: number; completedCourses: number; inProgressCourses: number; enrollments: number };
   enrollments: { formations: DashboardEnrollment[]; modules: DashboardEnrollment[]; courses: DashboardCourse[] };
   resume: {

@@ -3,7 +3,6 @@ import { useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { safeRedirect } from "../../auth/redirect";
 import { useAuth } from "../../auth/useAuth";
-import { Grainient } from "../../components/Grainient";
 import { GradualBlur } from "../../components/GradualBlur";
 import { EDGE_BLUR } from "../../components/ScrollPane";
 import { IconButton } from "../../components/IconButton";
@@ -30,16 +29,6 @@ const COPY: Record<Mode, { title: string; subtitle: string; submit: string; busy
     submit: "Criar conta",
     busy: "Criando…",
   },
-};
-
-/*
- * Cores do fundo Grainient, derivadas da paleta "fagulha" (styles/tokens.css).
- * A primeira é o --bg de cada tema, para as bordas se fundirem à página; as demais
- * são tons do laranja primário e do âmbar secundário, médios o bastante para o card de vidro seguir legível.
- */
-const GRAINIENT_COLORS: Record<"light" | "dark", string[]> = {
-  light: ["#f9f8f6", "#f7dccf", "#f1b39b", "#f4cf98", "#ea8a6b"],
-  dark: ["#121110", "#2a1912", "#5a2a1b", "#5f3e12", "#a8452d"],
 };
 
 const FEATURES = [
@@ -115,21 +104,6 @@ export function AuthScreen({ mode }: { mode: Mode }) {
 
   return (
     <div ref={rootRef} className="auth scroll-area">
-      <div className="auth__backdrop" aria-hidden="true">
-        <Grainient
-          colors={GRAINIENT_COLORS[theme === "dark" ? "dark" : "light"]}
-          angle={135}
-          flow={0.9}
-          scale={1.2}
-          speed={0.7}
-          silk={0.3}
-          grainAmount={theme === "dark" ? 0.06 : 0.05}
-          grainSize={1.2}
-          stir={0.7}
-          clickSwirl={false}
-        />
-      </div>
-
       <header className="auth__top">
         <Link to="/login" className="auth__logo" aria-label="fagulha">
           <LogoMark />
@@ -141,7 +115,12 @@ export function AuthScreen({ mode }: { mode: Mode }) {
       </header>
 
       <div className="auth__layout">
-        <section className="auth__story" aria-label="Sobre a plataforma">
+        <section className="auth__story" data-tone="tangerine" aria-label="Sobre a plataforma">
+          <span className="auth__shape auth__shape--a" aria-hidden="true" />
+          <span className="auth__shape auth__shape--b" aria-hidden="true" />
+          <span className="auth__badge auth__reveal" aria-hidden="true">
+            <LogoMark size={64} />
+          </span>
           <p className="auth__headline auth__reveal">
             Aprender com calma, <em>um passo de cada vez.</em>
           </p>
@@ -149,7 +128,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <li key={title} className="auth__feature auth__reveal">
                 <span className="auth__feature-icon" aria-hidden="true">
-                  <Icon size={20} weight="duotone" />
+                  <Icon size={20} weight="fill" />
                 </span>
                 <span className="auth__feature-text">
                   <strong>{title}</strong>
@@ -250,7 +229,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
                   />
                 </fieldset>
 
-                <button type="submit" className="btn btn--primary btn--lg btn--block btn--glow" disabled={submitting}>
+                <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={submitting}>
                   {submitting && <Spinner />}
                   {submitting ? copy.busy : copy.submit}
                   {!submitting && <ArrowRight size={18} weight="bold" />}

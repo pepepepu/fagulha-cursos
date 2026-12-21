@@ -1,4 +1,4 @@
-import { Moon, SignOut, Sun } from "@phosphor-icons/react";
+import { ArrowRight, Moon, SignOut, Sun, Timer } from "@phosphor-icons/react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { BranchedMenu } from "../components/BranchedMenu";
@@ -8,6 +8,7 @@ import { useTheme } from "../theme/ThemeContext";
 import { LogoMark } from "./Logo";
 import { activeNavValue, navTreeFor } from "./nav";
 import { SidebarSearch } from "./SidebarSearch";
+import { useStudyModes } from "./StudyModesContext";
 
 const SIDEBAR_TREE_W = 216;
 
@@ -16,6 +17,7 @@ export function Sidebar() {
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const tree = navTreeFor(user?.role);
+  const { pomodoroOpen, togglePomodoro } = useStudyModes();
 
   return (
     <div className="shell__sidebar-inner">
@@ -36,6 +38,19 @@ export function Sidebar() {
         rowHeight={38}
         fontSize={14}
       />
+
+      {user?.role === "STUDENT" && (
+        <button type="button" className="focus-tile" onClick={togglePomodoro} aria-pressed={pomodoroOpen}>
+          <span className="focus-tile__icon" aria-hidden="true">
+            <Timer size={20} weight="fill" />
+          </span>
+          <span className="focus-tile__text">
+            <span className="focus-tile__title">{pomodoroOpen ? "Foco ligado" : "Hora de focar?"}</span>
+            <span className="focus-tile__desc">{pomodoroOpen ? "Fechar o Pomodoro" : "Abrir o Pomodoro"}</span>
+          </span>
+          <ArrowRight size={18} weight="bold" aria-hidden="true" className="focus-tile__go" />
+        </button>
+      )}
 
       <button
         type="button"
