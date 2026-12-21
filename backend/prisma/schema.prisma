@@ -30,6 +30,7 @@ model User {
 
   notebooks        Notebook[]
   flashcardReviews FlashcardReview[]
+  quizAttempts     QuizAttempt[]
 
   @@map("users")
 }
@@ -101,6 +102,7 @@ model Course {
   categories  CourseCategory[]
   enrollments CourseEnrollment[]
   flashcards  Flashcard[]
+  quizzes     Quiz[]
 
   @@index([isPublished, isArchived])
   @@map("courses")
@@ -121,6 +123,7 @@ model Lesson {
   progress   LessonProgress[]
   views      LessonView[]
   flashcards Flashcard[]
+  quizzes    Quiz[]
 
   @@unique([courseId, orderIndex])
   @@unique([courseId, slug])
@@ -336,4 +339,80 @@ model FlashcardReview {
   @@id([userId, flashcardId])
   @@index([flashcardId])
   @@map("flashcard_reviews")
+}
+
+enum QuizQuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+}
+
+model Quiz {
+  id               String   @id @default(uuid()) @db.Uuid
+  courseId         String   @map("course_id") @db.Uuid
+  lessonId         String?  @map("lesson_id") @db.Uuid
+  title            String
+  description      String?  @db.Text
+  isRequired       Boolean  @default(true) @map("is_required")
+  passPercent      Int      @default(70) @map("pass_percent")
+  shuffleQuestions Boolean  @default(false) @map("shuffle_questions")
+  isPublished      Boolean  @default(false) @map("is_published")
+  orderIndex       Int      @map("order_index")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  course    Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson    Lesson?        @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+
+  @@index([courseId, orderIndex])
+  @@index([lessonId])
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id            String           @id @default(uuid()) @db.Uuid
+  quizId        String           @map("quiz_id") @db.Uuid
+  type          QuizQuestionType
+  promptMd      String           @map("prompt_md") @db.Text
+  explanationMd String?          @map("explanation_md") @db.Text
+  orderIndex    Int              @map("order_index")
+
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options QuizOption[]
+
+  @@index([quizId, orderIndex])
+  @@map("quiz_questions")
+}
+
+model QuizOption {
+  id         String  @id @default(uuid()) @db.Uuid
+  questionId String  @map("question_id") @db.Uuid
+  text       String  @db.Text
+  isCorrect  Boolean @default(false) @map("is_correct")
+  orderIndex Int     @map("order_index")
+
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, orderIndex])
+  @@map("quiz_options")
+}
+
+model QuizAttempt {
+  id           String   @id @default(uuid()) @db.Uuid
+  quizId       String   @map("quiz_id") @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  scorePercent Int      @map("score_percent")
+  correctCount Int      @map("correct_count")
+  totalCount   Int      @map("total_count")
+  passed       Boolean
+  answers      Json
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, quizId, createdAt])
+  @@index([quizId])
+  @@map("quiz_attempts")
 }

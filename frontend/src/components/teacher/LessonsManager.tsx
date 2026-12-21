@@ -105,7 +105,7 @@ export function LessonsManager({
           <p className="muted">
             {editable
               ? "Reordene, crie ou importe aulas. A ordem é salva em “Salvar alterações”."
-              : "O curso é concluído quando todas as aulas não arquivadas estiverem concluídas."}
+              : "O curso é concluído quando todas as aulas não arquivadas estiverem concluídas e, se houver questionários obrigatórios publicados, quando a nota mínima de cada um for atingida."}
           </p>
         </div>
       </header>

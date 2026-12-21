@@ -67,12 +67,15 @@ export type LearnCourse = {
   categories: CategoryRef[];
   totalLessons: number;
   completedLessons: number;
+  requiredQuizzes: number;
+  passedQuizzes: number;
   isCompleted: boolean;
   enrollment: Enrollment;
   isUnlocked: boolean;
   isAccessible: boolean;
   nextLessonId: string | null;
   flashcardCount: number;
+  quizCount: number;
   modules: { module: { id: string; title: string }; isUnlocked: boolean; position: number; missing: { id: string; title: string }[] }[];
   lessons: { id: string; title: string; position: number; isCompleted: boolean }[];
 };
@@ -92,7 +95,14 @@ export type LearnLesson = {
 export type CompletionResult = {
   lessonId: string;
   isCompleted: boolean;
-  course: { id: string; totalLessons: number; completedLessons: number; isCompleted: boolean };
+  course: {
+    id: string;
+    totalLessons: number;
+    completedLessons: number;
+    requiredQuizzes: number;
+    passedQuizzes: number;
+    isCompleted: boolean;
+  };
   nextLessonId: string | null;
 };
 
