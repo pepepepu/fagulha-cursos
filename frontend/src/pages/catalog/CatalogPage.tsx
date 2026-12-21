@@ -1,18 +1,20 @@
-import { Rows, SquaresFour } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight, Rows, SquaresFour } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import type { Catalog, CategoryRef } from "../../api/catalog";
 import { useAuth } from "../../auth/useAuth";
-import { CatalogCard, LEVEL_ICON, learnPath, plural } from "../../components/CatalogCard";
+import { CatalogCard, LEVEL_ICON, learnPath } from "../../components/CatalogCard";
 import { CategoryBadge } from "../../components/CategoryBadge";
 import { categoryStyle } from "../../components/categories";
 import { FormErrors } from "../../components/FormErrors";
+import { PageHeader } from "../../components/PageHeader";
 import { SplitPage } from "../../components/ScrollPane";
 import { JellyRadio, type JellyRadioItem } from "../../components/JellyRadio";
 import { type Level } from "../../components/LevelShape";
 import { StaggerList } from "../../components/StaggerList";
 import { useCatalog } from "../../hooks/useCatalog";
 import { AppShell } from "../../layout/AppShell";
+import { plural } from "../../lib/plural";
 import { readStorage, writeStorage } from "../../lib/storage";
 import { groupByCategory } from "../../lib/search";
 import { EmptyState, LoadingState } from "../../components/StateViews";
@@ -101,13 +103,7 @@ export function CatalogPage({ level }: { level: Level }) {
       <SplitPage
         head={
           <>
-            <header className="catalog-header">
-              <div>
-                <span className="eyebrow">Catálogo</span>
-                <h1>{config.title}</h1>
-                <p className="muted">{config.subtitle}</p>
-              </div>
-            </header>
+            <PageHeader eyebrow="Catálogo" title={config.title} subtitle={config.subtitle} />
 
             {data && items.length > 0 && (
               <div className="catalog-toolbar">
@@ -228,6 +224,13 @@ function CategoryChips({
     };
   }, []);
 
+  const scrollChips = (direction: 1 | -1) => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scroller.scrollBy({ left: direction * scroller.clientWidth * 0.7, behavior: reduce ? "auto" : "smooth" });
+  };
+
   const items: JellyRadioItem[] = [
     {
       value: ALL,
@@ -265,6 +268,28 @@ function CategoryChips({
           onChange={(value) => onSelect(value === ALL ? null : value)}
         />
       </div>
+      {edges.start && (
+        <button
+          type="button"
+          className="category-radio__nav category-radio__nav--start"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => scrollChips(-1)}
+        >
+          <CaretLeft size={16} weight="bold" />
+        </button>
+      )}
+      {edges.end && (
+        <button
+          type="button"
+          className="category-radio__nav category-radio__nav--end"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => scrollChips(1)}
+        >
+          <CaretRight size={16} weight="bold" />
+        </button>
+      )}
     </div>
   );
 }

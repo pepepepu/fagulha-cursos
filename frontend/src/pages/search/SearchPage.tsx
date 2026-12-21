@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { CatalogCard, learnPath, plural } from "../../components/CatalogCard";
+import { CatalogCard, learnPath } from "../../components/CatalogCard";
+import { plural } from "../../lib/plural";
 import { CategoryBadge } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
 import type { Level } from "../../components/LevelShape";

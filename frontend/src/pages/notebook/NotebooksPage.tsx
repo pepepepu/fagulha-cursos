@@ -6,10 +6,12 @@ import { FormErrors } from "../../components/FormErrors";
 import { IconButton } from "../../components/IconButton";
 import { Modal } from "../../components/Modal";
 import { NOTEBOOK_COLORS, NOTEBOOK_COVERS, NotebookCoverArt } from "../../components/notebook/NotebookCoverArt";
+import { PageHeader } from "../../components/PageHeader";
 import { EmptyState, LoadingState } from "../../components/StateViews";
 import { useConfirm } from "../../dialog/ConfirmContext";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
+import { plural } from "../../lib/plural";
 import { useToast } from "../../toast/ToastContext";
 
 export const formatUpdated = (iso: string) => {
@@ -36,7 +38,7 @@ export function NotebooksPage() {
       title: `Excluir "${notebook.title}"?`,
       description:
         notebook.noteCount > 0
-          ? `As ${notebook.noteCount} anotações deste caderno também serão excluídas. Não dá para desfazer.`
+          ? `${notebook.noteCount === 1 ? "A anotação deste caderno também será excluída" : `As ${notebook.noteCount} anotações deste caderno também serão excluídas`}. Não dá para desfazer.`
           : "Não dá para desfazer.",
       confirmLabel: "Excluir caderno",
       tone: "danger",
@@ -53,12 +55,16 @@ export function NotebooksPage() {
   return (
     <AppShell>
       <div className="page page--wide notebooks">
-        <div className="notebooks__bar">
-          <h1>Caderno</h1>
-          <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
-            <Plus size={18} weight="bold" /> Novo caderno
-          </button>
-        </div>
+        <PageHeader
+          eyebrow="Meu espaço"
+          title="Cadernos"
+          subtitle="Anotações livres em blocos de texto, salvas automaticamente."
+          action={
+            <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
+              <Plus size={18} weight="bold" /> Novo caderno
+            </button>
+          }
+        />
 
         {list.error !== null && !notebooks && <FormErrors error={list.error} onRetry={() => void list.reload()} />}
         {!notebooks && list.loading && <LoadingState label="Abrindo seus cadernos…" />}
@@ -88,9 +94,7 @@ export function NotebooksPage() {
                     </span>
                   </span>
                   <span className="nb-card__meta">
-                    <span>
-                      {notebook.noteCount} {notebook.noteCount === 1 ? "anotação" : "anotações"}
-                    </span>
+                    <span>{plural(notebook.noteCount, "anotação", "anotações")}</span>
                     <span>{formatUpdated(notebook.updatedAt)}</span>
                   </span>
                 </Link>

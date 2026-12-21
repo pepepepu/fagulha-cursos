@@ -1,7 +1,8 @@
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowsDownUp, Notepad, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, ArrowsDownUp, Notepad, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate, useParams } from "react-router";
+import { NavLink, useNavigate, useParams } from "react-router";
 import { notebooksApi, type Note, type NoteSummary } from "../../api/notebooks";
+import { BackButton } from "../../components/BackButton";
 import { FormErrors } from "../../components/FormErrors";
 import { IconButton } from "../../components/IconButton";
 import { NoteEditor } from "../../components/notebook/NoteEditor";
@@ -60,6 +61,8 @@ export function NotebookPage() {
     }
   };
 
+  const isEmpty = detail.data !== null && !query.trim() && detail.data.notes.length === 0;
+
   return (
     <AppShell
       key={id}
@@ -89,16 +92,25 @@ export function NotebookPage() {
         />
       ) : (
         <div className="page page--fill">
-          <EmptyState
-            icon={Notepad}
-            title={detail.data?.notes.length ? "Escolha uma anotação" : "Caderno vazio"}
-            description={detail.data?.notes.length ? "Ou crie uma nova para começar a escrever." : "Crie a primeira anotação deste caderno."}
-            action={
-              <button type="button" className="btn btn--primary" onClick={() => void createNote()}>
-                <Plus size={18} weight="bold" /> Nova anotação
-              </button>
-            }
-          />
+          {detail.data &&
+            (isEmpty ? (
+              <EmptyState
+                icon={Notepad}
+                title="Caderno vazio"
+                description="Crie a primeira anotação deste caderno."
+                action={
+                  <button type="button" className="btn btn--primary" onClick={() => void createNote()}>
+                    <Plus size={18} weight="bold" /> Nova anotação
+                  </button>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={Notepad}
+                title="Escolha uma anotação"
+                description="Abra uma da lista ao lado ou clique no + para criar outra."
+              />
+            ))}
         </div>
       )}
     </AppShell>
@@ -204,28 +216,34 @@ function NotesList({
     <ListPane
       head={
         <>
-          <Link to="/notebook" className="back-button nb-back">
-            <ArrowLeft size={16} weight="bold" aria-hidden="true" /> Cadernos
-          </Link>
+          <BackButton to="/notebook" label="Cadernos" />
           {notebook && (
             <div className="nb-list-head" data-color={notebook.color}>
               <NotebookCoverArt color={notebook.color} cover={notebook.cover} className="nb-list-head__cover" />
-              <div className="nb-list-head__text">
-                <span className="eyebrow">Caderno</span>
-                <h2>{notebook.title}</h2>
-              </div>
-              <IconButton size="sm" label="Editar caderno" onClick={() => setEditing(true)}>
-                <PencilSimple size={16} />
+              <h2 className="nb-list-head__title">{notebook.title}</h2>
+              <IconButton label="Editar caderno" className="icon-btn--outline" onClick={() => setEditing(true)}>
+                <PencilSimple size={18} />
+              </IconButton>
+              <IconButton label="Nova anotação" className="icon-btn--primary" onClick={onCreate}>
+                <Plus size={18} weight="bold" />
               </IconButton>
             </div>
           )}
-          <div className="nb-list-actions">
-            <button type="button" className="btn btn--primary" onClick={onCreate}>
-              <Plus size={18} weight="bold" /> Nova anotação
-            </button>
+          <div className="nb-list-search">
+            <SearchField
+              value={query}
+              onChange={(value) => {
+                setOrder(null);
+                setArranging(false);
+                onQuery(value);
+              }}
+              placeholder="Buscar nas anotações…"
+              aria-label="Buscar nas anotações"
+            />
             {canArrange && (
               <IconButton
                 label={arranging ? "Concluir organização" : "Organizar anotações"}
+                className="icon-btn--outline"
                 active={arranging}
                 onClick={() => setArranging((a) => !a)}
               >
@@ -233,16 +251,6 @@ function NotesList({
               </IconButton>
             )}
           </div>
-          <SearchField
-            value={query}
-            onChange={(value) => {
-              setOrder(null);
-              setArranging(false);
-              onQuery(value);
-            }}
-            placeholder="Buscar nas anotações…"
-            aria-label="Buscar nas anotações"
-          />
         </>
       }
     >

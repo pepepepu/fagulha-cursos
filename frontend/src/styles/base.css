@@ -122,7 +122,7 @@ svg {
   min-height: 44px;
   max-width: 100%;
   padding: 8px 20px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-button);
   border: 1px solid var(--border-strong);
   background: var(--surface);
   font-family: var(--font-heading);
@@ -196,7 +196,7 @@ a.btn.btn--primary:visited {
   flex: 0 0 auto;
   display: inline-grid;
   place-items: center;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-button);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
@@ -221,6 +221,28 @@ a.btn.btn--primary:visited {
   backdrop-filter: blur(12px) saturate(140%);
   border-color: var(--glass-border);
   box-shadow: var(--shadow-btn);
+}
+.icon-btn.icon-btn--outline {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+.icon-btn.icon-btn--outline:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.icon-btn.icon-btn--outline[aria-pressed="true"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.icon-btn.icon-btn--primary,
+.icon-btn.icon-btn--primary:hover {
+  background: var(--brand-solid);
+  color: var(--brand-ink);
+}
+.icon-btn.icon-btn--primary:hover {
+  background: var(--brand-hover);
 }
 .icon-btn--sm {
   width: 34px;
@@ -305,6 +327,14 @@ a.btn.btn--primary:visited {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-subtle);
+}
+.eyebrow--link {
+  display: inline-block;
+  margin-bottom: 4px;
+  text-decoration: none;
+}
+.eyebrow--link:hover {
+  color: var(--accent);
 }
 
 .muted {

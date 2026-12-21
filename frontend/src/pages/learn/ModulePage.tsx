@@ -15,6 +15,7 @@ import { NotFoundPage } from "../NotFoundPage";
 import { BackButton } from "../../components/BackButton";
 import { ListPane } from "../../components/ScrollPane";
 import { OverviewStat } from "../../components/OverviewStat";
+import { plural } from "../../lib/plural";
 import { useOverviewEnter } from "../../hooks/useOverviewEnter";
 
 export function ModulePage() {
@@ -98,7 +99,7 @@ function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnr
 
   return (
     <div ref={ref} className="page page--choreo">
-      <BackButton fallback="/modules">
+      <BackButton to="/modules" label="Módulos">
         <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
           Ver trilha
         </button>
@@ -131,8 +132,8 @@ function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnr
       )}
 
       <div className="stat-grid">
-        <OverviewStat icon={Trophy} value={`${p.completedCourses}/${p.totalCourses} cursos`} label="concluídos neste módulo" />
-        <OverviewStat icon={BookOpenText} value={`${p.completedLessons}/${p.totalLessons} aulas`} label="estudadas" />
+        <OverviewStat icon={Trophy} value={`${p.completedCourses}/${plural(p.totalCourses, "curso", "cursos")}`} label="concluídos neste módulo" />
+        <OverviewStat icon={BookOpenText} value={`${p.completedLessons}/${plural(p.totalLessons, "aula", "aulas")}`} label="concluídas" />
       </div>
 
       {!data.enrollment.isEnrolled ? null : current ? (

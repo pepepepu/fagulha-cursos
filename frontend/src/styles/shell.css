@@ -34,6 +34,7 @@
 
 /* Navegação principal em árvore (components/BranchedMenu). */
 .sidebar__tree {
+  width: calc(100% - 12px);
   margin: 2px 0 0 12px;
   flex: 0 0 auto;
 }
@@ -47,7 +48,7 @@
   gap: 12px;
   min-height: 42px;
   padding: 0 14px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-button);
   color: var(--text-muted);
   text-decoration: none;
   font-family: var(--font-heading);
@@ -147,6 +148,21 @@
   display: none;
 }
 
+.shell > .shell__menu-toggle {
+  position: absolute;
+  top: 22px;
+  left: 12px;
+  z-index: 21;
+  transition: left var(--dur-slow) var(--ease-out);
+}
+.shell[data-sidebar="open"] .shell__menu-toggle {
+  left: calc(var(--sidebar-w) - 54px);
+}
+@media (min-width: 1024px) {
+  .shell[data-has-list="false"] .shell__main-scroll {
+    padding-top: 40px;
+  }
+}
 .shell__toggles {
   position: absolute;
   top: 18px;
@@ -190,6 +206,10 @@
   padding: 6px;
   border-radius: var(--radius-full);
 }
+.dock .icon-btn,
+.pomodoro[data-compact] .icon-btn {
+  border-radius: var(--radius-full);
+}
 .dock__divider {
   width: 1px;
   height: 22px;
@@ -216,7 +236,7 @@
   gap: 10px;
   padding: 10px 14px;
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-button);
   background: transparent;
   text-align: left;
   font-family: var(--font-heading);
@@ -311,6 +331,7 @@
   }
 
   .shell__sidebar,
+  .shell > .shell__menu-toggle,
   .shell__toggles {
     display: none;
   }

@@ -6,19 +6,11 @@ import { RubberSegment } from "../components/RubberSegment";
 import { useTheme } from "../theme/ThemeContext";
 import { useShell } from "./AppShell";
 import { LogoMark } from "./Logo";
-import { navItemsFor, type NavItem } from "./nav";
-
-/** Páginas de estudo pertencem à seção do catálogo correspondente. */
-const LEARN_SECTION: Record<string, string> = {
-  formations: "/formations",
-  modules: "/modules",
-  courses: "/courses",
-};
+import { learnSection, navItemsFor, sectionPath, type NavItem } from "./nav";
 
 /** Item da dock que corresponde à rota atual (o mais específico); "" se nenhum. */
 function activeItem(items: NavItem[], pathname: string) {
-  const learn = /^\/learn\/(formations|modules|courses)\b/.exec(pathname);
-  const path = (learn && LEARN_SECTION[learn[1] ?? ""]) || pathname;
+  const path = sectionPath(pathname);
   const matches = items.filter((item) =>
     item.end ? path === item.to : path === item.to || path.startsWith(`${item.to}/`),
   );
@@ -28,8 +20,9 @@ function activeItem(items: NavItem[], pathname: string) {
 /** Para onde "voltar" leva quando não há histórico dentro do app (link aberto direto). */
 function parentOf(pathname: string, home: string) {
   // "/learn/courses/:id" redireciona para a aula atual, então o pai de um curso ou aula é o catálogo.
-  const learn = /^\/learn\/(formations|modules|courses)\//.exec(pathname);
-  if (learn) return LEARN_SECTION[learn[1] ?? ""] ?? home;
+  const learn = learnSection(pathname);
+  if (learn) return learn;
+  if (pathname.startsWith("/notebook/")) return "/notebook";
   const teacherLesson = /^(\/teacher\/courses\/[^/]+)\/lessons\//.exec(pathname);
   if (teacherLesson?.[1]) return teacherLesson[1];
   const teacherItem = /^(\/teacher\/[^/]+)\/[^/]+$/.exec(pathname);

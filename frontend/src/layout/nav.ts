@@ -26,7 +26,7 @@ const STUDENT_NAV: NavItem[] = [
   { to: "/formations", label: "Formações", icon: GraduationCap },
   { to: "/modules", label: "Módulos", icon: Stack },
   { to: "/courses", label: "Cursos", icon: BookOpenText },
-  { to: "/notebook", label: "Caderno", icon: Notebook },
+  { to: "/notebook", label: "Cadernos", icon: Notebook },
 ];
 
 const TEACHER_NAV: NavItem[] = [
@@ -83,8 +83,16 @@ const TEACHER_TREE: NavTreeNode[] = [
 
 export const navTreeFor = (role: Role | undefined) => (role === "TEACHER" ? TEACHER_TREE : STUDENT_TREE);
 
+export const learnSection = (pathname: string) => {
+  const section = /^\/learn\/(formations|modules|courses)(\/|$)/.exec(pathname)?.[1];
+  return section ? `/${section}` : null;
+};
+
+export const sectionPath = (pathname: string) => learnSection(pathname) ?? pathname;
+
 /** Destino da árvore que corresponde à rota atual (o caminho mais longo que casar). */
-export const activeNavValue = (tree: NavTreeNode[], pathname: string) => {
+export const activeNavValue = (tree: NavTreeNode[], currentPath: string) => {
+  const pathname = sectionPath(currentPath);
   const leaves = tree.flatMap((node) => ("children" in node ? node.children : [node]));
   const matches = leaves.filter((leaf) =>
     leaf.end ? pathname === leaf.to : pathname === leaf.to || pathname.startsWith(`${leaf.to}/`),

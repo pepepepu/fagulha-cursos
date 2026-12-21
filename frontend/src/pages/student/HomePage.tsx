@@ -11,18 +11,23 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { learnApi, type DashboardCourse, type DashboardEnrollment } from "../../api/learn";
+import { useAuth } from "../../auth/useAuth";
 import { categoryStyle } from "../../components/categories";
 import { CategoryBadges } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
+import { PageHeader } from "../../components/PageHeader";
 import { OverviewStat } from "../../components/OverviewStat";
 import { LevelShape, type Level } from "../../components/LevelShape";
 import { ProgressBar, ProgressRing } from "../../components/Progress";
 import { StaggerList } from "../../components/StaggerList";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
+import { plural, pluralize } from "../../lib/plural";
 import { LoadingState } from "../../components/StateViews";
 
 export function HomePage() {
+  const { user } = useAuth();
+  const firstName = user?.name.trim().split(/\s+/)[0];
   const dash = useQuery("learn:dashboard", () => learnApi.dashboard());
   const data = dash.data;
   const noEnrollments = data !== null && data.stats.enrollments === 0;
@@ -33,7 +38,11 @@ export function HomePage() {
   return (
     <AppShell>
       <div className="page page--wide dashboard">
-        <h1 className="visually-hidden">Início</h1>
+        <PageHeader
+          eyebrow="Início"
+          title={firstName ? `Olá, ${firstName}.` : "Olá."}
+          subtitle={noEnrollments ? "Escolha por onde começar a estudar." : "Retome seus estudos de onde parou."}
+        />
 
         {dash.error !== null && <FormErrors error={dash.error} onRetry={() => void dash.reload()} />}
         {!data && dash.error === null && <LoadingState label={["Carregando seus estudos…", "Calculando seu progresso…"]} />}
@@ -56,10 +65,22 @@ export function HomePage() {
 
         {data && !noEnrollments && (
           <StaggerList animationKey="dash-stats" className="stat-grid">
-            <OverviewStat icon={SealCheck} value={data.stats.enrollments} label="matrículas" />
-            <OverviewStat icon={Lightning} value={data.stats.inProgressCourses} label="cursos em andamento" />
-            <OverviewStat icon={BookOpenText} value={data.stats.completedLessons} label="aulas concluídas" />
-            <OverviewStat icon={Trophy} value={data.stats.completedCourses} label="cursos concluídos" />
+            <OverviewStat icon={SealCheck} value={data.stats.enrollments} label={pluralize(data.stats.enrollments, "matrícula", "matrículas")} />
+            <OverviewStat
+              icon={Lightning}
+              value={data.stats.inProgressCourses}
+              label={pluralize(data.stats.inProgressCourses, "curso em andamento", "cursos em andamento")}
+            />
+            <OverviewStat
+              icon={BookOpenText}
+              value={data.stats.completedLessons}
+              label={pluralize(data.stats.completedLessons, "aula concluída", "aulas concluídas")}
+            />
+            <OverviewStat
+              icon={Trophy}
+              value={data.stats.completedCourses}
+              label={pluralize(data.stats.completedCourses, "curso concluído", "cursos concluídos")}
+            />
           </StaggerList>
         )}
 
@@ -81,7 +102,7 @@ export function HomePage() {
                   <ProgressBar value={r.completedLessons / Math.max(1, r.totalLessons)} label={`Progresso em ${r.courseTitle}`} />
                   <span className="resume-card__foot">
                     <span className="muted">
-                      {r.completedLessons}/{r.totalLessons} aulas
+                      {r.completedLessons}/{plural(r.totalLessons, "aula", "aulas")}
                     </span>
                     <span className="resume-card__cta">
                       {r.isStarted ? "Retomar" : "Começar"} <ArrowRight size={16} weight="bold" />
@@ -156,7 +177,7 @@ function EnrollmentCard({ level, item, to }: { level: Level; item: DashboardEnro
           <span className="pill">{Math.round(ratio * 100)}%</span>
           {item.progress && level !== "course" && (
             <span>
-              {item.progress.completedCourses}/{item.progress.totalCourses} cursos
+              {item.progress.completedCourses}/{plural(item.progress.totalCourses, "curso", "cursos")}
             </span>
           )}
         </span>

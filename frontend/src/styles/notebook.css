@@ -81,19 +81,6 @@
 .notebooks {
   gap: 18px;
 }
-.notebooks__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.notebooks__bar h1 {
-  font-size: 1.5rem;
-}
-.notebooks__bar .btn {
-  flex: none;
-}
-
 .nb-label {
   position: absolute;
   left: 22px;
@@ -168,6 +155,9 @@
   bottom: 10px;
   display: flex;
   gap: 4px;
+}
+.nb-card__actions .icon-btn {
+  color: var(--text);
 }
 
 .modal__panel:has(> .nb-form) {
@@ -302,26 +292,28 @@
   flex: none;
   border-radius: 8px;
 }
-.nb-list-head__text {
+.nb-list-head__title {
   flex: 1;
   min-width: 0;
-}
-.nb-list-head__text h2 {
-  font-size: 1.2rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  font-size: 1.12rem;
+  line-height: 1.25;
 }
-.nb-back {
-  justify-self: start;
+.nb-list-head .icon-btn + .icon-btn {
+  margin-left: -4px;
 }
-.nb-list-actions {
+.nb-list-search {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.nb-list-actions .btn {
+.nb-list-search > :first-child {
   flex: 1;
+  min-width: 0;
 }
 .nb-list-empty {
   padding: 8px 4px;
@@ -584,9 +576,6 @@
 }
 
 @media (max-width: 767px) {
-  .nb-back {
-    display: none;
-  }
   .note-editor__export {
     padding-inline: 12px;
   }
@@ -633,11 +622,6 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   }
 }
-.nb-back,
-.nb-back:hover {
-  text-decoration: none;
-}
-
 @media (min-width: 768px) {
   .nb-form__body {
     grid-template-columns: 236px minmax(0, 1fr);
@@ -653,6 +637,11 @@
   }
 }
 @media (pointer: coarse) {
+  .nb-list-head .icon-btn,
+  .nb-list-search .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
   .note-tool {
     min-width: 40px;
     height: 40px;

@@ -25,6 +25,7 @@ import { Pomodoro } from "./Pomodoro";
 import { Sidebar } from "./Sidebar";
 import { useStudyModes } from "./StudyModesContext";
 
+const SIDEBAR_RAIL = 64;
 const cssWidth = (el: HTMLElement | null, name: string, fallback: number) =>
   (el && parseFloat(getComputedStyle(el).getPropertyValue(name))) || fallback;
 /* O desfoque da trilha acompanha o painel arredondado (que fica 12px acima do fundo da coluna). */
@@ -142,11 +143,12 @@ export function ShellFrame() {
 
   useGSAP(
     () => {
-      const panels: [HTMLElement | null, boolean, number, boolean][] = [
-        [sidebarRef.current, sidebarVisible, cssWidth(shellRef.current, "--sidebar-w", 248), false],
+      const rail = isPortrait || focus ? 0 : SIDEBAR_RAIL;
+      const panels: [HTMLElement | null, boolean, number, number, boolean][] = [
+        [sidebarRef.current, sidebarVisible, cssWidth(shellRef.current, "--sidebar-w", 248), rail, false],
         /* Trocar de uma tela sem trilha para outra com trilha não é "abrir o painel":
            a coluna já nasce no lugar, sem animar. */
-        [listRef.current, listVisible, cssWidth(shellRef.current, "--list-w", 384), lastHasList.current !== hasList],
+        [listRef.current, listVisible, cssWidth(shellRef.current, "--list-w", 384), 0, lastHasList.current !== hasList],
       ];
       lastHasList.current = hasList;
 
@@ -159,10 +161,10 @@ export function ShellFrame() {
       const animate = !firstRun.current;
       firstRun.current = false;
 
-      panels.forEach(([el, visible, width, instant]) => {
+      panels.forEach(([el, visible, width, collapsed, instant]) => {
         if (!el) return;
         gsap.to(el, {
-          width: visible ? width : 0,
+          width: visible ? width : collapsed,
           autoAlpha: visible ? 1 : 0,
           duration: animate && !instant ? dur(DURATION.slow) : 0,
           ease: EASE.inOut,
@@ -170,7 +172,7 @@ export function ShellFrame() {
         });
       });
     },
-    { dependencies: [sidebarVisible, listVisible, hasList, isDesktop, isPortrait], scope: shellRef },
+    { dependencies: [sidebarVisible, listVisible, hasList, focus, isDesktop, isPortrait], scope: shellRef },
   );
 
   const configure = useCallback((config: PageConfig, initialPane: MobilePane) => {
@@ -203,6 +205,17 @@ export function ShellFrame() {
     [hasList, mobilePane, startPane, footerSlot],
   );
 
+  const menuToggle = (
+    <IconButton
+      glass
+      label={sidebarVisible ? "Recolher menu" : "Mostrar menu"}
+      active={!sidebarVisible}
+      onClick={onSidebarToggle}
+    >
+      <SidebarSimple size={20} />
+    </IconButton>
+  );
+
   return (
     <FrameContext.Provider value={frameValue}>
       <ShellContext.Provider value={shellValue}>
@@ -214,7 +227,9 @@ export function ShellFrame() {
           data-has-list={hasList}
           data-layout={isPortrait ? "portrait" : undefined}
           data-overlay={overlayOpen || undefined}
+          data-sidebar={sidebarVisible ? "open" : "closed"}
         >
+          {!focus && !isPortrait && <div className="shell__menu-toggle no-print">{menuToggle}</div>}
           <aside ref={sidebarRef} className="shell__sidebar" aria-hidden={!sidebarVisible}>
             <Sidebar />
           </aside>
@@ -249,16 +264,9 @@ export function ShellFrame() {
           )}
 
           <main className="shell__main">
-            {!focus && (
+            {!focus && (isPortrait || hasList) && (
               <div className="shell__toggles no-print">
-                <IconButton
-                  glass
-                  label={sidebarVisible ? "Recolher menu" : "Mostrar menu"}
-                  active={!sidebarVisible}
-                  onClick={onSidebarToggle}
-                >
-                  <SidebarSimple size={20} />
-                </IconButton>
+                {isPortrait && menuToggle}
                 {hasList && (
                   <IconButton
                     glass

@@ -56,10 +56,10 @@ export function CoursePage({ section }: { section?: CourseSection }) {
     >
       {course.error !== null && <FormErrors error={course.error} onRetry={() => void course.reload()} />}
       {data && !data.enrollment.isEnrolled && (
-        <CourseLanding course={data} backTo={upTarget(data, fromModule)} onEnrollmentChange={() => void course.reload()} />
+        <CourseLanding course={data} onEnrollmentChange={() => void course.reload()} />
       )}
       {data && data.enrollment.isEnrolled && !data.isAccessible && (
-        <LockedCourse course={data} backTo={upTarget(data, fromModule)} onEnrollmentChange={() => void course.reload()} />
+        <LockedCourse course={data} onEnrollmentChange={() => void course.reload()} />
       )}
       {data && data.isAccessible && section === "flashcards" && (
         <FlashcardsStudy key={data.id} courseId={data.id} courseTitle={data.title} />
@@ -89,7 +89,7 @@ export function CoursePage({ section }: { section?: CourseSection }) {
           key={lessonId}
           lessonId={lessonId}
           fromModule={fromModule}
-          up={upTarget(data, fromModule)}
+          finish={finishTarget(data, fromModule)}
           onProgress={() => void course.reload()}
         />
       )}
@@ -120,8 +120,8 @@ function LessonColumn({
           <div className="panel-header">
             <div>
               {backModule && (
-                <Link to={`/learn/modules/${backModule.module.id}`} className="back-link">
-                  <ArrowLeft size={16} /> {backModule.module.title}
+                <Link to={`/learn/modules/${backModule.module.id}`} className="eyebrow eyebrow--link">
+                  {backModule.module.title}
                 </Link>
               )}
               <h2>{course.title}</h2>
@@ -208,28 +208,24 @@ function LessonColumn({
   );
 }
 
-function upTarget(course: LearnCourse, fromModule: string | null) {
+function finishTarget(course: LearnCourse, fromModule: string | null) {
   const mod = course.modules.find((m) => m.module.id === fromModule) ?? course.modules[0];
   return mod
-    ? { to: `/learn/modules/${mod.module.id}`, label: "Voltar ao módulo" }
-    : { to: "/courses", label: "Voltar aos cursos" };
+    ? { to: `/learn/modules/${mod.module.id}`, label: "Ir para o módulo" }
+    : { to: "/courses", label: "Ver outros cursos" };
 }
-
-type UpTarget = ReturnType<typeof upTarget>;
 
 function CourseLanding({
   course,
-  backTo,
   onEnrollmentChange,
 }: {
   course: LearnCourse;
-  backTo: UpTarget;
   onEnrollmentChange: () => void;
 }) {
   const ref = useOverviewEnter<HTMLDivElement>(course.id);
   return (
     <div ref={ref} className="page page--choreo">
-      <BackButton fallback={backTo.to} />
+      <BackButton to="/courses" label="Cursos" />
       <header className="course-header" style={{ margin: 0 }}>
         <LevelShape level="course" icon={BookOpenText} size={56} category={course.categories[0]} />
         <div className="course-header__text">
@@ -274,16 +270,14 @@ function CourseLanding({
 
 function LockedCourse({
   course,
-  backTo,
   onEnrollmentChange,
 }: {
   course: LearnCourse;
-  backTo: UpTarget;
   onEnrollmentChange: () => void;
 }) {
   return (
     <div className="page">
-      <BackButton fallback={backTo.to} />
+      <BackButton to="/courses" label="Cursos" />
       <div className="empty card">
         <LevelShape level="course" icon={Lock} size={64} />
         <h2>{course.title} ainda está bloqueado</h2>
@@ -320,12 +314,12 @@ function LockedCourse({
 function LessonReader({
   lessonId,
   fromModule,
-  up,
+  finish,
   onProgress,
 }: {
   lessonId: string;
   fromModule: string | null;
-  up: UpTarget;
+  finish: ReturnType<typeof finishTarget>;
   onProgress: () => void;
 }) {
   const navigate = useNavigate();
@@ -380,7 +374,7 @@ function LessonReader({
 
   return (
     <div className="reader">
-      <BackButton to={up.to} label={up.label}>
+      <BackButton to="/courses" label="Cursos">
         <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
           Ver aulas
         </button>
@@ -421,8 +415,8 @@ function LessonReader({
             Próximo <ArrowRight size={18} />
           </button>
         ) : data.isCompleted ? (
-          <Link to={up.to} className="btn btn--ghost">
-            {up.label} <ArrowRight size={18} />
+          <Link to={finish.to} className="btn btn--ghost">
+            {finish.label} <ArrowRight size={18} />
           </Link>
         ) : (
           <button type="button" className="btn btn--ghost" disabled>

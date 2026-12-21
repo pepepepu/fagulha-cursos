@@ -1,4 +1,4 @@
-import { ArrowRight, GraduationCap, Stack, Trophy } from "@phosphor-icons/react";
+import { ArrowRight, BookOpenText, GraduationCap, Stack, Trophy } from "@phosphor-icons/react";
 import { Link, useParams } from "react-router";
 import { learnApi } from "../../api/learn";
 import { CategoryBadges } from "../../components/CategoryBadge";
@@ -15,6 +15,7 @@ import { NotFoundPage } from "../NotFoundPage";
 import { BackButton } from "../../components/BackButton";
 import { ListPane } from "../../components/ScrollPane";
 import { OverviewStat } from "../../components/OverviewStat";
+import { plural } from "../../lib/plural";
 import { useOverviewEnter } from "../../hooks/useOverviewEnter";
 
 export function FormationPage() {
@@ -49,7 +50,9 @@ export function FormationPage() {
                     </span>
                     <ProgressBar value={m.progress.ratio} label={`Progresso em ${m.title}`} />
                     <span className="section-card__desc">
-                      {m.progress.completedCourses}/{m.progress.totalCourses} cursos concluídos
+                      {m.progress.totalCourses === 0
+                        ? "Nenhum curso publicado ainda"
+                        : `${m.progress.completedLessons}/${plural(m.progress.totalLessons, "aula", "aulas")} · ${m.progress.completedCourses}/${plural(m.progress.totalCourses, "curso", "cursos")}`}
                     </span>
                   </span>
                 </Link>
@@ -79,7 +82,7 @@ function FormationOverview({
   const ref = useOverviewEnter<HTMLDivElement>(data.id);
   return (
     <div ref={ref} className="page page--choreo">
-      <BackButton fallback="/formations">
+      <BackButton to="/formations" label="Formações">
         <button type="button" className="btn btn--ghost mobile-only" onClick={showList}>
           Ver módulos
         </button>
@@ -108,11 +111,15 @@ function FormationOverview({
       )}
       <div className="stat-grid">
         <OverviewStat
-          icon={Trophy}
-          value={`${data.progress.completedCourses}/${data.progress.totalCourses} cursos`}
-          label="concluídos (cursos repetidos contam uma vez)"
+          icon={BookOpenText}
+          value={`${data.progress.completedLessons}/${plural(data.progress.totalLessons, "aula", "aulas")}`}
+          label="concluídas"
         />
-        <OverviewStat icon={Stack} value={`${data.modules.length} módulos`} label="na ordem sugerida" />
+        <OverviewStat
+          icon={Trophy}
+          value={`${data.progress.completedCourses}/${plural(data.progress.totalCourses, "curso", "cursos")}`}
+          label={`concluídos, em ${plural(data.modules.length, "módulo", "módulos")}`}
+        />
       </div>
       {next && (
         <Link to={`/learn/modules/${next.id}`} className="btn btn--primary btn--lg" title={next.title}>

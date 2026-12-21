@@ -1,33 +1,20 @@
 import { ArrowLeft } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
 type Props = {
-  fallback?: string;
-  to?: string;
-  label?: string;
+  to: string;
+  label: string;
   children?: ReactNode;
 };
 
-export function BackButton({ fallback = "/", to, label = "Voltar", children }: Props) {
-  const navigate = useNavigate();
-
-  const goBack = () => {
-    if (to) {
-      navigate(to);
-      return;
-    }
-    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate(fallback);
-  };
-
+export function BackButton({ to, label, children }: Props) {
   return (
     <div className="page-topbar no-print">
-      <button type="button" className="back-button" onClick={goBack}>
+      <Link to={to} className="back-button">
         <ArrowLeft size={16} weight="bold" aria-hidden="true" />
         {label}
-      </button>
+      </Link>
       {children}
     </div>
   );

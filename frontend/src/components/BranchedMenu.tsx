@@ -93,15 +93,18 @@ export function BranchedMenu({
   const latest = useRef({ onSelect, onToggle });
   latest.current = { onSelect, onToggle };
 
-  const activeSection = items.findIndex((it) => it.children?.some((kid) => kid.value === active));
+  const activeSection = items.findIndex((it) =>
+    it.children ? it.children.some((kid) => kid.value === active) : (it.value ?? it.label) === active,
+  );
+  const activeIsLeaf = activeSection >= 0 && !items[activeSection]?.children;
 
   // Ao navegar para um item de uma seção fechada, abre a seção para o galho ativo aparecer.
   useEffect(() => {
-    if (activeSection < 0) return;
+    if (activeSection < 0 || activeIsLeaf) return;
     setOpen((prev) => (prev.has(activeSection) ? prev : new Set(prev).add(activeSection)));
-  }, [activeSection]);
+  }, [activeSection, activeIsLeaf]);
 
-  const markerShown = activeSection >= 0 && open.has(activeSection);
+  const markerShown = activeSection >= 0 && (activeIsLeaf || open.has(activeSection));
   useLayoutEffect(() => {
     const place = (glide: boolean) => {
       const m = markerRef.current;
