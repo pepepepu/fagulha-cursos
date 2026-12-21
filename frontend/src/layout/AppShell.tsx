@@ -38,7 +38,7 @@ const LIST_BLUR_STYLE = {
 
 type MobilePane = "list" | "content";
 type ListScroll = "panel" | "content";
-type PageConfig = { hasList: boolean; listScroll: ListScroll };
+type PageConfig = { hasList: boolean; listScroll: ListScroll; studyTools: boolean };
 
 type ShellContextValue = {
   hasList: boolean;
@@ -73,7 +73,7 @@ const FrameContext = createContext<FrameContextValue | null>(null);
 /** true quando o componente está dentro da moldura do app (menu lateral + conteúdo). */
 export const useInShell = () => useContext(FrameContext) !== null;
 
-const NO_PAGE: PageConfig = { hasList: false, listScroll: "panel" };
+const NO_PAGE: PageConfig = { hasList: false, listScroll: "panel", studyTools: false };
 
 /**
  * Moldura persistente do app: menu lateral, coluna da trilha, dock e pomodoro.
@@ -87,16 +87,15 @@ export function ShellFrame() {
   const { exportable } = useExportContext();
 
   const isStudent = user?.role === "STUDENT";
-  const showDock = isStudent && exportable !== null;
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const isPortrait = useMediaQuery(TABLET_PORTRAIT_QUERY);
+  const [page, setPage] = useState<PageConfig>(NO_PAGE);
+  const { hasList, listScroll, studyTools } = page;
+  const showDock = isStudent && (exportable !== null || studyTools);
 
   useEffect(() => {
     if (focus && !showDock) exitFocus();
   }, [focus, showDock, exitFocus]);
-
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  const isPortrait = useMediaQuery(TABLET_PORTRAIT_QUERY);
-  const [page, setPage] = useState<PageConfig>(NO_PAGE);
-  const { hasList, listScroll } = page;
 
   const [mobilePane, setMobilePane] = useState<MobilePane>("content");
   const [drawer, setDrawer] = useState(false);
@@ -176,7 +175,11 @@ export function ShellFrame() {
 
   const configure = useCallback((config: PageConfig, initialPane: MobilePane) => {
     setPage((prev) =>
-      prev.hasList === config.hasList && prev.listScroll === config.listScroll ? prev : config,
+      prev.hasList === config.hasList &&
+      prev.listScroll === config.listScroll &&
+      prev.studyTools === config.studyTools
+        ? prev
+        : config,
     );
     const pane = config.hasList ? initialPane : "content";
     setMobilePane(pane);
@@ -289,20 +292,21 @@ type Props = {
   children: ReactNode;
   initialMobilePane?: MobilePane;
   listScroll?: ListScroll;
+  studyTools?: boolean;
 };
 
 /**
  * Declara o que a página mostra dentro da moldura: o conteúdo principal (aqui mesmo)
  * e, se houver, a trilha (enviada para a coluna da moldura por portal).
  */
-export function AppShell({ list, children, initialMobilePane = "list", listScroll = "panel" }: Props) {
+export function AppShell({ list, children, initialMobilePane = "list", listScroll = "panel", studyTools = false }: Props) {
   const frame = useContext(FrameContext);
   const hasList = list !== undefined && list !== null;
 
   const configure = frame?.configure;
   useLayoutEffect(() => {
-    configure?.({ hasList, listScroll }, initialMobilePane);
-  }, [configure, hasList, listScroll, initialMobilePane]);
+    configure?.({ hasList, listScroll, studyTools }, initialMobilePane);
+  }, [configure, hasList, listScroll, studyTools, initialMobilePane]);
 
   /* Uma página nova começa do topo (antes a moldura inteira era recriada e isso vinha de graça). */
   const mainScroll = frame?.mainScroll;

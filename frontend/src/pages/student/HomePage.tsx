@@ -11,7 +11,6 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { learnApi, type DashboardCourse, type DashboardEnrollment } from "../../api/learn";
-import { useAuth } from "../../auth/useAuth";
 import { categoryStyle } from "../../components/categories";
 import { CategoryBadges } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
@@ -24,10 +23,8 @@ import { AppShell } from "../../layout/AppShell";
 import { LoadingState } from "../../components/StateViews";
 
 export function HomePage() {
-  const { user } = useAuth();
   const dash = useQuery("learn:dashboard", () => learnApi.dashboard());
   const data = dash.data;
-  const firstName = user?.name.split(" ")[0] ?? "";
   const noEnrollments = data !== null && data.stats.enrollments === 0;
   /* "Continue de onde parou" mostra só cursos com pelo menos uma aula concluída
      (o back-end já filtra; aqui garante o mesmo com uma API mais antiga). */
@@ -36,15 +33,7 @@ export function HomePage() {
   return (
     <AppShell>
       <div className="page page--wide dashboard">
-        <header>
-          <span className="eyebrow">Início</span>
-          <h1>Olá, {firstName}.</h1>
-          <p className="muted">
-            {noEnrollments
-              ? "Escolha o que você quer estudar e matricule-se para começar."
-              : "Um passo de cada vez. Aqui está onde você parou."}
-          </p>
-        </header>
+        <h1 className="visually-hidden">Início</h1>
 
         {dash.error !== null && <FormErrors error={dash.error} onRetry={() => void dash.reload()} />}
         {!data && dash.error === null && <LoadingState label={["Carregando seus estudos…", "Calculando seu progresso…"]} />}
@@ -69,7 +58,7 @@ export function HomePage() {
           <StaggerList animationKey="dash-stats" className="stat-grid">
             <OverviewStat icon={SealCheck} value={data.stats.enrollments} label="matrículas" />
             <OverviewStat icon={Lightning} value={data.stats.inProgressCourses} label="cursos em andamento" />
-            <OverviewStat icon={BookOpenText} value={data.stats.completedLessons} label="aulas estudadas" />
+            <OverviewStat icon={BookOpenText} value={data.stats.completedLessons} label="aulas concluídas" />
             <OverviewStat icon={Trophy} value={data.stats.completedCourses} label="cursos concluídos" />
           </StaggerList>
         )}

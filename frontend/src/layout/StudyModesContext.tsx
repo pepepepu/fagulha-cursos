@@ -53,7 +53,7 @@ export function StudyModesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!focus) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFocus(false);
+      if (event.key === "Escape" && !document.querySelector("dialog[open]")) setFocus(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

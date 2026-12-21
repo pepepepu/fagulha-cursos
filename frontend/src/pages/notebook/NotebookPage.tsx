@@ -65,6 +65,7 @@ export function NotebookPage() {
       key={id}
       initialMobilePane={noteId ? "content" : "list"}
       listScroll="content"
+      studyTools={Boolean(noteId)}
       list={
         <NotesList
           notebookId={id}

@@ -56,40 +56,43 @@ export function Dock() {
         <Timer size={20} weight={pomodoroOpen ? "duotone" : "regular"} />
       </IconButton>
 
-      <div className="dock__export" ref={exportRef}>
-        <IconButton
-          label={exportable ? "Exportar aula" : "Abra uma aula para exportar"}
-          disabled={!exportable}
-          active={menuOpen}
-          aria-haspopup="menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <Export size={20} />
-        </IconButton>
-        {menuOpen && exportable && (
-          <div className="dock__menu glass" role="menu" ref={menuRef}>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                downloadMarkdown(exportable);
-                setMenuOpen(false);
-                toast.success("Arquivo .md baixado", { description: exportable.title });
-              }}
+      {exportable && (
+        <>
+          <div className="dock__export" ref={exportRef}>
+            <IconButton
+              label="Exportar aula"
+              active={menuOpen}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
             >
-              <FileMd size={20} weight="duotone" /> Baixar arquivo .md
-            </button>
-            <button type="button" role="menuitem" onClick={print}>
-              <FilePdf size={20} weight="duotone" /> Salvar como PDF
-            </button>
+              <Export size={20} />
+            </IconButton>
+            {menuOpen && (
+              <div className="dock__menu glass" role="menu" ref={menuRef}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    downloadMarkdown(exportable);
+                    setMenuOpen(false);
+                    toast.success("Arquivo .md baixado", { description: exportable.title });
+                  }}
+                >
+                  <FileMd size={20} weight="duotone" /> Baixar arquivo .md
+                </button>
+                <button type="button" role="menuitem" onClick={print}>
+                  <FilePdf size={20} weight="duotone" /> Salvar como PDF
+                </button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      <IconButton label="Imprimir" onClick={() => window.print()}>
-        <Printer size={20} />
-      </IconButton>
+          <IconButton label="Imprimir" onClick={() => window.print()}>
+            <Printer size={20} />
+          </IconButton>
+        </>
+      )}
 
       {/* No celular o tema fica no cabeçalho; aqui some junto com o divisor. */}
       <span className="dock__divider dock__theme" aria-hidden="true" />

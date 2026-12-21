@@ -20,8 +20,7 @@ body {
 .page-head h1,
 .course-header h1,
 .editor-header h1,
-.fallback__title,
-.dashboard > header h1 {
+.fallback__title {
   font-family: var(--font-display);
   font-weight: var(--fw-title);
   font-optical-sizing: auto;
@@ -852,7 +851,6 @@ label .input-wrap {
 }
 
 /* Cabeçalho de boas-vindas (aluno e professor) vira um "hero" de vidro. */
-.dashboard > header,
 .hero,
 .page--wide > header:first-child:not(.catalog-header):not(.page-head) {
   position: relative;
@@ -866,12 +864,10 @@ label .input-wrap {
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-md), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
 }
-.dashboard > header h1,
 .hero h1,
 .page--wide > header:first-child h1 {
   font-size: clamp(1.9rem, 3.4vw, 2.6rem);
 }
-.dashboard > header .muted,
 .page--wide > header:first-child .muted {
   margin-top: 6px;
 }

@@ -32,6 +32,22 @@ type SaveState = "idle" | "saving" | "saved" | "error";
 type MathTarget = { mode: "inline" | "block"; latex: string; pos: number | null };
 
 const SAVE_DELAY = 800;
+const CARET_GAP = 16;
+
+function keepCaretVisible(view: Editor["view"]) {
+  const scroller = view.dom.parentElement;
+  if (!scroller) return false;
+  const caret = view.coordsAtPos(view.state.selection.head);
+  const box = scroller.getBoundingClientRect();
+  const { paddingTop, paddingBottom } = getComputedStyle(view.dom);
+  const viewport = window.visualViewport;
+  const keyboardTop = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+  const top = box.top + parseFloat(paddingTop);
+  const bottom = Math.max(top, Math.min(box.bottom - parseFloat(paddingBottom), keyboardTop - CARET_GAP));
+  if (caret.bottom > bottom) scroller.scrollTop += caret.bottom - bottom;
+  else if (caret.top < top) scroller.scrollTop -= top - caret.top;
+  return true;
+}
 
 const toMarkdown = (editor: Editor) => editor.getMarkdown().replace(/(\s*&nbsp;)+\s*$/, "");
 
@@ -104,29 +120,29 @@ function Toolbar({
 
   return (
     <div className="note-toolbar" role="toolbar" aria-label="Formatação">
-      <div className="note-toolbar__group">
+      <div className="note-toolbar__group" role="group" aria-label="Títulos">
         <ToolButton icon={TextHOne} label="Título 1" shortcut="Ctrl+Alt+1" active={state.h1} onClick={() => chain().toggleHeading({ level: 1 }).run()} />
         <ToolButton icon={TextHTwo} label="Título 2" shortcut="Ctrl+Alt+2" active={state.h2} onClick={() => chain().toggleHeading({ level: 2 }).run()} />
         <ToolButton icon={TextHThree} label="Título 3" shortcut="Ctrl+Alt+3" active={state.h3} onClick={() => chain().toggleHeading({ level: 3 }).run()} />
       </div>
-      <div className="note-toolbar__group">
+      <div className="note-toolbar__group" role="group" aria-label="Estilo do texto">
         <ToolButton icon={TextB} label="Negrito" shortcut="Ctrl+B" active={state.bold} onClick={() => chain().toggleBold().run()} />
         <ToolButton icon={TextItalic} label="Itálico" shortcut="Ctrl+I" active={state.italic} onClick={() => chain().toggleItalic().run()} />
         <ToolButton icon={TextStrikethrough} label="Tachado" shortcut="Ctrl+Shift+S" active={state.strike} onClick={() => chain().toggleStrike().run()} />
-        <ToolButton icon={CodeSimple} label="Código inline" shortcut="Ctrl+E" active={state.code} onClick={() => chain().toggleCode().run()} />
-        <ToolButton icon={LinkSimple} label="Link" shortcut="Ctrl+K" active={state.link} onClick={onLink} />
       </div>
-      <div className="note-toolbar__group">
+      <div className="note-toolbar__group" role="group" aria-label="Listas">
         <ToolButton icon={ListBullets} label="Lista com marcadores" shortcut="Ctrl+Shift+8" active={state.bullet} onClick={() => chain().toggleBulletList().run()} />
         <ToolButton icon={ListNumbers} label="Lista numerada" shortcut="Ctrl+Shift+7" active={state.ordered} onClick={() => chain().toggleOrderedList().run()} />
         <ToolButton icon={ListChecks} label="Checklist" shortcut="Ctrl+Shift+9" active={state.task} onClick={() => chain().toggleTaskList().run()} />
       </div>
-      <div className="note-toolbar__group">
+      <div className="note-toolbar__group" role="group" aria-label="Blocos e links">
         <ToolButton icon={Quotes} label="Citação" shortcut="Ctrl+Shift+B" active={state.quote} onClick={() => chain().toggleBlockquote().run()} />
+        <ToolButton icon={CodeSimple} label="Código inline" shortcut="Ctrl+E" active={state.code} onClick={() => chain().toggleCode().run()} />
         <ToolButton icon={CodeBlock} label="Bloco de código" shortcut="Ctrl+Alt+C" active={state.codeBlock} onClick={() => chain().toggleCodeBlock().run()} />
         <ToolButton icon={Minus} label="Divisor horizontal" onClick={() => chain().setHorizontalRule().run()} />
+        <ToolButton icon={LinkSimple} label="Link" shortcut="Ctrl+K" active={state.link} onClick={onLink} />
       </div>
-      <div className="note-toolbar__group">
+      <div className="note-toolbar__group" role="group" aria-label="Matemática">
         <ToolButton icon={Sigma} label="Fórmula na linha" shortcut="Ctrl+M" onClick={() => onMath("inline")} />
         <button
           type="button"
@@ -227,6 +243,7 @@ export function NoteEditor({ note, onRenamed, actions }: { note: Note; onRenamed
     immediatelyRender: true,
     editorProps: {
       attributes: { class: "prose note-editor__content", "aria-label": "Conteúdo da anotação" },
+      handleScrollToSelection: keepCaretVisible,
       handleKeyDown: (_view, event) => {
         const mod = event.ctrlKey || event.metaKey;
         if (mod && event.key.toLowerCase() === "k") {

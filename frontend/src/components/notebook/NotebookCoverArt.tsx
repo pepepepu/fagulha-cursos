@@ -69,7 +69,7 @@ export function NotebookCoverArt({
 
   return (
     <span className={`nb-cover${className ? ` ${className}` : ""}`} data-color={color} aria-hidden="true">
-      <svg viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" className="nb-cover__svg">
+      <svg viewBox="0 0 200 140" preserveAspectRatio="xMinYMid slice" className="nb-cover__svg">
         <defs>{hasPattern && <Pattern cover={cover} id={id} />}</defs>
         <rect width="200" height="140" className="nb-cover__base" />
         {hasPattern && <rect width="200" height="140" fill={`url(#${id})`} className="nb-cover__pattern" />}

@@ -1,4 +1,4 @@
-import { Notebook as NotebookIcon, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
+import { Notebook as NotebookIcon, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import { useId, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { notebooksApi, type Notebook, type NotebookInput } from "../../api/notebooks";
@@ -53,16 +53,12 @@ export function NotebooksPage() {
   return (
     <AppShell>
       <div className="page page--wide notebooks">
-        <header className="notebooks__head">
-          <div>
-            <span className="eyebrow">Seu espaço</span>
-            <h1>Caderno</h1>
-            <p className="muted">Anotações livres, só suas. Organize por cadernos e escreva sem se preocupar com formatação.</p>
-          </div>
+        <div className="notebooks__bar">
+          <h1>Caderno</h1>
           <button type="button" className="btn btn--primary" onClick={() => setEditing("new")}>
             <Plus size={18} weight="bold" /> Novo caderno
           </button>
-        </header>
+        </div>
 
         {list.error !== null && !notebooks && <FormErrors error={list.error} onRetry={() => void list.reload()} />}
         {!notebooks && list.loading && <LoadingState label="Abrindo seus cadernos…" />}
@@ -85,13 +81,17 @@ export function NotebooksPage() {
             {notebooks.map((notebook) => (
               <li key={notebook.id} className="nb-card" data-color={notebook.color}>
                 <Link to={`/notebook/${notebook.id}`} className="nb-card__link">
-                  <NotebookCoverArt color={notebook.color} cover={notebook.cover} />
-                  <span className="nb-card__body">
-                    <span className="nb-card__title">{notebook.title}</span>
-                    <span className="nb-card__meta">
-                      {notebook.noteCount} {notebook.noteCount === 1 ? "anotação" : "anotações"} ·{" "}
-                      {formatUpdated(notebook.updatedAt)}
+                  <span className="nb-card__cover">
+                    <NotebookCoverArt color={notebook.color} cover={notebook.cover} />
+                    <span className="nb-label">
+                      <span className="nb-label__title">{notebook.title}</span>
                     </span>
+                  </span>
+                  <span className="nb-card__meta">
+                    <span>
+                      {notebook.noteCount} {notebook.noteCount === 1 ? "anotação" : "anotações"}
+                    </span>
+                    <span>{formatUpdated(notebook.updatedAt)}</span>
                   </span>
                 </Link>
                 <span className="nb-card__actions">
@@ -164,77 +164,87 @@ export function NotebookFormModal({
   };
 
   return (
-    <Modal open={target !== null} onClose={onClose} labelledBy={titleId} size="md">
+    <Modal open={target !== null} onClose={onClose} labelledBy={titleId} size="lg">
       <form className="nb-form" onSubmit={submit}>
-        <div className="nb-form__preview">
-          <NotebookCoverArt color={form.color} cover={form.cover} />
-          <span className="nb-form__preview-title">{form.title || "Sem título"}</span>
-        </div>
-        <h2 id={titleId} className="nb-form__title">
-          {isNew ? "Novo caderno" : "Editar caderno"}
-        </h2>
+        <header className="nb-form__head">
+          <h2 id={titleId}>{isNew ? "Novo caderno" : "Editar caderno"}</h2>
+          <IconButton size="sm" label="Fechar" onClick={onClose}>
+            <X size={18} />
+          </IconButton>
+        </header>
 
-        <label className="field">
-          <span className="field__label">Título</span>
-          <input
-            className="input"
-            value={form.title}
-            maxLength={120}
-            required
-            data-autofocus
-            placeholder="Ex.: Cálculo I, ideias soltas…"
-            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-          />
-        </label>
+        <div className="nb-form__body scroll-area">
+          <div className="nb-form__preview" data-color={form.color}>
+            <NotebookCoverArt color={form.color} cover={form.cover} />
+            <span className="nb-label">
+              <span className="nb-label__title">{form.title.trim() || "Sem título"}</span>
+            </span>
+          </div>
 
-        <fieldset className="field nb-form__group">
-          <legend className="field__label">Cor</legend>
-          <div className="nb-swatches" role="radiogroup" aria-label="Cor do caderno">
-            {NOTEBOOK_COLORS.map((c) => (
-              <button
-                key={c.key}
-                type="button"
-                role="radio"
-                aria-checked={form.color === c.key}
-                aria-label={c.label}
-                title={c.label}
-                className="nb-swatch"
-                data-color={c.key}
-                onClick={() => setForm((f) => ({ ...f, color: c.key }))}
+          <div className="nb-form__fields">
+            <label className="field">
+              <span className="field__label">Título</span>
+              <input
+                className="input"
+                value={form.title}
+                maxLength={120}
+                required
+                data-autofocus
+                placeholder="Ex.: Cálculo I, ideias soltas…"
+                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
               />
-            ))}
+            </label>
+
+            <fieldset className="field nb-form__group">
+              <legend className="field__label">Cor</legend>
+              <div className="nb-swatches" role="radiogroup" aria-label="Cor do caderno">
+                {NOTEBOOK_COLORS.map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.color === c.key}
+                    aria-label={c.label}
+                    title={c.label}
+                    className="nb-swatch"
+                    data-color={c.key}
+                    onClick={() => setForm((f) => ({ ...f, color: c.key }))}
+                  />
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="field nb-form__group">
+              <legend className="field__label">Capa</legend>
+              <div className="nb-covers" role="radiogroup" aria-label="Capa do caderno">
+                {NOTEBOOK_COVERS.map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.cover === c.key}
+                    className="nb-cover-option"
+                    onClick={() => setForm((f) => ({ ...f, cover: c.key }))}
+                  >
+                    <NotebookCoverArt color={form.color} cover={c.key} />
+                    <span>{c.label}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            {error !== null && <FormErrors error={error} />}
           </div>
-        </fieldset>
+        </div>
 
-        <fieldset className="field nb-form__group">
-          <legend className="field__label">Capa</legend>
-          <div className="nb-covers" role="radiogroup" aria-label="Capa do caderno">
-            {NOTEBOOK_COVERS.map((c) => (
-              <button
-                key={c.key}
-                type="button"
-                role="radio"
-                aria-checked={form.cover === c.key}
-                className="nb-cover-option"
-                onClick={() => setForm((f) => ({ ...f, cover: c.key }))}
-              >
-                <NotebookCoverArt color={form.color} cover={c.key} />
-                <span>{c.label}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        {error !== null && <FormErrors error={error} />}
-
-        <div className="nb-form__actions">
+        <footer className="nb-form__foot">
           <button type="button" className="btn btn--ghost" onClick={onClose}>
             Cancelar
           </button>
           <button type="submit" className="btn btn--primary" disabled={saving || !form.title.trim()}>
             {saving ? "Salvando…" : isNew ? "Criar caderno" : "Salvar"}
           </button>
-        </div>
+        </footer>
       </form>
     </Modal>
   );
