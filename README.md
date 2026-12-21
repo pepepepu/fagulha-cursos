@@ -149,6 +149,8 @@ Só no backend, com `-w backend`: `npm start` roda o build, `npm run prisma:depl
 
 **Papéis.** `STUDENT` estuda e `TEACHER` administra. A API confere o papel no banco a cada chamada de professor, então a mudança vale na hora.
 
+**Login.** Oito senhas erradas em 15 minutos bloqueiam novas tentativas daquela conta naquele endereço, com resposta `429`. Também há um limite de 40 erros por conta e de 40 por endereço no mesmo período, e de 50 cadastros por hora por endereço. A contagem fica na memória da API: zera ao reiniciar e não é compartilhada entre instâncias. O endereço vem de `CF-Connecting-IP`, enviado pelo Render, ou da conexão direta.
+
 **Ciclo de vida.**
 
 | Status    | Aluno vê | Observação |
@@ -170,6 +172,8 @@ Só no backend, com `-w backend`: `npm start` roda o build, `npm run prisma:depl
 **Questionários.** A resposta certa só sai do servidor depois do envio. Vale a melhor situação: uma tentativa aprovada continua valendo. Se o professor mudar o questionário durante uma tentativa, a API responde `409 QUIZ_CHANGED` e a tela carrega a versão nova.
 
 **Flashcards.** O agendamento segue a ideia do SM-2: “Revisar de novo” volta em um minuto, e as demais respostas aumentam o intervalo até o limite de 365 dias. Acertar antes da data não adianta o agendamento. O card conta como dominado a partir de 21 dias de intervalo.
+
+**Cadernos.** Cada salvamento informa a versão em que se baseou. Se a anotação mudou em outra aba ou aparelho, a API responde `409 NOTE_CHANGED` e a tela pergunta qual versão manter. Ao voltar para uma aba sem nada por salvar, a versão mais nova é carregada.
 
 ## Formatos de importação em lote
 
@@ -266,7 +270,7 @@ O `--include=dev` é necessário porque o Prisma CLI e o tsup são dependências
 - Regras de negócio ficam em `*.engine.ts`, com teste. A interface não recalcula conclusão nem acesso.
 - Consultas de aluno usam os filtros de `modules/content/content.queries.ts`, que escondem rascunhos e arquivados.
 - Dados pessoais são sempre filtrados por `request.user.sub`.
-- No front-end, use `useQuery` para ler, `useAction` para gravar e `useLeaveGuard` em formulários longos.
+- No front-end, use `useQuery` para ler, `useAction` para gravar e `useLeaveGuard` em formulários longos. Ele cobre links, o botão voltar e o fechamento da aba.
 - Cores e raios vêm de `styles/tokens.css`, com valores para os temas claro e escuro.
 - O código não leva comentários. Prefira nomes claros e testes.
 - Antes de publicar, rode `npm run typecheck`, `npm test` e `npm run build`.

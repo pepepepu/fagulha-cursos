@@ -9,13 +9,13 @@ import {
 } from "../content/content.queries";
 import { loadEnrollmentScope } from "./enrollment.scope";
 import { courseCompletion, nextPendingLesson, summarize } from "./progress.engine";
-import { completedSet, evaluateModuleForUser, getCourseAccess } from "./progress.repository";
+import { completedSet, evaluateModulesForUser, getCourseAccess } from "./progress.repository";
 import { assertCourseStudyAccess } from "./study-access";
 
 const enrollmentOf = (isDirect: boolean, isEnrolled: boolean) => ({ isEnrolled, isDirect });
 
 export async function getModuleTrack(id: string, userId: string) {
-  const [evaluated, scope] = await Promise.all([evaluateModuleForUser(id, userId), loadEnrollmentScope(userId)]);
+  const [[evaluated], scope] = await Promise.all([evaluateModulesForUser([id], userId), loadEnrollmentScope(userId)]);
   if (!evaluated) throw new NotFoundError("Módulo");
   const { module: mod, courses, results, done } = evaluated;
   const resultOf = new Map(results.map((result) => [result.courseId, result]));
@@ -46,15 +46,20 @@ export async function getModuleTrack(id: string, userId: string) {
   };
 }
 
-export async function evaluateFormation(formationId: string, userId: string) {
+export async function evaluateFormations(formationIds: string[], userId: string) {
   const links = await prisma.formationModule.findMany({
-    where: { formationId, module: VISIBLE },
+    where: { formationId: { in: formationIds }, module: VISIBLE },
     orderBy: { orderIndex: "asc" },
-    select: { moduleId: true },
+    select: { formationId: true, moduleId: true },
   });
-  const evaluated = await Promise.all(links.map(({ moduleId }) => evaluateModuleForUser(moduleId, userId)));
-  const modules = evaluated.filter((item) => item !== null);
-  return { modules, progress: summarize(modules.flatMap((item) => item.results)) };
+  const evaluated = await evaluateModulesForUser(links.map((link) => link.moduleId), userId);
+  const moduleOf = new Map(evaluated.map((item) => [item.module.id, item]));
+  return new Map(
+    formationIds.map((id) => {
+      const modules = links.flatMap((link) => (link.formationId === id ? (moduleOf.get(link.moduleId) ?? []) : []));
+      return [id, { modules, progress: summarize(modules.flatMap((item) => item.results)) }];
+    }),
+  );
 }
 
 export async function getFormationTrack(id: string, userId: string) {
@@ -63,7 +68,8 @@ export async function getFormationTrack(id: string, userId: string) {
     select: { id: true, title: true, description: true, ...categoriesSelect },
   });
   if (!formation) throw new NotFoundError("Formação");
-  const [scope, track] = await Promise.all([loadEnrollmentScope(userId), evaluateFormation(id, userId)]);
+  const [scope, tracks] = await Promise.all([loadEnrollmentScope(userId), evaluateFormations([id], userId)]);
+  const track = tracks.get(id);
   const direct = scope.direct.formations.has(formation.id);
 
   return {
@@ -72,8 +78,8 @@ export async function getFormationTrack(id: string, userId: string) {
     description: formation.description,
     categories: flattenCategories(formation),
     enrollment: enrollmentOf(direct, direct),
-    progress: track.progress,
-    modules: track.modules.map(({ module: mod, results }) => ({
+    progress: track?.progress ?? summarize([]),
+    modules: (track?.modules ?? []).map(({ module: mod, results }) => ({
       id: mod.id,
       title: mod.title,
       description: mod.description,

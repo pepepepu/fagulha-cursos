@@ -420,6 +420,24 @@
 .note-save[data-state="error"] {
   color: var(--danger);
 }
+.note-conflict {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: none;
+}
+.note-conflict p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.note-conflict svg {
+  margin-top: 0;
+}
+.note-conflict__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .note-toolbar {
   flex-shrink: 0;
   display: flex;

@@ -1,41 +1,89 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { isRetryableError } from "../../api/client";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ApiError, isRetryableError } from "../../api/client";
 import { notebooksApi, type Note, type NotePatch } from "../../api/notebooks";
-import { createAutosave, type Autosave } from "../../lib/autosave";
+import { createAutosave } from "../../lib/autosave";
 import { readStorage, removeStorage, writeStorage } from "../../lib/storage";
+import { fingerprint } from "../../lib/fingerprint";
 
-type NoteDraft = { patch: NotePatch; baseUpdatedAt: string; savedAt: string };
+type NoteContent = Pick<Note, "title" | "contentMd">;
+type NoteDraft = { patch: NotePatch; baseUpdatedAt: string; sent?: string[] };
+type NoteApi = Pick<typeof notebooksApi, "getNote" | "updateNote">;
 
-const sessions = new Map<string, Autosave<NotePatch>>();
+export type OpenedNote = { note: Note; recovered: NoteDraft | null };
+type NoteSession = ReturnType<typeof createNoteSession>;
+
+const SENT_LIMIT = 20;
+
+const sessions = new Map<string, NoteSession>();
 const draftKey = (noteId: string) => `elux:note-draft:${noteId}`;
+const signatureOf = ({ title, contentMd }: NoteContent) => fingerprint(`${title}\n${contentMd}`);
+const isConflictError = (error: unknown) => error instanceof ApiError && error.code === "NOTE_CHANGED";
 
-export function pendingDraft(note: Note, draft: NoteDraft | null): NotePatch | null {
+export function pendingDraft(note: NoteContent, draft: NoteDraft | null): NoteDraft | null {
   if (!draft?.patch) return null;
-  const isCurrent = draft.baseUpdatedAt === note.updatedAt || draft.savedAt >= note.updatedAt;
-  const { title, contentMd } = draft.patch;
-  const differs =
-    (title !== undefined && title !== note.title) || (contentMd !== undefined && contentMd !== note.contentMd);
-  return isCurrent && differs ? draft.patch : null;
+  return signatureOf({ ...note, ...draft.patch }) === signatureOf(note) ? null : draft;
 }
 
-function startSession(note: Note) {
-  let baseUpdatedAt = note.updatedAt;
-  const session = createAutosave<NotePatch>({
-    save: async (patch) => {
-      baseUpdatedAt = (await notebooksApi.updateNote(note.id, patch)).updatedAt;
-    },
+export function createNoteSession({ note, recovered }: OpenedNote, api: NoteApi = notebooksApi) {
+  let baseUpdatedAt = recovered?.baseUpdatedAt ?? note.updatedAt;
+  let known: NoteContent = { title: note.title, contentMd: note.contentMd };
+  let sent = recovered?.sent ?? [];
+  let conflict: unknown = null;
+
+  const save = async (patch: NotePatch): Promise<void> => {
+    if (conflict) throw conflict;
+    const next = { ...known, ...patch };
+    sent = [...sent, signatureOf(next)].slice(-SENT_LIMIT);
+    try {
+      baseUpdatedAt = (await api.updateNote(note.id, { ...patch, baseUpdatedAt })).updatedAt;
+      known = next;
+      sent = [];
+    } catch (error) {
+      if (!isConflictError(error)) throw error;
+      const latest = await api.getNote(note.id);
+      if (!sent.includes(signatureOf(latest))) {
+        conflict = error;
+        throw error;
+      }
+      baseUpdatedAt = latest.updatedAt;
+      known = { title: latest.title, contentMd: latest.contentMd };
+      sent = [];
+      await save(patch);
+    }
+  };
+
+  const autosave = createAutosave<NotePatch>({
+    save,
     canRetry: isRetryableError,
     onPending: (patch) => {
       if (!patch) return removeStorage(draftKey(note.id));
-      const draft: NoteDraft = { patch, baseUpdatedAt, savedAt: new Date().toISOString() };
+      const draft: NoteDraft = { patch, baseUpdatedAt, sent };
       writeStorage(draftKey(note.id), draft);
     },
   });
-  sessions.set(note.id, session);
-  return session;
+
+  return {
+    ...autosave,
+    hasConflict: () => conflict !== null,
+    async findNewer(): Promise<Note | null> {
+      const isBusy = () => conflict !== null || autosave.getUnsaved() !== null;
+      if (isBusy()) return null;
+      const latest = await api.getNote(note.id).catch(() => null);
+      return latest && !isBusy() && latest.updatedAt > baseUpdatedAt ? latest : null;
+    },
+    async overwrite(content: NoteContent) {
+      const latest = await api.getNote(note.id);
+      baseUpdatedAt = latest.updatedAt;
+      known = { title: latest.title, contentMd: latest.contentMd };
+      sent = [];
+      conflict = null;
+      autosave.schedule(content);
+      await autosave.flush();
+    },
+  };
 }
 
-export async function openNote(noteId: string): Promise<{ note: Note; recovered: NotePatch | null }> {
+export async function openNote(noteId: string): Promise<OpenedNote> {
   await sessions.get(noteId)?.flush();
   sessions.delete(noteId);
   const note = await notebooksApi.getNote(noteId);
@@ -48,17 +96,33 @@ export async function deleteNote(noteId: string) {
   const session = sessions.get(noteId);
   await session?.flush();
   await notebooksApi.removeNote(noteId);
-  await session?.discard();
+  await closeSession(noteId);
+}
+
+async function closeSession(noteId: string) {
+  await sessions.get(noteId)?.discard();
   sessions.delete(noteId);
   removeStorage(draftKey(noteId));
 }
 
-export function useNoteAutosave(note: Note, recovered: NotePatch | null) {
-  const [session] = useState(() => sessions.get(note.id) ?? startSession(note));
+function sessionOf(opened: OpenedNote) {
+  const existing = sessions.get(opened.note.id);
+  if (existing) return existing;
+  const session = createNoteSession(opened);
+  sessions.set(opened.note.id, session);
+  return session;
+}
+
+export function useNoteAutosave(opened: OpenedNote, onReplace: (opened: OpenedNote) => void) {
+  const [session] = useState(() => sessionOf(opened));
   const state = useSyncExternalStore(session.subscribe, session.getState);
+  const noteId = opened.note.id;
+  const recovered = opened.recovered;
+  const replace = useRef(onReplace);
+  replace.current = onReplace;
 
   useEffect(() => {
-    if (recovered) session.schedule(recovered);
+    if (recovered) session.schedule(recovered.patch);
   }, [session, recovered]);
 
   useEffect(() => {
@@ -66,29 +130,45 @@ export function useNoteAutosave(note: Note, recovered: NotePatch | null) {
     const retryWhenOnline = () => {
       if (session.getUnsaved()) flush();
     };
-    const flushWhenHidden = () => {
+    const refresh = async () => {
+      const newer = await session.findNewer();
+      if (!newer || sessions.get(noteId) !== session) return;
+      await closeSession(noteId);
+      replace.current({ note: newer, recovered: null });
+    };
+    const onVisibility = () => {
       if (document.visibilityState === "hidden") flush();
     };
+    const onFocus = () => void refresh();
     const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
       flush();
       if (session.getState() === "error") event.preventDefault();
     };
     window.addEventListener("pagehide", flush);
     window.addEventListener("online", retryWhenOnline);
+    window.addEventListener("focus", onFocus);
     window.addEventListener("beforeunload", warnBeforeLeaving);
-    document.addEventListener("visibilitychange", flushWhenHidden);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.removeEventListener("pagehide", flush);
       window.removeEventListener("online", retryWhenOnline);
+      window.removeEventListener("focus", onFocus);
       window.removeEventListener("beforeunload", warnBeforeLeaving);
-      document.removeEventListener("visibilitychange", flushWhenHidden);
+      document.removeEventListener("visibilitychange", onVisibility);
       flush();
     };
-  }, [session]);
+  }, [session, noteId]);
 
   return {
     state,
+    hasConflict: session.hasConflict(),
     schedule: session.schedule,
     retry: useCallback(() => void session.flush(), [session]),
+    keepMine: session.overwrite,
+    loadLatest: useCallback(async () => {
+      const note = await notebooksApi.getNote(noteId);
+      await closeSession(noteId);
+      replace.current({ note, recovered: null });
+    }, [noteId]),
   };
 }

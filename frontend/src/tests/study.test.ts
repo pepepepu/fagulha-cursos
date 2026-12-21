@@ -125,16 +125,14 @@ describe("rascunho local da anotação", () => {
   const note = { id: "n1", title: "Título", contentMd: "servidor", updatedAt: "2026-01-10T12:00:00.000Z" } as Note;
 
   it("recupera o que não chegou ao servidor", () => {
-    const patch = { contentMd: "local" };
-    expect(pendingDraft(note, { patch, baseUpdatedAt: note.updatedAt, savedAt: "2026-01-10T12:01:00.000Z" })).toEqual(patch);
+    const current = { patch: { contentMd: "local" }, baseUpdatedAt: note.updatedAt };
+    const older = { ...current, baseUpdatedAt: "2026-01-09T00:00:00.000Z" };
+    expect(pendingDraft(note, current)).toBe(current);
+    expect(pendingDraft(note, older)).toBe(older);
   });
 
-  it("ignora rascunho igual, antigo ou inexistente", () => {
-    const old = { baseUpdatedAt: "2026-01-09T00:00:00.000Z", savedAt: "2026-01-09T00:01:00.000Z" };
+  it("ignora rascunho igual ou inexistente", () => {
     expect(pendingDraft(note, null)).toBeNull();
-    expect(pendingDraft(note, { patch: { contentMd: "local" }, ...old })).toBeNull();
-    expect(
-      pendingDraft(note, { patch: { contentMd: "servidor" }, baseUpdatedAt: note.updatedAt, savedAt: note.updatedAt }),
-    ).toBeNull();
+    expect(pendingDraft(note, { patch: { contentMd: "servidor" }, baseUpdatedAt: note.updatedAt })).toBeNull();
   });
 });

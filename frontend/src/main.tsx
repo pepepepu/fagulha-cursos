@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter } from "react-router";
+import { createHashRouter, Outlet, RouterProvider } from "react-router";
 import App from "./App";
 import { RouteErrorBoundary } from "./components/ErrorBoundary";
 import { AuthProvider } from "./auth/AuthContext";
@@ -29,24 +29,31 @@ if (window.location.protocol.startsWith("http")) {
   }
 }
 
+const router = createHashRouter([
+  {
+    element: (
+      <RouteErrorBoundary>
+        <AuthProvider>
+          <SessionScope>
+            <StudyModesProvider>
+              <ExportProvider>
+                <Outlet />
+              </ExportProvider>
+            </StudyModesProvider>
+          </SessionScope>
+        </AuthProvider>
+      </RouteErrorBoundary>
+    ),
+    children: [{ path: "*", element: <App /> }],
+  },
+]);
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <ToastProvider>
         <ConfirmProvider>
-          <HashRouter>
-            <RouteErrorBoundary>
-              <AuthProvider>
-                <SessionScope>
-                  <StudyModesProvider>
-                    <ExportProvider>
-                      <App />
-                    </ExportProvider>
-                  </StudyModesProvider>
-                </SessionScope>
-              </AuthProvider>
-            </RouteErrorBoundary>
-          </HashRouter>
+          <RouterProvider router={router} />
         </ConfirmProvider>
       </ToastProvider>
     </ThemeProvider>

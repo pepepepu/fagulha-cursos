@@ -106,6 +106,35 @@ describe("cadernos", () => {
     expect((await other.remove(`/notebooks/${notebook.id}`)).status).toBe(404);
   });
 
+  it("recusa salvar por cima de uma versão mais nova, mas aceita repetir o mesmo envio", async () => {
+    const notebook = (await student.post("/notebooks", { title: "Duas abas" })).body;
+    const note = (await student.post(`/notebooks/${notebook.id}/notes`, {})).body;
+    const url = `/notebooks/notes/${note.id}`;
+    const base = { baseUpdatedAt: note.updatedAt };
+
+    const first = await student.patch(url, { ...base, contentMd: "aba um" });
+    expect(first.status).toBe(200);
+    const repeated = await student.patch(url, { ...base, contentMd: "aba um" });
+    expect(repeated).toMatchObject({ status: 200, body: { updatedAt: first.body.updatedAt } });
+    expect(await student.patch(url, { ...base, contentMd: "aba dois" })).toMatchObject({
+      status: 409,
+      body: { error: "NOTE_CHANGED" },
+    });
+    expect((await student.get(url)).body.contentMd).toBe("aba um");
+    const next = await student.patch(url, { baseUpdatedAt: first.body.updatedAt, contentMd: "aba dois" });
+    expect(next.body.contentMd).toBe("aba dois");
+  });
+
+  it("reordenar anotações muda a ordem sem marcar as anotações como editadas", async () => {
+    const notebook = (await student.post("/notebooks", { title: "Ordem" })).body;
+    for (const title of ["A", "B", "C"]) await student.post(`/notebooks/${notebook.id}/notes`, { title });
+    const before = (await student.get(`/notebooks/${notebook.id}`)).body.notes;
+    const reversed = [...before].reverse();
+    await student.put(`/notebooks/${notebook.id}/notes/order`, { ids: reversed.map((n: { id: string }) => n.id) });
+    const after = (await student.get(`/notebooks/${notebook.id}`)).body.notes;
+    expect(after).toEqual(reversed.map((n: object, orderIndex: number) => ({ ...n, orderIndex })));
+  });
+
   it("aceita anotações longas dentro do limite", async () => {
     const notebook = (await student.post("/notebooks", { title: "Longo" })).body;
     const note = (await student.post(`/notebooks/${notebook.id}/notes`, {})).body;

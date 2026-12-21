@@ -74,7 +74,7 @@ export function LessonEditor({
   const complete = draft.title.trim() !== "" && draft.content.trim() !== "";
 
   useExportable(draft.title || undefined, draft.content || undefined);
-  useLeaveGuard(dirty);
+  const allowLeave = useLeaveGuard(dirty);
 
   const changeView = (next: WorkspaceView) => {
     setView(next);
@@ -88,6 +88,7 @@ export function LessonEditor({
       const created = await adminApi.lesson.create({ courseId, ...payload });
       onChanged();
       toast.success("Aula criada", { description: created.title });
+      allowLeave();
       navigate(`/teacher/courses/${courseId}/lessons/${created.id}`, { replace: true });
       return;
     }
@@ -110,6 +111,7 @@ export function LessonEditor({
     await adminApi.lesson.remove(lessonId);
     onChanged();
     toast.success("Aula excluída", { description: saved?.title });
+    allowLeave();
     navigate(`/teacher/courses/${courseId}`, { replace: true });
   });
 

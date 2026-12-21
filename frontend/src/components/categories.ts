@@ -14,7 +14,7 @@ import {
   Tag,
   type Icon,
 } from "@phosphor-icons/react";
-import { iconByName } from "./iconLibrary";
+import { libraryIcon } from "./libraryIcon";
 
 type CategoryStyle = { name: string; icon: Icon; color: string; bg: string };
 
@@ -81,7 +81,7 @@ export function defaultCategoryColor(slug: string) {
 
 export function categoryStyle(category: CategoryInput): CategoryStyle {
   const slug = typeof category === "string" ? category : category.slug;
-  const chosenIcon = typeof category === "string" ? null : iconByName(category.icon);
+  const chosenIcon = typeof category === "string" ? null : libraryIcon(category.icon);
   const chosenColor = typeof category === "string" || !category.color ? null : CATEGORY_COLORS[category.color];
   const base = CATEGORY_STYLES[slug];
   const fallback = defaultCategoryColor(slug);

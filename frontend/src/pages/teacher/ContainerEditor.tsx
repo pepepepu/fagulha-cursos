@@ -76,7 +76,7 @@ export function ContainerEditor({
   const dirty = formDirty || orderDirty;
 
   const hasDraft = form.title.trim() !== "" || form.description.trim() !== "" || form.categoryIds.length > 0;
-  useLeaveGuard(editing && (isNew ? hasDraft : dirty));
+  const allowLeave = useLeaveGuard(editing && (isNew ? hasDraft : dirty));
 
   const [save, saving] = useAction(async () => {
     const title = cleanText(form.title);
@@ -91,6 +91,7 @@ export function ContainerEditor({
     if (isNew) {
       const created = await adminApi.create(kind, payload);
       toast.success(`${capitalize(meta.singular)} criad${meta.article}`, { description: created.title });
+      allowLeave();
       onSaved(created);
       return;
     }
@@ -109,6 +110,7 @@ export function ContainerEditor({
 
   const cancel = () => {
     if (isNew) {
+      allowLeave();
       onCancelNew();
       return;
     }
@@ -133,6 +135,7 @@ export function ContainerEditor({
   const [remove, removing] = useAction(async () => {
     await adminApi.remove(kind, id);
     toast.success(`${capitalize(meta.singular)} excluíd${meta.article}`, { description: current?.title });
+    allowLeave();
     onDeleted();
   });
 

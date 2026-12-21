@@ -1,9 +1,9 @@
 import { prisma } from "../../lib/prisma";
 import { ACTIVE_LESSON, VISIBLE, categoriesSelect, flattenCategories } from "../content/content.queries";
 import { loadEnrollmentScope } from "./enrollment.scope";
-import { evaluateFormation } from "./learn.service";
+import { evaluateFormations } from "./learn.service";
 import { courseCompletion, nextPendingLesson, summarize } from "./progress.engine";
-import { evaluateModuleForUser, getCourseAccess, passedQuizSet, requiredQuizzesSelect } from "./progress.repository";
+import { evaluateModulesForUser, passedQuizSet, requiredQuizzesSelect } from "./progress.repository";
 
 const RESUME_LIMIT = 6;
 
@@ -82,40 +82,32 @@ export async function getDashboard(userId: string) {
   const completed = cards.filter((card) => card.isCompleted);
   const inProgress = cards.filter((card) => !card.isCompleted && card.completedLessons > 0);
 
-  const lessonIdsOf = new Map(enrolledCourses.map((course) => [course.id, course.lessons.map((lesson) => lesson.id)]));
-  const resume = [];
-  for (const card of inProgress) {
-    if (resume.length >= RESUME_LIMIT) break;
-    const access = await getCourseAccess(card.id, userId, lessonIdsOf.get(card.id) ?? []);
-    if (!access.isAccessible) continue;
-    resume.push({
-      courseId: card.id,
-      courseTitle: card.title,
-      lesson: card.next,
-      completedLessons: card.completedLessons,
-      totalLessons: card.totalLessons,
-      pendingQuizzes: card.requiredQuizzes - card.passedQuizzes,
-    });
-  }
+  const resume = inProgress.slice(0, RESUME_LIMIT).map((card) => ({
+    courseId: card.id,
+    courseTitle: card.title,
+    lesson: card.next,
+    completedLessons: card.completedLessons,
+    totalLessons: card.totalLessons,
+    pendingQuizzes: card.requiredQuizzes - card.passedQuizzes,
+  }));
 
-  const [modules, formations] = await Promise.all([
-    Promise.all(
-      enrolledModules.map(async (mod) => ({
-        id: mod.id,
-        title: mod.title,
-        categories: flattenCategories(mod),
-        progress: summarize((await evaluateModuleForUser(mod.id, userId))?.results ?? []),
-      })),
-    ),
-    Promise.all(
-      enrolledFormations.map(async (formation) => ({
-        id: formation.id,
-        title: formation.title,
-        categories: flattenCategories(formation),
-        progress: (await evaluateFormation(formation.id, userId)).progress,
-      })),
-    ),
+  const [evaluatedModules, evaluatedFormations] = await Promise.all([
+    evaluateModulesForUser(enrolledModules.map((mod) => mod.id), userId),
+    evaluateFormations(enrolledFormations.map((formation) => formation.id), userId),
   ]);
+  const moduleResults = new Map(evaluatedModules.map((item) => [item.module.id, item.results]));
+  const modules = enrolledModules.map((mod) => ({
+    id: mod.id,
+    title: mod.title,
+    categories: flattenCategories(mod),
+    progress: summarize(moduleResults.get(mod.id) ?? []),
+  }));
+  const formations = enrolledFormations.map((formation) => ({
+    id: formation.id,
+    title: formation.title,
+    categories: flattenCategories(formation),
+    progress: evaluatedFormations.get(formation.id)?.progress ?? summarize([]),
+  }));
   const courses = cards.filter((card) => card.isDirect);
 
   return {

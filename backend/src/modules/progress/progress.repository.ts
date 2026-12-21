@@ -34,9 +34,9 @@ export async function completedSet(userId: string, lessonIds: string[]): Promise
   return new Set(rows.map((r) => r.lessonId));
 }
 
-async function loadModuleTrack(moduleId: string) {
-  const mod = await prisma.module.findFirst({
-    where: { id: moduleId, ...VISIBLE },
+async function loadModuleTracks(moduleIds: string[]) {
+  const modules = await prisma.module.findMany({
+    where: { id: { in: moduleIds }, ...VISIBLE },
     select: {
       id: true,
       title: true,
@@ -49,7 +49,7 @@ async function loadModuleTrack(moduleId: string) {
           course: {
             select: {
               id: true,
-                      title: true,
+              title: true,
               description: true,
               ...categoriesSelect,
               lessons: { where: ACTIVE_LESSON, orderBy: { orderIndex: "asc" }, select: { id: true } },
@@ -60,24 +60,31 @@ async function loadModuleTrack(moduleId: string) {
       },
     },
   });
-  if (!mod) return null;
-  const courses = mod.courses.map((mc) => mc.course);
-  const track: TrackCourseInput[] = courses.map((c) => ({
-    courseId: c.id,
-    lessonIds: c.lessons.map((x) => x.id),
-    requiredQuizIds: c.quizzes.map((q) => q.id),
-  }));
-  return { module: mod, courses, track };
+  return modules.map((mod) => {
+    const courses = mod.courses.map((link) => link.course);
+    const track: TrackCourseInput[] = courses.map((course) => ({
+      courseId: course.id,
+      lessonIds: course.lessons.map((lesson) => lesson.id),
+      requiredQuizIds: course.quizzes.map((quiz) => quiz.id),
+    }));
+    return { module: mod, courses, track };
+  });
 }
 
-export async function evaluateModuleForUser(moduleId: string, userId: string) {
-  const loaded = await loadModuleTrack(moduleId);
-  if (!loaded) return null;
+const unique = (ids: string[]) => [...new Set(ids)];
+
+export async function evaluateModulesForUser(moduleIds: string[], userId: string) {
+  if (moduleIds.length === 0) return [];
+  const loaded = await loadModuleTracks(unique(moduleIds));
+  const courses = loaded.flatMap((item) => item.track);
   const [done, passed] = await Promise.all([
-    completedSet(userId, loaded.track.flatMap((t) => t.lessonIds)),
-    passedQuizSet(userId, loaded.track.flatMap((t) => t.requiredQuizIds ?? [])),
+    completedSet(userId, unique(courses.flatMap((course) => course.lessonIds))),
+    passedQuizSet(userId, unique(courses.flatMap((course) => course.requiredQuizIds ?? []))),
   ]);
-  return { ...loaded, results: evaluateTrack(loaded.track, done, passed), done };
+  const evaluated = new Map(
+    loaded.map((item) => [item.module.id, { ...item, results: evaluateTrack(item.track, done, passed), done }]),
+  );
+  return moduleIds.flatMap((id) => evaluated.get(id) ?? []);
 }
 
 export async function getCourseAccess(courseId: string, userId: string, activeLessonIds: string[]) {
@@ -93,9 +100,7 @@ export async function getCourseAccess(courseId: string, userId: string, activeLe
   });
 
   const perModule = [];
-  for (const { moduleId } of memberships) {
-    const evaluated = await evaluateModuleForUser(moduleId, userId);
-    if (!evaluated) continue;
+  for (const evaluated of await evaluateModulesForUser(memberships.map((link) => link.moduleId), userId)) {
     const index = evaluated.results.findIndex((r) => r.courseId === courseId);
     const me = evaluated.results[index];
     if (!me) continue;

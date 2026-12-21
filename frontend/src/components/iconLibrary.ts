@@ -555,6 +555,3 @@ export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: Ic
   SpotifyLogo: { icon: SpotifyLogo, label: "Spotify", group: "tecnologias" },
   SteamLogo: { icon: SteamLogo, label: "Steam", group: "tecnologias" },
 };
-
-export const iconByName = (name: string | null | undefined): Icon | null =>
-  (name && ICON_LIBRARY[name]?.icon) || null;

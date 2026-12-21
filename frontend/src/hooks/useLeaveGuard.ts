@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { useBlocker, type BlockerFunction } from "react-router";
 import { useConfirm } from "../dialog/ConfirmContext";
 
 const DISCARD = {
@@ -9,31 +10,43 @@ const DISCARD = {
   tone: "danger",
 } as const;
 
+const SESSION_END_PATH = "/login";
+
 export function useLeaveGuard(dirty: boolean) {
   const confirm = useConfirm();
+  const allowed = useRef(false);
+
+  const shouldBlock = useCallback<BlockerFunction>(
+    ({ currentLocation, nextLocation }) =>
+      dirty &&
+      !allowed.current &&
+      nextLocation.pathname !== currentLocation.pathname &&
+      nextLocation.pathname !== SESSION_END_PATH,
+    [dirty],
+  );
+  const blocker = useBlocker(shouldBlock);
+
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    let active = true;
+    void confirm(DISCARD).then((leave) => {
+      if (!active) return;
+      if (leave) blocker.proceed();
+      else blocker.reset();
+    });
+    return () => {
+      active = false;
+    };
+  }, [blocker, confirm]);
 
   useEffect(() => {
     if (!dirty) return;
-    let allowed = false;
-
-    const onClick = async (event: MouseEvent) => {
-      if (allowed || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#/"]') : null;
-      if (!link || link.target === "_blank") return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!(await confirm(DISCARD))) return;
-      allowed = true;
-      link.click();
-      allowed = false;
-    };
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
-
-    document.addEventListener("click", onClick, true);
     window.addEventListener("beforeunload", onUnload);
-    return () => {
-      document.removeEventListener("click", onClick, true);
-      window.removeEventListener("beforeunload", onUnload);
-    };
-  }, [dirty, confirm]);
+    return () => window.removeEventListener("beforeunload", onUnload);
+  }, [dirty]);
+
+  return useCallback(() => {
+    allowed.current = true;
+  }, []);
 }

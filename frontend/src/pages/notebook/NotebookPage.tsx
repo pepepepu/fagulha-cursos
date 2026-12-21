@@ -5,7 +5,7 @@ import { isNotFoundError } from "../../api/client";
 import { notebooksApi, type Note } from "../../api/notebooks";
 import { FormErrors } from "../../components/FormErrors";
 import { IconButton } from "../../components/IconButton";
-import { deleteNote, openNote } from "../../components/notebook/noteAutosave";
+import { deleteNote, openNote, type OpenedNote } from "../../components/notebook/noteAutosave";
 import { NoteEditor } from "../../components/notebook/NoteEditor";
 import { EmptyState, LoadingState } from "../../components/StateViews";
 import { useConfirm } from "../../dialog/ConfirmContext";
@@ -90,7 +90,7 @@ export function NotebookPage() {
 }
 
 function NoteLoader({ notebookId, noteId }: { notebookId: string; noteId: string }) {
-  const [opened, setOpened] = useState<Awaited<ReturnType<typeof openNote>> | null>(null);
+  const [opened, setOpened] = useState<OpenedNote | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
   const { showList } = useShell();
@@ -147,8 +147,9 @@ function NoteLoader({ notebookId, noteId }: { notebookId: string; noteId: string
         </button>
       </div>
       <NoteEditor
-        note={opened.note}
-        recovered={opened.recovered}
+        key={opened.note.updatedAt}
+        opened={opened}
+        onReplace={setOpened}
         actions={
           <IconButton size="sm" label="Excluir anotação" onClick={() => void removeNote(opened.note)} disabled={removing}>
             <Trash size={16} />

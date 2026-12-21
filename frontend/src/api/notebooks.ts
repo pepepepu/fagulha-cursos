@@ -62,7 +62,7 @@ export const notebooksApi = {
   reorderNotes: (notebookId: string, ids: string[]) =>
     api<{ ok: true }>(`/notebooks/${notebookId}/notes/order`, { method: "PUT", body: { ids } }),
   getNote: (id: string) => api<Note>(`/notebooks/notes/${id}`),
-  updateNote: (id: string, input: NotePatch) =>
+  updateNote: (id: string, input: NotePatch & { baseUpdatedAt: string }) =>
     api<Note>(`/notebooks/notes/${id}`, { method: "PATCH", body: input, keepalive: true }),
   removeNote: (id: string) => api<void>(`/notebooks/notes/${id}`, { method: "DELETE" }),
 };

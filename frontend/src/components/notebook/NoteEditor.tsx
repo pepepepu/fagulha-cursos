@@ -1,4 +1,4 @@
-import { ArrowClockwise, DownloadSimple } from "@phosphor-icons/react";
+import { ArrowClockwise, DownloadSimple, Warning } from "@phosphor-icons/react";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Mathematics } from "@tiptap/extension-mathematics";
 import { Placeholder } from "@tiptap/extensions";
@@ -7,12 +7,13 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import "katex/dist/katex.min.css";
 import { useRef, useState, type ReactNode } from "react";
-import type { Note, NotePatch } from "../../api/notebooks";
+import { useConfirm } from "../../dialog/ConfirmContext";
+import { useAction } from "../../hooks/useAction";
 import type { SaveState } from "../../lib/autosave";
 import { downloadMarkdown, safeFileName } from "../../lib/markdownExport";
 import { LinkDialog } from "./LinkDialog";
 import { MathDialog, type MathTarget } from "./MathDialog";
-import { useNoteAutosave } from "./noteAutosave";
+import { useNoteAutosave, type OpenedNote } from "./noteAutosave";
 import { NoteToolbar } from "./NoteToolbar";
 
 const CARET_GAP = 16;
@@ -57,20 +58,23 @@ function SaveIndicator({ state, onRetry }: { state: SaveState; onRetry: () => vo
 }
 
 export function NoteEditor({
-  note,
-  recovered,
+  opened,
+  onReplace,
   actions,
 }: {
-  note: Note;
-  recovered: NotePatch | null;
+  opened: OpenedNote;
+  onReplace: (opened: OpenedNote) => void;
   actions?: ReactNode;
 }) {
+  const { note } = opened;
+  const recovered = opened.recovered?.patch;
+  const confirm = useConfirm();
   const initialTitle = recovered?.title ?? note.title;
   const [title, setTitle] = useState(initialTitle);
   const lastTitle = useRef(initialTitle);
   const [linkUrl, setLinkUrl] = useState<string | null>(null);
   const [math, setMath] = useState<MathTarget | null>(null);
-  const { state: saveState, schedule, retry } = useNoteAutosave(note, recovered);
+  const { state: saveState, hasConflict, schedule, retry, keepMine, loadLatest } = useNoteAutosave(opened, onReplace);
   const openLinkRef = useRef(() => {});
 
   const editor = useEditor({
@@ -156,6 +160,21 @@ export function NoteEditor({
     else chain.insertBlockMath({ latex }).run();
   };
 
+  const [resolveConflict, resolving] = useAction(async (choice: "mine" | "latest") => {
+    if (choice === "mine") {
+      if (editor) await keepMine({ title: lastTitle.current, contentMd: toMarkdown(editor) });
+      return;
+    }
+    const accepted = await confirm({
+      title: "Abrir a outra versão?",
+      description: "O texto que está nesta tela será descartado.",
+      confirmLabel: "Abrir a outra",
+      cancelLabel: "Continuar aqui",
+      tone: "danger",
+    });
+    if (accepted) await loadLatest();
+  });
+
   return (
     <div className="note-editor">
       <div className="note-editor__head">
@@ -169,7 +188,7 @@ export function NoteEditor({
           onBlur={() => setTitle((value) => value.trim() || lastTitle.current)}
         />
         <div className="note-editor__status">
-          <SaveIndicator state={saveState} onRetry={retry} />
+          {!hasConflict && <SaveIndicator state={saveState} onRetry={retry} />}
           <button
             type="button"
             className="btn btn--ghost note-editor__export"
@@ -180,6 +199,21 @@ export function NoteEditor({
           {actions}
         </div>
       </div>
+
+      {hasConflict && (
+        <div className="notice note-conflict" role="alert">
+          <Warning size={20} weight="duotone" />
+          <p>Esta anotação foi alterada em outra aba ou aparelho. Escolha qual versão manter.</p>
+          <div className="note-conflict__actions">
+            <button type="button" className="btn" onClick={() => void resolveConflict("latest")} disabled={resolving}>
+              Abrir a outra
+            </button>
+            <button type="button" className="btn btn--primary" onClick={() => void resolveConflict("mine")} disabled={resolving}>
+              Manter esta
+            </button>
+          </div>
+        </div>
+      )}
 
       {editor && <NoteToolbar editor={editor} onLink={openLink} onMath={(mode) => setMath({ mode, latex: "", pos: null })} />}
 

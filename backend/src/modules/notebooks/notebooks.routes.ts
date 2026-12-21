@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { NotFoundError } from "../../lib/errors";
+import { ConflictError, NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import { assertCompleteOrder, idParams } from "../../lib/schemas";
 import { cleanMarkdown, plainText } from "../../lib/sanitize";
@@ -34,6 +34,7 @@ const noteUpdate = z.object({
     .transform(cleanMarkdown)
     .pipe(z.string().max(500_000, "Anotação muito longa"))
     .optional(),
+  baseUpdatedAt: z.coerce.date().optional(),
 });
 const listQuery = z.object({ q: z.string().trim().max(120).optional() });
 const orderBody = z.object({ ids: z.array(z.uuid()).max(2000) });
@@ -159,7 +160,11 @@ export async function notebookRoutes(app: FastifyInstance) {
     await ownNotebook(id, request.user.sub);
     const notes = await prisma.note.findMany({ where: { notebookId: id }, select: { id: true } });
     assertCompleteOrder(notes.map((note) => note.id), ids, "A lista precisa conter todas as anotações do caderno");
-    await prisma.$transaction(ids.map((noteId, orderIndex) => prisma.note.update({ where: { id: noteId }, data: { orderIndex } })));
+    await prisma.$executeRaw`
+      UPDATE notes SET order_index = position.index - 1
+      FROM unnest(${ids}::uuid[]) WITH ORDINALITY AS position(id, index)
+      WHERE notes.id = position.id AND notes.notebook_id = ${id}::uuid
+    `;
     return { ok: true };
   });
 
@@ -170,10 +175,17 @@ export async function notebookRoutes(app: FastifyInstance) {
 
   app.patch("/notes/:id", async (request) => {
     const { id } = idParams.parse(request.params);
-    const input = noteUpdate.parse(request.body);
-    const current = await ownNote(id, request.user.sub);
-    const note = await prisma.note.update({ where: { id }, data: input });
-    await touch(current.notebookId);
+    const { baseUpdatedAt, ...changes } = noteUpdate.parse(request.body);
+    await ownNote(id, request.user.sub);
+    const { count } = await prisma.note.updateMany({ where: { id, updatedAt: baseUpdatedAt }, data: changes });
+    const note = await ownNote(id, request.user.sub);
+    if (count === 0) {
+      const alreadySaved =
+        (changes.title ?? note.title) === note.title && (changes.contentMd ?? note.contentMd) === note.contentMd;
+      if (!alreadySaved) throw new ConflictError("Esta anotação foi alterada em outra aba ou aparelho", "NOTE_CHANGED");
+      return note;
+    }
+    await touch(note.notebookId);
     return note;
   });
 

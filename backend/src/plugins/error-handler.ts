@@ -1,6 +1,6 @@
 import type { FastifyError, FastifyInstance } from "fastify";
 import { ZodError } from "zod";
-import { AppError } from "../lib/errors";
+import { AppError, TooManyRequestsError } from "../lib/errors";
 import { fromPrismaError } from "../lib/prisma-errors";
 
 const HTTP_MESSAGES: Record<number, string> = {
@@ -25,6 +25,7 @@ export function registerErrorHandler(app: FastifyInstance) {
     const known = error instanceof AppError ? error : fromPrismaError(error);
     if (known) {
       if (known.statusCode >= 500) request.log.error(error);
+      if (known instanceof TooManyRequestsError) reply.header("retry-after", known.retryAfterSeconds);
       return reply.status(known.statusCode).send({ error: known.code, message: known.message });
     }
 
