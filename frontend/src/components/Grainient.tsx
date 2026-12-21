@@ -1,8 +1,3 @@
-/*
- * Grainient: gradiente animado em WebGL2 com granulação de filme.
- * Portado para TypeScript a partir do componente "Grainient" do React Bits (variante JS + CSS).
- * Sem WebGL2 o canvas fica transparente e o fundo do contêiner pai aparece.
- */
 import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from "react";
 import "./Grainient.css";
 
@@ -259,8 +254,7 @@ const link = (gl: WebGL2RenderingContext, fragmentSource: string): Program | nul
   return { program, uniforms };
 };
 
-export type GrainientProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | "style"> & {
-  /** De 2 a 8 cores, da base ao destaque. Use o fundo da página como primeira cor. */
+type GrainientProps = Omit<HTMLAttributes<HTMLDivElement>, "className" | "style"> & {
   colors?: string[];
   type?: keyof typeof TYPES;
   angle?: number;
@@ -343,7 +337,6 @@ export function Grainient({
     dpr,
   };
   const settingsRef = useRef(settings);
-  // Mantém a última configuração ao alcance do loop de animação sem recriar o contexto WebGL.
   settingsRef.current = settings;
 
   useEffect(() => {
@@ -653,7 +646,6 @@ export function Grainient({
     };
   }, []);
 
-  // A cada render (troca de cores/props) acorda o loop para redesenhar com a nova configuração.
   useEffect(() => {
     wakeRef.current?.();
   });

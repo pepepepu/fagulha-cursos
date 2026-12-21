@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { User } from "../../generated/prisma/client";
 import { UnauthorizedError } from "../../lib/errors";
 import { loginSchema, registerSchema } from "./auth.schemas";
-import { getUserById, login, register, toPublicUser } from "./auth.service";
+import { findUserById, login, register, toPublicUser } from "./auth.service";
 
 export async function authRoutes(app: FastifyInstance) {
   const issueToken = (user: User) => app.jwt.sign({ sub: user.id, role: user.role });
@@ -20,11 +20,8 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   app.get("/me", { preHandler: app.authenticate }, async (request) => {
-    try {
-      const user = await getUserById(request.user.sub);
-      return { user: toPublicUser(user) };
-    } catch {
-      throw new UnauthorizedError("Sessão inválida, entre novamente");
-    }
+    const user = await findUserById(request.user.sub);
+    if (!user) throw new UnauthorizedError("Sessão inválida, entre novamente");
+    return { user: toPublicUser(user) };
   });
 }

@@ -1,9 +1,16 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyError, FastifyInstance } from "fastify";
 import { ZodError } from "zod";
 import { AppError } from "../lib/errors";
+import { fromPrismaError } from "../lib/prisma-errors";
+
+const HTTP_MESSAGES: Record<number, string> = {
+  400: "Requisição inválida",
+  413: "O conteúdo enviado é grande demais",
+  415: "Formato de conteúdo não suportado",
+};
 
 export function registerErrorHandler(app: FastifyInstance) {
-  app.setErrorHandler((error, request, reply) => {
+  app.setErrorHandler<FastifyError>((error, request, reply) => {
     if (error instanceof ZodError) {
       return reply.status(400).send({
         error: "VALIDATION_ERROR",
@@ -15,36 +22,28 @@ export function registerErrorHandler(app: FastifyInstance) {
       });
     }
 
-    if (error instanceof AppError) {
-      return reply.status(error.statusCode).send({
-        error: error.code,
-        message: error.message,
-      });
+    const known = error instanceof AppError ? error : fromPrismaError(error);
+    if (known) {
+      if (known.statusCode >= 500) request.log.error(error);
+      return reply.status(known.statusCode).send({ error: known.code, message: known.message });
     }
 
-    const statusCode =
-      typeof (error as { statusCode?: unknown }).statusCode === "number"
-        ? (error as { statusCode: number }).statusCode
-        : 500;
-
+    const statusCode = typeof error.statusCode === "number" ? error.statusCode : 500;
     if (statusCode >= 500) {
       request.log.error(error);
-      return reply.status(500).send({
-        error: "INTERNAL_ERROR",
-        message: "Erro interno do servidor",
-      });
+      return reply.status(500).send({ error: "INTERNAL_ERROR", message: "Erro interno do servidor" });
     }
 
     return reply.status(statusCode).send({
-      error: (error as { code?: string }).code ?? "ERROR",
-      message: (error as Error).message,
+      error: error.code ?? "ERROR",
+      message: HTTP_MESSAGES[statusCode] ?? error.message,
     });
   });
 
-  app.setNotFoundHandler((request, reply) => {
+  app.setNotFoundHandler((request, reply) =>
     reply.status(404).send({
       error: "NOT_FOUND",
       message: `Rota ${request.method} ${request.url} não existe`,
-    });
-  });
+    }),
+  );
 }

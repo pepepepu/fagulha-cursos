@@ -1,28 +1,25 @@
 import { cleanMarkdown, cleanText } from "./sanitize";
 
-export const MAX_MD_BYTES = 1024 * 1024;
+const MAX_BYTES = 1024 * 1024;
 
-export type ImportedMarkdown = { title: string | null; content: string };
+type ImportedMarkdown = { title: string | null; content: string };
 
-export function readMarkdownFile(file: File): Promise<ImportedMarkdown> {
-  return new Promise((resolve, reject) => {
-    if (!/\.(md|markdown|mdx?|txt)$/i.test(file.name)) {
-      reject(new Error("Escolha um arquivo .md"));
-      return;
-    }
-    if (file.size > MAX_MD_BYTES) {
-      reject(new Error("Arquivo muito grande (máximo 1 MB)"));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Não foi possível ler o arquivo"));
-    reader.onload = () => resolve(parseMarkdown(String(reader.result ?? "")));
-    reader.readAsText(file, "utf-8");
-  });
+export async function readTextFile(file: File): Promise<string> {
+  if (file.size > MAX_BYTES) throw new Error("Arquivo muito grande (máximo 1 MB)");
+  try {
+    return (await file.text()).replace(/^\uFEFF/, "");
+  } catch {
+    throw new Error("Não foi possível ler o arquivo");
+  }
+}
+
+export async function readMarkdownFile(file: File): Promise<ImportedMarkdown> {
+  if (!/\.(md|markdown|mdx?|txt)$/i.test(file.name)) throw new Error("Escolha um arquivo .md");
+  return parseMarkdown(await readTextFile(file));
 }
 
 export function parseMarkdown(raw: string): ImportedMarkdown {
-  let content = cleanMarkdown(raw).replace(/^﻿/, "");
+  let content = cleanMarkdown(raw);
   let title: string | null = null;
 
   const frontmatter = /^---\n([\s\S]*?)\n---\n?/.exec(content);

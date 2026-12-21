@@ -1,17 +1,19 @@
 import { createContext, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { authApi, type LoginInput, type RegisterInput, type User } from "../api/auth";
-import { TOKEN_KEY, UNAUTHORIZED_EVENT, tokenStorage } from "../api/client";
+import { FORBIDDEN_EVENT, TOKEN_KEY, UNAUTHORIZED_EVENT, isUnauthorizedError, tokenStorage } from "../api/client";
 import { clearQueries } from "../lib/queryCache";
 import { useToast } from "../toast/ToastContext";
 
-export type LogoutReason = "user" | "expired" | "other-tab";
+type LogoutReason = "user" | "expired" | "other-tab";
 
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
   sessionKey: number;
   sessionEnded: boolean;
+  restoreError: unknown;
+  restore: () => Promise<void>;
   login: (input: LoginInput) => Promise<User>;
   register: (input: RegisterInput) => Promise<User>;
   logout: (reason?: LogoutReason) => void;
@@ -26,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(() => tokenStorage.get() !== null);
   const [sessionKey, setSessionKey] = useState(0);
   const [sessionEnded, setSessionEnded] = useState(false);
+  const [restoreError, setRestoreError] = useState<unknown>(null);
   const userRef = useRef<User | null>(null);
   userRef.current = user;
 
@@ -34,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearQueries();
     toast.clear();
     setSessionEnded(true);
+    setRestoreError(null);
     setUser(null);
     setSessionKey((k) => k + 1);
   }, [toast]);
@@ -51,13 +55,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [resetSession, navigate, toast],
   );
 
+  const restore = useCallback(async () => {
+    const token = tokenStorage.get();
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    setRestoreError(null);
+    setLoading(true);
+    try {
+      const { user } = await authApi.me();
+      if (tokenStorage.get() === token) setUser(user);
+    } catch (error) {
+      if (tokenStorage.get() === token && !isUnauthorizedError(error)) setRestoreError(error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => void restore(), [restore]);
+
   useEffect(() => {
-    if (!tokenStorage.get()) return;
-    authApi
-      .me()
-      .then(({ user }) => setUser(user))
-      .catch(() => tokenStorage.clear())
-      .finally(() => setLoading(false));
+    const onForbidden = () => {
+      authApi
+        .me()
+        .then(({ user }) => setUser((current) => (current?.id === user.id ? user : current)))
+        .catch(() => {});
+    };
+    window.addEventListener(FORBIDDEN_EVENT, onForbidden);
+    return () => window.removeEventListener(FORBIDDEN_EVENT, onForbidden);
   }, []);
 
   useEffect(() => {
@@ -76,20 +102,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else if (event.newValue && event.newValue !== event.oldValue) {
         setSessionKey((k) => k + 1);
         clearQueries();
-        authApi
-          .me()
-          .then(({ user }) => setUser(user))
-          .catch(() => logout("expired"));
+        setUser(null);
+        void restore();
       }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [logout]);
+  }, [logout, restore]);
 
   const startSession = useCallback((token: string, nextUser: User) => {
     clearQueries();
     tokenStorage.set(token);
     setSessionEnded(false);
+    setRestoreError(null);
     setSessionKey((k) => k + 1);
     setUser(nextUser);
   }, []);
@@ -113,8 +138,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ user, loading, sessionKey, sessionEnded, login, register, logout }),
-    [user, loading, sessionKey, sessionEnded, login, register, logout],
+    () => ({ user, loading, sessionKey, sessionEnded, restoreError, restore, login, register, logout }),
+    [user, loading, sessionKey, sessionEnded, restoreError, restore, login, register, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -272,7 +272,6 @@ import {
 
 export type IconGroup = "dev" | "dados" | "design" | "ciencias" | "estudo" | "negocios" | "vida" | "tecnologias";
 
-/** Ordem em que os grupos aparecem no seletor de ícones. */
 export const ICON_GROUPS: IconGroup[] = ["dev", "dados", "design", "ciencias", "estudo", "negocios", "vida", "tecnologias"];
 
 export const ICON_GROUP_LABEL: Record<IconGroup, string> = {
@@ -286,10 +285,7 @@ export const ICON_GROUP_LABEL: Record<IconGroup, string> = {
   tecnologias: "Tecnologias e marcas",
 };
 
-// A chave (nome do ícone) é o que fica salvo no banco: não renomeie as existentes.
 export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: IconGroup }> = {
-
-  // Desenvolvimento
   Browser: { icon: Browser, label: "Navegador", group: "dev" },
   Code: { icon: Code, label: "Código", group: "dev" },
   CodeBlock: { icon: CodeBlock, label: "Bloco de código", group: "dev" },
@@ -346,7 +342,6 @@ export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: Ic
   Hash: { icon: Hash, label: "Hash · estruturas", group: "dev" },
   Infinity: { icon: Infinity, label: "Loops · recursão", group: "dev" },
   Shuffle: { icon: Shuffle, label: "Algoritmos", group: "dev" },
-  // Dados e IA
   Robot: { icon: Robot, label: "Automação", group: "dados" },
   Brain: { icon: Brain, label: "IA", group: "dados" },
   MagicWand: { icon: MagicWand, label: "IA generativa", group: "dados" },
@@ -362,7 +357,6 @@ export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: Ic
   MagnifyingGlass: { icon: MagnifyingGlass, label: "Busca · SEO", group: "dados" },
   Waveform: { icon: Waveform, label: "Sinais · áudio", group: "dados" },
   SlidersHorizontal: { icon: SlidersHorizontal, label: "Ajustes · tuning", group: "dados" },
-  // Design e mídia
   Swatches: { icon: Swatches, label: "UI", group: "design" },
   PenNib: { icon: PenNib, label: "Design", group: "design" },
   Pen: { icon: Pen, label: "Vetores", group: "design" },
@@ -390,7 +384,6 @@ export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: Ic
   Microphone: { icon: Microphone, label: "Podcast · voz", group: "design" },
   Headphones: { icon: Headphones, label: "Escuta", group: "design" },
   Guitar: { icon: Guitar, label: "Música", group: "design" },
-  // Ciências e exatas
   Atom: { icon: Atom, label: "Ciência · React", group: "ciencias" },
   Flask: { icon: Flask, label: "Experimentos", group: "ciencias" },
   TestTube: { icon: TestTube, label: "Química", group: "ciencias" },
@@ -415,7 +408,6 @@ export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: Ic
   Mountains: { icon: Mountains, label: "Geologia", group: "ciencias" },
   Sun: { icon: Sun, label: "Energia solar", group: "ciencias" },
   Recycle: { icon: Recycle, label: "Reciclagem", group: "ciencias" },
-  // Estudo e carreira
   BookOpen: { icon: BookOpen, label: "Leitura", group: "estudo" },
   Books: { icon: Books, label: "Biblioteca", group: "estudo" },
   Notebook: { icon: Notebook, label: "Caderno", group: "estudo" },
@@ -449,7 +441,6 @@ export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: Ic
   PuzzlePiece: { icon: PuzzlePiece, label: "Lógica · quebra-cabeça", group: "estudo" },
   Strategy: { icon: Strategy, label: "Estratégia", group: "estudo" },
   Cube: { icon: Cube, label: "Fundamentos", group: "estudo" },
-  // Negócios e comunicação
   Briefcase: { icon: Briefcase, label: "Negócios", group: "negocios" },
   Bank: { icon: Bank, label: "Finanças", group: "negocios" },
   CurrencyDollar: { icon: CurrencyDollar, label: "Dinheiro", group: "negocios" },
@@ -472,7 +463,6 @@ export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: Ic
   Signature: { icon: Signature, label: "Contratos", group: "negocios" },
   Stamp: { icon: Stamp, label: "Documentos", group: "negocios" },
   SealCheck: { icon: SealCheck, label: "Certificação", group: "negocios" },
-  // Saúde, vida e lazer
   Wheelchair: { icon: Wheelchair, label: "Acessibilidade", group: "vida" },
   HandHeart: { icon: HandHeart, label: "Cuidado · voluntariado", group: "vida" },
   Heart: { icon: Heart, label: "Bem-estar", group: "vida" },
@@ -497,7 +487,6 @@ export const ICON_LIBRARY: Record<string, { icon: Icon; label: string; group: Ic
   GameController: { icon: GameController, label: "Games", group: "vida" },
   Fire: { icon: Fire, label: "Em alta", group: "vida" },
   Lifebuoy: { icon: Lifebuoy, label: "Suporte", group: "vida" },
-  // Tecnologias e marcas
   AndroidLogo: { icon: AndroidLogo, label: "Android", group: "tecnologias" },
   GooglePlayLogo: { icon: GooglePlayLogo, label: "Google Play", group: "tecnologias" },
   AppleLogo: { icon: AppleLogo, label: "Apple · iOS · Swift", group: "tecnologias" },

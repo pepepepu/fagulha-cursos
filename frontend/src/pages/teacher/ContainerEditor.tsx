@@ -1,32 +1,32 @@
 import { Archive, ArrowCounterClockwise, FloppyDisk, PencilSimple, Trash, X } from "@phosphor-icons/react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { adminApi, type AdminContainerDetail, type ChildRef, type ContainerKind } from "../../api/admin";
 import { isNotFoundError } from "../../api/client";
-import { CategoryBadges } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
 import { LevelShape } from "../../components/LevelShape";
+import { Spinner } from "../../components/Spinner";
 import { LoadingState } from "../../components/StateViews";
-import { ActionFooter, Toggle, type FooterAction } from "../../components/teacher/ActionFooter";
-import { CategoryPicker, MAX_CATEGORIES } from "../../components/teacher/CategoryPicker";
+import { ActionFooter, type FooterAction } from "../../components/teacher/ActionFooter";
 import { ChildrenManager } from "../../components/teacher/ChildrenManager";
-import { LessonsManager } from "../../components/teacher/LessonsManager";
+import { ContainerDetails } from "../../components/teacher/ContainerDetails";
+import { ContainerForm, type ContainerFormValues } from "../../components/teacher/ContainerForm";
 import { CourseExtras } from "../../components/teacher/CourseExtras";
+import { LessonsManager } from "../../components/teacher/LessonsManager";
+import { KIND_META } from "../../components/teacher/meta";
 import { StatusPill } from "../../components/teacher/StatusPill";
+import { useAction } from "../../hooks/useAction";
+import { useLeaveGuard } from "../../hooks/useLeaveGuard";
 import { useQuery } from "../../hooks/useQuery";
 import { cleanText } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
-import { useConfirm } from "../../dialog/ConfirmContext";
-import { KIND_META } from "./teacherMeta";
 import { NotFoundPage } from "../NotFoundPage";
-import { Spinner } from "../../components/Spinner";
 
-type Form = { title: string; description: string; categoryIds: string[]; isPublished: boolean };
-const EMPTY: Form = { title: "", description: "", categoryIds: [], isPublished: false };
+const EMPTY: ContainerFormValues = { title: "", description: "", categoryIds: [], isPublished: false };
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const sameIds = (a: { id: string }[], b: { id: string }[]) => a.map((x) => x.id).join() === b.map((x) => x.id).join();
 
-const formFrom = (d: AdminContainerDetail): Form => ({
+const formFrom = (d: AdminContainerDetail): ContainerFormValues => ({
   title: d.title,
   description: d.description ?? "",
   categoryIds: d.categories.map((c) => c.id),
@@ -49,15 +49,12 @@ export function ContainerEditor({
   const meta = KIND_META[kind];
   const isNew = id === "new";
   const toast = useToast();
-  const confirm = useConfirm();
 
   const detail = useQuery(isNew ? null : `admin:detail:${kind}:${id}`, () => adminApi.get(kind, id));
-  const categories = useQuery("admin:categories", () => adminApi.categories.list());
 
   const [editing, setEditing] = useState(isNew);
-  const [form, setForm] = useState<Form>(EMPTY);
+  const [form, setForm] = useState<ContainerFormValues>(EMPTY);
   const [order, setOrder] = useState<ChildRef[]>([]);
-  const [busy, setBusy] = useState(false);
   const [importedDuringEdit, setImportedDuringEdit] = useState(false);
 
   const current = detail.data;
@@ -78,48 +75,37 @@ export function ContainerEditor({
   const orderDirty = current !== null && !sameIds(order, current.children);
   const dirty = formDirty || orderDirty;
 
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true);
-    try {
-      await action();
-    } catch (err) {
-      toast.error(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const hasDraft = form.title.trim() !== "" || form.description.trim() !== "" || form.categoryIds.length > 0;
+  useLeaveGuard(editing && (isNew ? hasDraft : dirty));
 
-  const save = (event?: FormEvent) => {
-    event?.preventDefault();
-    if (!cleanText(form.title)) {
-      toast.error("Dê um título antes de salvar");
+  const [save, saving] = useAction(async () => {
+    const title = cleanText(form.title);
+    if (!title) throw new Error("Dê um título antes de salvar");
+    const payload = {
+      title,
+      description: form.description.trim() || null,
+      categoryIds: form.categoryIds,
+      isPublished: form.isPublished,
+    };
+
+    if (isNew) {
+      const created = await adminApi.create(kind, payload);
+      toast.success(`${capitalize(meta.singular)} criad${meta.article}`, { description: created.title });
+      onSaved(created);
       return;
     }
-    void run(async () => {
-      const payload = {
-        title: cleanText(form.title),
-        description: form.description.trim() || null,
-        categoryIds: form.categoryIds,
-      };
+    if (!current) return;
 
-      if (isNew) {
-        const created = await adminApi.create(kind, { ...payload, isPublished: form.isPublished });
-        toast.success(`${capitalize(meta.singular)} criad${meta.article}`, { description: created.title });
-        onSaved(created);
-        return;
-      }
+    let saved = current;
+    if (orderDirty) saved = await adminApi.setChildren(kind, id, order.map((c) => c.id));
+    if (formDirty) saved = await adminApi.update(kind, id, payload);
 
-      let saved = current!;
-      if (orderDirty) saved = await adminApi.setChildren(kind, id, order.map((c) => c.id));
-      if (formDirty) saved = await adminApi.update(kind, id, { ...payload, isPublished: form.isPublished });
-
-      detail.setData(saved);
-      setImportedDuringEdit(false);
-      setEditing(false);
-      toast.success("Alterações salvas", { description: saved.title });
-      onSaved(saved);
-    });
-  };
+    detail.setData(saved);
+    setImportedDuringEdit(false);
+    setEditing(false);
+    toast.success("Alterações salvas", { description: saved.title });
+    onSaved(saved);
+  });
 
   const cancel = () => {
     if (isNew) {
@@ -136,30 +122,21 @@ export function ContainerEditor({
     setEditing(false);
   };
 
-  const toggleArchive = () =>
-    void run(async () => {
-      if (!current) return;
-      const saved = await adminApi.update(kind, id, { isArchived: !current.isArchived });
-      detail.setData(saved);
-      toast.success(saved.isArchived ? "Arquivado: oculto para os alunos" : "Restaurado", { description: saved.title });
-      onSaved(saved);
-    });
+  const [toggleArchive, archiving] = useAction(async () => {
+    if (!current) return;
+    const saved = await adminApi.update(kind, id, { isArchived: !current.isArchived });
+    detail.setData(saved);
+    toast.success(saved.isArchived ? "Arquivado: oculto para os alunos" : "Restaurado", { description: saved.title });
+    onSaved(saved);
+  });
 
-  const remove = () =>
-    void run(async () => {
-      await adminApi.remove(kind, id);
-      toast.success(`${capitalize(meta.singular)} excluíd${meta.article}`, { description: current?.title });
-      onDeleted();
-    });
+  const [remove, removing] = useAction(async () => {
+    await adminApi.remove(kind, id);
+    toast.success(`${capitalize(meta.singular)} excluíd${meta.article}`, { description: current?.title });
+    onDeleted();
+  });
 
-  const confirmLeave = () =>
-    confirm({
-      title: "Sair sem salvar?",
-      description: "Há alterações não salvas neste curso. Se sair agora, elas serão descartadas.",
-      confirmLabel: "Descartar e sair",
-      cancelLabel: "Continuar editando",
-      tone: "danger",
-    });
+  const busy = saving || archiving || removing;
 
   if (!isNew && detail.loading && !current)
     return (
@@ -177,8 +154,7 @@ export function ContainerEditor({
     );
   if (!isNew && detail.error !== null && !current) return <FormErrors error={detail.error} onRetry={() => void detail.reload()} />;
 
-  const hasLessons = kind === "courses" && order.some((c) => !c.isArchived);
-  const publishBlocked = kind === "courses" && !form.isPublished && (isNew || !hasLessons);
+  const publishBlocked = kind === "courses" && !form.isPublished && !order.some((lesson) => !lesson.isArchived);
 
   const viewActions: FooterAction[] = current
     ? [
@@ -187,10 +163,10 @@ export function ContainerEditor({
           id: "archive",
           label: current.isArchived ? "Desarquivar" : "Arquivar",
           icon: current.isArchived ? ArrowCounterClockwise : Archive,
-          onAction: toggleArchive,
+          onAction: () => void toggleArchive(),
           disabled: busy,
         },
-        { id: "delete", label: "Excluir", icon: Trash, onAction: remove, tone: "danger", holdMs: 1500, disabled: busy },
+        { id: "delete", label: "Excluir", icon: Trash, onAction: () => void remove(), tone: "danger", holdMs: 1500, disabled: busy },
       ]
     : [];
 
@@ -200,7 +176,7 @@ export function ContainerEditor({
       id: "save",
       label: busy ? "Salvando…" : isNew ? `Criar ${meta.singular}` : "Salvar alterações",
       icon: busy ? Spinner : FloppyDisk,
-      onAction: () => save(),
+      onAction: () => void save(),
       tone: "primary",
       disabled: busy || !dirty,
     },
@@ -210,13 +186,13 @@ export function ContainerEditor({
     <div className="page page--editor">
       <header className="editor-header">
         <LevelShape level={meta.level} icon={meta.icon} size={52} />
-        <div style={{ minWidth: 0 }}>
+        <div className="editor-header__text">
           <span className="eyebrow">
             {isNew ? meta.newLabel : editing ? `Editando ${meta.singular}` : capitalize(meta.singular)}
           </span>
           <h1 className="editor-header__title">{isNew ? meta.newLabel : current?.title}</h1>
           {current && (
-            <div className="badge-row" style={{ marginTop: 8 }}>
+            <div className="badge-row editor-header__badges">
               <StatusPill item={current} />
               {current.usedIn && current.usedIn.length > 0 && (
                 <span className="muted">em {current.usedIn.map((m) => m.title).join(" · ")}</span>
@@ -227,81 +203,21 @@ export function ContainerEditor({
       </header>
 
       {editing ? (
-        <form className="card stack form-grid" onSubmit={save}>
-          <label className="field">
-            <span className="field__label">Título</span>
-            <input
-              className="input"
-              value={form.title}
-              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              onBlur={() => setForm((f) => ({ ...f, title: cleanText(f.title) }))}
-              minLength={2}
-              maxLength={140}
-              required
-              autoFocus={isNew}
-            />
-          </label>
-
-          <label className="field">
-            <span className="field__label">Descrição (opcional)</span>
-            <textarea
-              className="input input--area"
-              rows={3}
-              value={form.description}
-              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              maxLength={2000}
-            />
-          </label>
-
-          <CategoryPicker
-            categories={categories.data?.items ?? []}
-            value={form.categoryIds}
-            onChange={(categoryIds) => setForm((f) => ({ ...f, categoryIds }))}
-            max={MAX_CATEGORIES[kind]}
-          />
-
-          <Toggle
-            label="Publicado"
-            checked={form.isPublished}
-            disabled={publishBlocked}
-            onChange={(isPublished) => setForm((f) => ({ ...f, isPublished }))}
-            description={
-              publishBlocked
-                ? isNew
-                  ? "Crie o curso e adicione aulas antes de publicar"
-                  : "Adicione pelo menos uma aula para publicar"
-                : "Visível para os alunos (se não estiver arquivado)"
-            }
-          />
-
-          <button type="submit" hidden aria-hidden="true" tabIndex={-1} />
-        </form>
+        <ContainerForm
+          kind={kind}
+          isNew={isNew}
+          form={form}
+          onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
+          publishBlocked={publishBlocked}
+          onSubmit={() => void save()}
+        />
       ) : (
-        current && (
-          <section className="card">
-            <dl className="detail-grid">
-              <div>
-                <dt>Descrição</dt>
-                <dd className={current.description ? undefined : "muted"}>{current.description || "Sem descrição."}</dd>
-              </div>
-              <div>
-                <dt>Categorias</dt>
-                <dd>
-                  {current.categories.length > 0 ? (
-                    <CategoryBadges categories={current.categories} />
-                  ) : (
-                    <span className="muted">Nenhuma categoria.</span>
-                  )}
-                </dd>
-              </div>
-            </dl>
-          </section>
-        )
+        current && <ContainerDetails item={current} />
       )}
 
       {isNew && (
         <p className="edit-hint">
-          Depois de criar, você poderá adicionar {kind === "courses" ? "as aulas" : `os ${KIND_META[kind].childSingular}s`}.
+          Depois de criar, você poderá adicionar {kind === "courses" ? "as aulas" : `os ${meta.childPlural}`}.
         </p>
       )}
 
@@ -311,21 +227,19 @@ export function ContainerEditor({
 
       {current && kind === "courses" && (
         <CourseExtras courseId={current.id} lessons={order.filter((l) => !l.isArchived)}>
-        <LessonsManager
-          courseId={current.id}
-          order={order}
-          onOrderChange={setOrder}
-          editable={editing}
-          needsLeaveConfirm={dirty}
-          confirmLeave={confirmLeave}
-          onImported={(updated) => {
-            setOrder((prev) => [
-              ...prev.filter((c) => updated.children.some((u) => u.id === c.id)),
-              ...updated.children.filter((u) => !prev.some((c) => c.id === u.id)),
-            ]);
-            setImportedDuringEdit(true);
-          }}
-        />
+          <LessonsManager
+            courseId={current.id}
+            order={order}
+            onOrderChange={setOrder}
+            editable={editing}
+            onImported={(updated) => {
+              setOrder((prev) => [
+                ...prev.filter((c) => updated.children.some((u) => u.id === c.id)),
+                ...updated.children.filter((u) => !prev.some((c) => c.id === u.id)),
+              ]);
+              setImportedDuringEdit(true);
+            }}
+          />
         </CourseExtras>
       )}
 

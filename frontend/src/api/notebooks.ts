@@ -24,7 +24,7 @@ export type Notebook = {
   noteCount: number;
 };
 
-export type NoteSummary = {
+type NoteSummary = {
   id: string;
   title: string;
   orderIndex: number;
@@ -32,6 +32,8 @@ export type NoteSummary = {
   updatedAt: string;
   excerpt: string;
 };
+
+export type NotebookDetail = { notebook: Omit<Notebook, "noteCount">; notes: NoteSummary[] };
 
 export type Note = {
   id: string;
@@ -43,26 +45,24 @@ export type Note = {
   updatedAt: string;
 };
 
-export type NotebookInput = { title: string; color: NotebookColor; cover: NotebookCover };
+export type NotePatch = Partial<Pick<Note, "title" | "contentMd">>;
 
-const json = (body: unknown) => JSON.stringify(body);
+export type NotebookInput = { title: string; color: NotebookColor; cover: NotebookCover };
 
 export const notebooksApi = {
   list: () => api<{ notebooks: Notebook[] }>("/notebooks"),
-  create: (input: NotebookInput) => api<Notebook>("/notebooks", { method: "POST", body: json(input) }),
+  create: (input: NotebookInput) => api<Notebook>("/notebooks", { method: "POST", body: input }),
   update: (id: string, input: Partial<NotebookInput>) =>
-    api<Notebook>(`/notebooks/${id}`, { method: "PATCH", body: json(input) }),
+    api<Notebook>(`/notebooks/${id}`, { method: "PATCH", body: input }),
   remove: (id: string) => api<void>(`/notebooks/${id}`, { method: "DELETE" }),
   get: (id: string, q?: string) =>
-    api<{ notebook: Omit<Notebook, "noteCount">; notes: NoteSummary[] }>(
-      `/notebooks/${id}${q ? `?q=${encodeURIComponent(q)}` : ""}`,
-    ),
-  createNote: (notebookId: string, title?: string) =>
-    api<Note>(`/notebooks/${notebookId}/notes`, { method: "POST", body: json(title ? { title } : {}) }),
+    api<NotebookDetail>(`/notebooks/${id}${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+  createNote: (notebookId: string) =>
+    api<Note>(`/notebooks/${notebookId}/notes`, { method: "POST", body: {} }),
   reorderNotes: (notebookId: string, ids: string[]) =>
-    api<{ ok: true }>(`/notebooks/${notebookId}/notes/order`, { method: "PUT", body: json({ ids }) }),
+    api<{ ok: true }>(`/notebooks/${notebookId}/notes/order`, { method: "PUT", body: { ids } }),
   getNote: (id: string) => api<Note>(`/notebooks/notes/${id}`),
-  updateNote: (id: string, input: { title?: string; contentMd?: string }) =>
-    api<Note>(`/notebooks/notes/${id}`, { method: "PATCH", body: json(input) }),
+  updateNote: (id: string, input: NotePatch) =>
+    api<Note>(`/notebooks/notes/${id}`, { method: "PATCH", body: input, keepalive: true }),
   removeNote: (id: string) => api<void>(`/notebooks/notes/${id}`, { method: "DELETE" }),
 };

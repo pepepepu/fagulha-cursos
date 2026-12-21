@@ -4,7 +4,8 @@ import { IconButton } from "../components/IconButton";
 import { dur, gsap, useGSAP, DURATION, EASE } from "../lib/motion";
 import { useTheme } from "../theme/ThemeContext";
 import { useToast } from "../toast/ToastContext";
-import { downloadMarkdown, useExportContext } from "./ExportContext";
+import { downloadMarkdown, lessonToFile } from "../lib/markdownExport";
+import { useExportContext } from "./ExportContext";
 import { useStudyModes } from "./StudyModesContext";
 
 export function Dock() {
@@ -74,7 +75,8 @@ export function Dock() {
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    downloadMarkdown(exportable);
+                    const file = lessonToFile(exportable.title, exportable.markdown);
+                    downloadMarkdown(file.name, file.content);
                     setMenuOpen(false);
                     toast.success("Arquivo .md baixado", { description: exportable.title });
                   }}
@@ -94,7 +96,6 @@ export function Dock() {
         </>
       )}
 
-      {/* No celular o tema fica no cabeçalho; aqui some junto com o divisor. */}
       <span className="dock__divider dock__theme" aria-hidden="true" />
 
       <IconButton

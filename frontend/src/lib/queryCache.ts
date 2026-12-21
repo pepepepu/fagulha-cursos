@@ -90,6 +90,11 @@ export function setQueryData<T>(key: string, data: T) {
   notify(entry);
 }
 
+export function updateQueryData<T>(key: string, update: (current: T) => T) {
+  const entry = getEntry(key);
+  if (entry.hasData) setQueryData(key, update(entry.data as T));
+}
+
 export function invalidateQueries(...prefixes: string[]) {
   for (const [key, entry] of entries) {
     if (!prefixes.some((prefix) => key.startsWith(prefix))) continue;
@@ -123,7 +128,8 @@ export function notifyMutation(path: string) {
     invalidateQueries("learn:", "catalog");
     return;
   }
+  if (path.startsWith("/learn/flashcards")) return;
   if (path.startsWith("/learn")) {
-    invalidateQueries("learn:dashboard", "learn:formation", "learn:module", "learn:course", "catalog");
+    invalidateQueries("learn:dashboard", "learn:formation", "learn:module", "learn:course", "learn:quizzes");
   }
 }

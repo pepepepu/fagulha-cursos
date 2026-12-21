@@ -1,19 +1,12 @@
-/*
- * BranchedMenu: menu em árvore com galhos desenhados em SVG.
- * Portado para TypeScript a partir do "BranchedMenu" do React Bits, com duas adaptações:
- * - ícones do Phosphor (o projeto não usa Hugeicons);
- * - itens com `to` viram <Link> do react-router e o item ativo pode ser controlado por `active`.
- */
 import type { Icon } from "@phosphor-icons/react";
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from "react";
 import { Link } from "react-router";
 import "./BranchedMenu.css";
 
-export type BranchedMenuItem = {
+type BranchedMenuItem = {
   value?: string;
   label: string;
   icon?: Icon | ReactElement;
-  /** Rota do react-router. Sem `to`, o item é um botão e dispara onSelect. */
   to?: string;
   children?: (BranchedMenuItem & { value: string })[];
 };
@@ -30,10 +23,8 @@ const toSet = (open: number | number[]) => new Set(Array.isArray(open) ? open : 
 
 type Props = {
   items: BranchedMenuItem[];
-  /** Índice (ou índices) das seções abertas no início. */
   defaultOpen?: number | number[];
   defaultActive?: string;
-  /** Item ativo controlado (por exemplo, derivado da rota atual). */
   active?: string;
   onSelect?: (value: string, item: BranchedMenuItem) => void;
   onToggle?: (index: number, isOpen: boolean) => void;
@@ -71,8 +62,6 @@ export function BranchedMenu({
   className = "",
   "aria-label": ariaLabel,
 }: Props) {
-  // A seção do item ativo já nasce aberta: abrir depois de montar faria o menu
-  // "se reorganizar" (dobra + galho desenhando) logo após a tela aparecer.
   const [open, setOpen] = useState(() => {
     const initial = toSet(defaultOpen);
     const current = controlled ?? defaultActive;
@@ -98,7 +87,6 @@ export function BranchedMenu({
   );
   const activeIsLeaf = activeSection >= 0 && !items[activeSection]?.children;
 
-  // Ao navegar para um item de uma seção fechada, abre a seção para o galho ativo aparecer.
   useEffect(() => {
     if (activeSection < 0 || activeIsLeaf) return;
     setOpen((prev) => (prev.has(activeSection) ? prev : new Set(prev).add(activeSection)));
@@ -119,7 +107,6 @@ export function BranchedMenu({
         m.style.transition = "";
       }
     };
-    // Na primeira colocação o marcador já aparece no lugar; só desliza nas trocas seguintes.
     place(placedOnce.current);
     placedOnce.current = true;
     let first = true;

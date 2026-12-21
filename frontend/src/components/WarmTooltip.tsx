@@ -1,8 +1,3 @@
-/*
- * WarmTooltip: tooltips que "aquecem". Depois do primeiro, os vizinhos abrem na hora e o balão
- * desliza de um botão para o outro. Portado para TypeScript a partir do "WarmTooltip" do React Bits
- * (usa motion/react). As cores padrão vêm dos tokens do projeto (texto sobre fundo invertido).
- */
 import {
   AnimatePresence,
   animate,
@@ -12,6 +7,7 @@ import {
   useSpring,
   useTransform,
   useVelocity,
+  type MotionStyle,
   type Variants,
 } from "motion/react";
 import {
@@ -131,7 +127,7 @@ type GroupValue = {
 
 const GroupContext = createContext<GroupValue | null>(null);
 
-export type WarmTooltipGroupHandle = { reset: () => void };
+type WarmTooltipGroupHandle = { reset: () => void };
 
 type GroupProps = {
   delay?: number;
@@ -293,7 +289,6 @@ export const WarmTooltipGroup = forwardRef<WarmTooltipGroupHandle, GroupProps>(f
         notify();
       },
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [id, delay, warmWindow, current],
   );
   useImperativeHandle(ref, () => ({ reset: group.reset }), [group]);
@@ -325,7 +320,6 @@ export const WarmTooltipGroup = forwardRef<WarmTooltipGroupHandle, GroupProps>(f
     } else {
       presence.jump(1);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, state]);
 
   useEffect(() => {
@@ -353,7 +347,6 @@ export const WarmTooltipGroup = forwardRef<WarmTooltipGroupHandle, GroupProps>(f
       window.removeEventListener("resize", follow);
       document.removeEventListener("visibilitychange", onHidden);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   useEffect(() => {
@@ -389,7 +382,7 @@ export const WarmTooltipGroup = forwardRef<WarmTooltipGroupHandle, GroupProps>(f
                   "--wt-radius": `${current.radius}px`,
                   "--wt-font": `${current.font}px`,
                   "--wt-origin": ORIGIN[side],
-                } as never
+                } as MotionStyle
               }
             >
               <motion.span className="warm-tooltip__box" style={{ transform: pop, opacity: presence, filter: blur }}>
@@ -536,7 +529,6 @@ function Trigger({
       cancelPress();
       hide(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [disabled]);
 
   useEffect(() => {
@@ -546,7 +538,6 @@ function Trigger({
     };
     document.addEventListener("pointerdown", onOutside, true);
     return () => document.removeEventListener("pointerdown", onOutside, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
   useEffect(() => {
@@ -574,7 +565,6 @@ function Trigger({
           try {
             e.currentTarget.setPointerCapture(e.pointerId);
           } catch {
-            /* alguns navegadores recusam a captura; o long press segue funcionando */
           }
           t.current.press0 = { x: e.clientX, y: e.clientY, id: e.pointerId };
           setPressing(true);
@@ -632,7 +622,7 @@ function Trigger({
   );
 }
 
-export type WarmTooltipProps = {
+type WarmTooltipProps = {
   content: ReactNode;
   shortcut?: ReactNode;
   children: ReactElement<{ "aria-describedby"?: string }>;

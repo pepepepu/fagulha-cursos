@@ -1,7 +1,7 @@
 import { api } from "./client";
 
 export type FlashcardRating = "AGAIN" | "HARD" | "GOOD" | "EASY";
-export type FlashcardStatus = "NEW" | "DUE" | "LEARNING" | "MASTERED";
+type FlashcardStatus = "NEW" | "DUE" | "LEARNING" | "MASTERED";
 
 export type AdminFlashcard = {
   id: string;
@@ -30,18 +30,16 @@ export type StudyFlashcard = {
 
 export type FlashcardSummary = { total: number; reviewed: number; due: number; hard: number; mastered: number };
 
-const json = (body: unknown) => ({ body: JSON.stringify(body) });
-
 export const flashcardsAdminApi = {
   list: (courseId: string) => api<{ flashcards: AdminFlashcard[] }>(`/admin/flashcards?courseId=${courseId}`),
   create: (courseId: string, input: FlashcardInput) =>
-    api<AdminFlashcard>("/admin/flashcards", { method: "POST", ...json({ courseId, ...input }) }),
+    api<AdminFlashcard>("/admin/flashcards", { method: "POST", body: { courseId, ...input } }),
   bulk: (courseId: string, items: FlashcardInput[]) =>
-    api<{ created: number }>("/admin/flashcards/bulk", { method: "POST", ...json({ courseId, items }) }),
+    api<{ created: number }>("/admin/flashcards/bulk", { method: "POST", body: { courseId, items } }),
   update: (id: string, input: Partial<FlashcardInput>) =>
-    api<AdminFlashcard>(`/admin/flashcards/${id}`, { method: "PATCH", ...json(input) }),
+    api<AdminFlashcard>(`/admin/flashcards/${id}`, { method: "PATCH", body: input }),
   reorder: (courseId: string, ids: string[]) =>
-    api<{ ok: true }>("/admin/flashcards/order", { method: "PUT", ...json({ courseId, ids }) }),
+    api<{ ok: true }>("/admin/flashcards/order", { method: "PUT", body: { courseId, ids } }),
   remove: (id: string) => api<void>(`/admin/flashcards/${id}`, { method: "DELETE" }),
 };
 
@@ -51,6 +49,6 @@ export const flashcardsLearnApi = {
   review: (id: string, rating: FlashcardRating) =>
     api<Pick<StudyFlashcard, "id" | "status" | "isHard" | "mastery" | "reviewCount" | "dueAt">>(
       `/learn/flashcards/${id}/review`,
-      { method: "POST", ...json({ rating }) },
+      { method: "POST", body: { rating } },
     ),
 };

@@ -1,11 +1,3 @@
-/*
- * Camada visual "premium": ambiente com gradientes suaves, vidro (glass),
- * tipografia de destaque, modais, toasts e animações apenas em
- * transform/opacity (rodam na GPU, sem engasgar).
- */
-
-/* ---------- Ambiente e tipografia ---------- */
-
 body {
   font-feature-settings: "ss01" 1, "cv11" 1;
   background: var(--ambient), var(--bg);
@@ -41,7 +33,6 @@ h3 {
   letter-spacing: 0;
 }
 
-/* A chama da marca: imagem própria, com um brilho suave da cor primária. */
 .logo-mark {
   display: inline-block;
   flex: none;
@@ -54,9 +45,6 @@ h3 {
   letter-spacing: 0.1em;
 }
 
-/* ---------- Botões ---------- */
-
-/* Spinner dentro de botão usa a cor do texto do próprio botão. */
 .btn .spinner,
 .icon-btn .spinner,
 .action-btn .spinner {
@@ -80,33 +68,29 @@ a.btn.btn--primary:visited {
   background: var(--brand-gradient);
   background-color: var(--brand-solid);
   color: var(--brand-ink);
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.14), 0 4px 12px -7px color-mix(in srgb, var(--brand-solid) 42%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 14%, transparent), 0 4px 12px -7px color-mix(in srgb, var(--brand-solid) 42%, transparent);
 }
 .btn.btn--primary:hover:not(:disabled) {
   background: var(--brand-gradient);
   color: var(--brand-ink);
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.18), 0 6px 14px -8px color-mix(in srgb, var(--brand-solid) 48%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 18%, transparent), 0 6px 14px -8px color-mix(in srgb, var(--brand-solid) 48%, transparent);
   filter: brightness(1.04);
 }
 .btn--glow {
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.16), 0 8px 18px -10px color-mix(in srgb, var(--brand-solid) 50%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 16%, transparent), 0 8px 18px -10px color-mix(in srgb, var(--brand-solid) 50%, transparent) !important;
 }
 .btn--success {
-  box-shadow: inset 0 1px 0 rgba(249, 248, 246, 0.14), 0 4px 12px -7px color-mix(in srgb, var(--success-solid) 40%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brand-ink) 14%, transparent), 0 4px 12px -7px color-mix(in srgb, var(--success-solid) 40%, transparent);
 }
 .btn--danger {
   background: var(--danger-solid);
   color: var(--paper);
 }
 
-/* ---------- Campos ---------- */
-
 .input {
   border-color: var(--border);
   background: color-mix(in srgb, var(--surface-sunken) 85%, transparent);
 }
-/* Foco em campos de texto: nada do contorno/anel padrão do navegador (o azul),
-   só a borda na cor da marca. */
 input:focus,
 textarea:focus,
 select:focus {
@@ -138,8 +122,6 @@ label .input-wrap {
   display: block;
 }
 
-/* ---------- Vidro ---------- */
-
 .glass {
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
@@ -153,8 +135,6 @@ label .input-wrap {
   box-shadow: var(--shadow-lg), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
 }
 
-/* Vidro da coluna da trilha num ::before: o painel não vira "raiz de backdrop" e os
-   desfoques da lista (GradualBlur) desfocam o conteúdo de verdade, sem faixa clara. */
 .shell__list-inner {
   position: relative;
   z-index: 0;
@@ -173,14 +153,10 @@ label .input-wrap {
   pointer-events: none;
 }
 
-/* Painéis laterais: isolam o próprio layout para a animação de abrir/fechar
-   não forçar o navegador a recalcular a página inteira a cada quadro. */
 .shell__sidebar,
 .shell__list {
   contain: layout paint;
 }
-
-/* ---------- Cartões ---------- */
 
 .card,
 .catalog-card,
@@ -192,7 +168,6 @@ label .input-wrap {
   box-shadow: var(--shadow-sm), var(--glass-highlight);
   transition: border-color var(--dur-base) var(--ease-out);
 }
-/* Hover dos cartões: só a borda acende. Nada de subir nem de sombra crescendo. */
 .catalog-card:hover,
 .resume-card:hover,
 .quick-action:hover,
@@ -202,8 +177,6 @@ label .input-wrap {
   box-shadow: var(--shadow-sm), var(--glass-highlight);
 }
 
-/* Enquanto o GSAP anima uma entrada, as transições CSS ficam desligadas
-   (ver lockTransitions em lib/motion.ts). */
 .motion-lock,
 .motion-lock * {
   transition: none !important;
@@ -215,25 +188,16 @@ label .input-wrap {
   backdrop-filter: blur(12px);
 }
 
-/* ---------- Entrada de página ---------- */
-
 @keyframes page-in {
   from {
     opacity: 0;
     transform: translate3d(0, 12px, 0);
   }
 }
-/* "backwards": depois da animação não sobra transform, então nada de
-   position: sticky/fixed quebrado nos filhos. */
 .shell__main-scroll > * {
   animation: page-in var(--dur-enter) var(--ease-out) backwards;
 }
 
-/* ---------- Leitura da aula (posts) ---------- */
-
-/* Header, texto e rodapé dividem a MESMA coluna. Antes o cabeçalho e o
-   texto usavam 68ch com fontes de tamanhos diferentes, e o botão "voltar"
-   nem tinha coluna, então nada ficava alinhado. */
 .reader {
   max-width: min(68ch, 100%);
   min-width: 0;
@@ -295,22 +259,16 @@ label .input-wrap {
   }
 }
 
-/* ---------- Avisos de página (contexto, não toasts) ---------- */
-
 .notice {
   background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface));
   border-color: var(--accent-border);
   border-radius: var(--radius-lg);
 }
 
-/* ---------- Estado de erro de carregamento ---------- */
-
 .state-fill--error .state-fill__icon {
   background: var(--danger-soft);
   color: var(--danger);
 }
-
-/* ---------- Modal ---------- */
 
 .modal {
   padding: 0;
@@ -338,7 +296,7 @@ label .input-wrap {
   animation: modal-fade var(--dur-base) var(--ease-out);
 }
 [data-theme="dark"] .modal::backdrop {
-  background: rgba(12, 11, 16, 0.55);
+  background: var(--scrim);
 }
 .modal__panel {
   padding: 28px;
@@ -389,7 +347,7 @@ label .input-wrap {
   display: grid;
   place-items: center;
   margin-bottom: 6px;
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -429,8 +387,6 @@ label .input-wrap {
   }
 }
 
-/* ---------- Toasts ---------- */
-
 .toast {
   position: relative;
   padding: 14px 8px 14px 16px;
@@ -456,8 +412,6 @@ label .input-wrap {
 .toast__text strong {
   font-weight: var(--fw-subtitle);
 }
-
-/* ---------- Tela de login / cadastro ---------- */
 
 .auth {
   position: relative;
@@ -526,20 +480,6 @@ label .input-wrap {
     justify-self: start;
   }
 }
-.auth__kicker {
-  justify-self: start;
-  padding: 6px 12px;
-  border-radius: var(--radius-full);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 0 0 1px var(--glass-edge);
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: var(--fw-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
 .auth__headline {
   font-family: var(--font-display);
   font-weight: var(--fw-title);
@@ -549,8 +489,6 @@ label .input-wrap {
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-/* O gradiente recortado no texto cortava a inclinação do itálico nas bordas:
-   o respiro lateral (compensado na margem) e o clone por linha evitam isso. */
 .auth__headline em {
   font-style: italic;
   font-weight: var(--fw-title);
@@ -581,7 +519,7 @@ label .input-wrap {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-sm), 0 0 0 1px var(--glass-edge);
@@ -601,8 +539,6 @@ label .input-wrap {
   font-size: 0.93rem;
 }
 
-/* Altura fixa e igual no login e no cadastro: o card não muda de tamanho ao trocar de aba.
-   O que passar da altura rola dentro de .auth__card-body; as abas ficam sempre visíveis. */
 .auth__card {
   --auth-card-h: 532px;
   width: min(440px, 100%);
@@ -611,7 +547,7 @@ label .input-wrap {
   flex-direction: column;
   gap: 22px;
   padding: 28px 28px 24px;
-  border-radius: 32px;
+  border-radius: var(--radius-2xl);
 }
 @media (min-width: 600px) {
   .auth__card {
@@ -619,8 +555,6 @@ label .input-wrap {
     padding: 36px 36px 28px;
   }
 }
-/* O vidro do card fica num ::before. Assim o card não vira "raiz de backdrop" e o GradualBlur
-   da rolagem desfoca o que está atrás de verdade (sem isso ele só enxerga o fundo do card e vira uma faixa clara). */
 .auth__card.glass-panel {
   position: relative;
   z-index: 0;
@@ -639,18 +573,15 @@ label .input-wrap {
   backdrop-filter: blur(28px) saturate(160%);
   pointer-events: none;
 }
-/* No escuro o gradiente é mais vivo que o card: vidro um pouco mais denso para manter o contraste. */
 [data-theme="dark"] .auth__card.glass-panel::before {
   background: var(--glass-strong);
 }
-/* Moldura da rolagem: segura o desfoque das bordas (GradualBlur) por cima do conteúdo. */
 .auth__card-scroll {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  /* folga para o anel de foco dos campos não ser cortado pela rolagem */
   margin: -6px -10px -6px -6px;
 }
 .auth__card-body {
@@ -669,7 +600,7 @@ label .input-wrap {
   width: 6px;
 }
 .auth__card-body::-webkit-scrollbar-thumb {
-  border-radius: 99px;
+  border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--text-muted) 35%, transparent);
 }
 
@@ -742,7 +673,6 @@ label .input-wrap {
   padding: 0;
   border: 0;
 }
-/* Durante o envio: campos, abas e link de troca ficam visivelmente travados. */
 .auth__fields:disabled {
   opacity: 0.6;
 }
@@ -797,11 +727,6 @@ label .input-wrap {
   min-width: 0;
 }
 
-/* =====================================================================
- * Resto do app no mesmo idioma visual do login
- * ===================================================================== */
-
-/* Ambiente um pouco mais presente dentro do app (ainda suave). */
 .shell::before {
   content: "";
   position: fixed;
@@ -828,7 +753,6 @@ label .input-wrap {
   z-index: 45;
 }
 
-/* Títulos de seção com a fonte de destaque. */
 .dash-section__title,
 .section-title,
 .panel-header h2,
@@ -844,7 +768,6 @@ label .input-wrap {
   font-size: 1.3rem;
 }
 
-/* Cartões: superfície levemente translúcida com brilho no topo. */
 .card,
 .catalog-card,
 .course-card,
@@ -855,7 +778,6 @@ label .input-wrap {
   background: color-mix(in srgb, var(--surface) 86%, transparent);
 }
 
-/* Progresso: preenchimento por transform (sem layout) e com degradê. */
 .progress {
   background: color-mix(in srgb, var(--text) 8%, transparent);
 }
@@ -864,20 +786,10 @@ label .input-wrap {
   transform: scaleX(0);
   transform-origin: left center;
   border-radius: 0;
-  background: var(--secondary); /* secundária = progresso */
+  background: var(--secondary);
 }
 .progress[data-complete="true"] .progress__fill {
   background: var(--success-solid);
-}
-
-/* Filtros e abas: estado ativo com a cor da marca, não preto. */
-.filter-chip:not(.filter-chip--category)[aria-pressed="true"] {
-  background: var(--brand-gradient);
-  border-color: transparent;
-  color: var(--brand-ink);
-}
-.filter-chip {
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
 }
 .segmented-tabs,
 .segmented,
@@ -892,16 +804,13 @@ label .input-wrap {
   box-shadow: var(--shadow-sm), var(--glass-highlight);
 }
 
-/* Lista lateral: itens ativos com o mesmo vidro do menu. */
 .lesson-list__item[aria-current="page"],
-.admin-list__item[aria-current="page"],
-.filter-item[aria-current="true"] {
+.admin-list__item[aria-current="page"] {
   background: var(--glass-strong);
   box-shadow: var(--shadow-sm), var(--glass-highlight);
 }
 .lesson-list__item,
 .admin-list__item,
-.filter-item,
 .sidebar__link,
 .order-list__item {
   transition:
@@ -911,7 +820,6 @@ label .input-wrap {
     box-shadow var(--dur-base) var(--ease-out);
 }
 
-/* Perfil e busca da barra lateral em vidro. */
 .sidebar__profile,
 .sidebar-search__input {
   background: var(--glass-bg);
@@ -919,21 +827,16 @@ label .input-wrap {
   box-shadow: var(--glass-highlight), 0 0 0 1px var(--glass-edge);
 }
 
-/* Trilha: nó atual com a marca. */
 .trail__item[data-current="true"] .trail__node {
   background: var(--brand-gradient);
   border-color: transparent;
 }
 
-/* Dock e barras flutuantes com o vidro padrão. */
 .dock,
 .mobile-nav {
   box-shadow: var(--glass-shadow), var(--glass-highlight), 0 0 0 1px var(--glass-edge);
 }
 
-/* Ícones de nível com categoria: as cores vêm inline (claras), então no
-   tema escuro derivamos o fundo da cor da categoria. Antes apareciam
-   círculos claros no modo noite. */
 .level {
   --shape-tint: var(--shape-bg);
 }
@@ -947,8 +850,6 @@ label .input-wrap {
 .level__hex {
   color: var(--shape-tint);
 }
-
-/* ---------- Filtro de categorias (JellyRadio + GradualBlur) ---------- */
 
 .category-radio {
   position: relative;
@@ -966,8 +867,6 @@ label .input-wrap {
 .category-radio__scroll::-webkit-scrollbar {
   display: none;
 }
-/* As pontas da fileira esmaecem os próprios chips (máscara), em vez de um desfoque
-   retangular por cima do fundo. Cada ponta só aparece quando há chips escondidos ali. */
 .category-radio {
   --fade-start: 0px;
   --fade-end: 0px;
@@ -1027,8 +926,6 @@ label .input-wrap {
 }
 .category-radio .jelly-radio {
   --jr-active: var(--brand-gradient);
-  /* A fileira ocupa a largura real dos chips e termina com um respiro, para o
-     último chip não encostar na borda (nem ficar sob o desfoque) no fim da rolagem. */
   width: max-content;
   padding-left: 12px;
   padding-right: 28px;
@@ -1064,8 +961,6 @@ label .input-wrap {
   background: color-mix(in srgb, currentColor 16%, transparent);
   color: inherit;
 }
-
-/* ---------- Barra de formatação do editor de Markdown (com WarmTooltip) ---------- */
 
 .md-toolbar {
   display: flex;
@@ -1109,7 +1004,6 @@ label .input-wrap {
   box-shadow: var(--focus-ring);
 }
 
-/* ---------- Cartões com ícone (home do aluno e painel do professor) ---------- */
 .resume-card {
   gap: 14px;
 }
@@ -1187,8 +1081,6 @@ label .input-wrap {
   }
 }
 
-/* ---------- Telas de formação/módulo/curso do aluno ---------- */
-/* A coreografia em GSAP (hooks/useOverviewEnter) substitui o page-in do CSS. */
 .shell__main-scroll > .page--choreo {
   animation: none;
 }
@@ -1213,7 +1105,6 @@ label .input-wrap {
   min-width: 0;
 }
 
-/* Linha da trilha do módulo cresce para baixo na abertura, no ritmo dos marcos (TrackPath). */
 @keyframes trail-grow {
   from {
     transform: scaleY(0);
@@ -1230,7 +1121,6 @@ label .input-wrap {
   }
 }
 
-/* ---------- Pomodoro: palito pegando fogo (layout/MatchFlame) ---------- */
 .match {
   --stick-top: 30px;
   --stick-len: 100px;
@@ -1258,7 +1148,6 @@ label .input-wrap {
 [data-theme="dark"] .match__stick {
   background: linear-gradient(90deg, #a98a62, #c8ab83 45%, #937450);
 }
-/* Parte já queimada: cinza-carvão que cresce de cima para baixo. */
 .match__char {
   position: absolute;
   inset: 0;
@@ -1284,7 +1173,6 @@ label .input-wrap {
 .match[data-state="done"] .match__head {
   background: radial-gradient(circle at 38% 32%, #6b5a50, #3b3430 60%, #2a2522);
 }
-/* A chama acompanha o ponto que está queimando. */
 .match__burn {
   position: absolute;
   left: 50%;
@@ -1368,7 +1256,6 @@ label .input-wrap {
   opacity: 0;
 }
 
-/* Acesa: chama tremulando e fagulhas subindo. */
 .match[data-state="burning"] .match__flame {
   opacity: 1;
   transform: scale(1);
@@ -1391,7 +1278,6 @@ label .input-wrap {
   animation-duration: 1.7s;
   --dx: 7px;
 }
-/* Pausada: só a brasa, uma chama pequena e lenta. */
 .match[data-state="paused"] .match__flame {
   opacity: 0.85;
   transform: scale(0.45);
@@ -1400,7 +1286,6 @@ label .input-wrap {
 .match[data-state="paused"] .match__glow {
   opacity: 0.45;
 }
-/* Fim do ciclo: apaga e sobe um fio de fumaça. */
 .match[data-state="done"] .match__smoke {
   animation: match-smoke 2.4s ease-out infinite;
 }
@@ -1472,7 +1357,6 @@ label .input-wrap {
   }
 }
 
-/* Painel do Pomodoro com o palito ao lado do tempo. */
 .pomodoro__body {
   display: flex;
   align-items: center;

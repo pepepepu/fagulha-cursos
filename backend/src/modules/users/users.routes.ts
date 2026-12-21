@@ -2,10 +2,11 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ForbiddenError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
-import { getUserById, toPublicUser } from "../auth/auth.service";
+import { orNotFound } from "../../lib/prisma-errors";
+import { idParams } from "../../lib/schemas";
+import { toPublicUser } from "../auth/auth.service";
 
 const roleSchema = z.object({ role: z.enum(["STUDENT", "TEACHER"]) });
-const idParams = z.object({ id: z.uuid("ID inválido") });
 
 export async function usersRoutes(app: FastifyInstance) {
   app.addHook("preHandler", app.requireRole("TEACHER"));
@@ -23,8 +24,7 @@ export async function usersRoutes(app: FastifyInstance) {
       throw new ForbiddenError("Você não pode remover o seu próprio perfil de professor");
     }
 
-    await getUserById(id);
-    const user = await prisma.user.update({ where: { id }, data: { role } });
+    const user = await prisma.user.update({ where: { id }, data: { role } }).catch(orNotFound("Usuário"));
     return { user: toPublicUser(user) };
   });
 }

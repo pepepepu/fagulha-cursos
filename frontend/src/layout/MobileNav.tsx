@@ -8,7 +8,6 @@ import { useShell } from "./AppShell";
 import { LogoMark } from "./Logo";
 import { learnSection, navItemsFor, sectionPath, type NavItem } from "./nav";
 
-/** Item da dock que corresponde à rota atual (o mais específico); "" se nenhum. */
 function activeItem(items: NavItem[], pathname: string) {
   const path = sectionPath(pathname);
   const matches = items.filter((item) =>
@@ -17,9 +16,7 @@ function activeItem(items: NavItem[], pathname: string) {
   return matches.sort((a, b) => b.to.length - a.to.length)[0]?.to ?? "";
 }
 
-/** Para onde "voltar" leva quando não há histórico dentro do app (link aberto direto). */
 function parentOf(pathname: string, home: string) {
-  // "/learn/courses/:id" redireciona para a aula atual, então o pai de um curso ou aula é o catálogo.
   const learn = learnSection(pathname);
   if (learn) return learn;
   if (pathname.startsWith("/notebook/")) return "/notebook";
@@ -30,11 +27,6 @@ function parentOf(pathname: string, home: string) {
   return home;
 }
 
-/**
- * Navegação do celular: cabeçalho fixo no topo (marca à esquerda, tema e sair à
- * direita), o botão "← Voltar" logo abaixo dele (fora das telas raiz) e a dock
- * de navegação no rodapé, só com os destinos.
- */
 export function MobileNav() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -44,10 +36,8 @@ export function MobileNav() {
   const items = navItemsFor(user?.role, "mobile");
 
   const { hasList, mobilePane, startPane, showList, showContent } = useShell();
-  // Se a página trocou de painel (ex.: "Ver aulas"), voltar retorna ao painel em que ela abriu.
   const paneBack = hasList && mobilePane !== startPane;
 
-  // Fora das telas raiz da dock sempre há um "voltar".
   const canGoBack = paneBack || !items.some((item) => item.to === pathname);
   const goBack = () => {
     if (paneBack) {

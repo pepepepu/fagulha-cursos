@@ -1,4 +1,3 @@
-/* Cores padrão a partir dos tokens; as props do componente só sobrescrevem quando passadas. */
 .jelly-radio {
   --jr-chip: color-mix(in srgb, var(--surface) 70%, transparent);
   --jr-active: var(--brand-solid);

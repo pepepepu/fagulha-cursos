@@ -39,7 +39,7 @@ export type AdminContainerDetail = AdminContainer & {
   usedIn?: { id: string; title: string }[];
 };
 
-export type ContainerInput = {
+type ContainerInput = {
   title?: string;
   slug?: string;
   description?: string | null;
@@ -60,8 +60,6 @@ export type AdminLesson = {
   updatedAt: string;
 };
 
-const json = (body: unknown) => ({ body: JSON.stringify(body) });
-
 const CHILDREN_PATH: Record<ContainerKind, string> = {
   formations: "modules",
   modules: "courses",
@@ -72,33 +70,33 @@ export const adminApi = {
   list: (kind: ContainerKind) => api<{ items: AdminContainer[] }>(`/admin/${kind}`),
   get: (kind: ContainerKind, id: string) => api<AdminContainerDetail>(`/admin/${kind}/${id}`),
   create: (kind: ContainerKind, input: ContainerInput) =>
-    api<AdminContainerDetail>(`/admin/${kind}`, { method: "POST", ...json(input) }),
+    api<AdminContainerDetail>(`/admin/${kind}`, { method: "POST", body: input }),
   update: (kind: ContainerKind, id: string, input: ContainerInput) =>
-    api<AdminContainerDetail>(`/admin/${kind}/${id}`, { method: "PATCH", ...json(input) }),
+    api<AdminContainerDetail>(`/admin/${kind}/${id}`, { method: "PATCH", body: input }),
   remove: (kind: ContainerKind, id: string) => api<void>(`/admin/${kind}/${id}`, { method: "DELETE" }),
   setChildren: (kind: ContainerKind, id: string, ids: string[]) =>
-    api<AdminContainerDetail>(`/admin/${kind}/${id}/${CHILDREN_PATH[kind]}`, { method: "PUT", ...json({ ids }) }),
+    api<AdminContainerDetail>(`/admin/${kind}/${id}/${CHILDREN_PATH[kind]}`, { method: "PUT", body: { ids } }),
 
   lesson: {
     get: (id: string) => api<AdminLesson>(`/admin/lessons/${id}`),
     create: (input: { courseId: string; title: string; contentMd: string }) =>
-      api<AdminLesson>("/admin/lessons", { method: "POST", ...json(input) }),
+      api<AdminLesson>("/admin/lessons", { method: "POST", body: input }),
     update: (id: string, input: { title?: string; contentMd?: string; isArchived?: boolean }) =>
-      api<AdminLesson>(`/admin/lessons/${id}`, { method: "PATCH", ...json(input) }),
+      api<AdminLesson>(`/admin/lessons/${id}`, { method: "PATCH", body: input }),
     remove: (id: string) => api<void>(`/admin/lessons/${id}`, { method: "DELETE" }),
   },
 
   categories: {
     list: () => api<{ items: AdminCategory[] }>("/admin/categories"),
     create: (input: { name: string; icon: string | null; color: string | null }) =>
-      api<AdminCategory>("/admin/categories", { method: "POST", ...json(input) }),
+      api<AdminCategory>("/admin/categories", { method: "POST", body: input }),
     update: (id: string, input: { name?: string; icon?: string | null; color?: string | null }) =>
-      api<AdminCategory>(`/admin/categories/${id}`, { method: "PATCH", ...json(input) }),
+      api<AdminCategory>(`/admin/categories/${id}`, { method: "PATCH", body: input }),
     remove: (id: string) => api<void>(`/admin/categories/${id}`, { method: "DELETE" }),
   },
 
   users: {
     list: () => api<{ users: User[] }>("/users"),
-    setRole: (id: string, role: Role) => api<{ user: User }>(`/users/${id}/role`, { method: "PATCH", ...json({ role }) }),
+    setRole: (id: string, role: Role) => api<{ user: User }>(`/users/${id}/role`, { method: "PATCH", body: { role } }),
   },
 };

@@ -9,6 +9,7 @@ import { EDGE_BLUR } from "../../components/ScrollPane";
 import { IconButton } from "../../components/IconButton";
 import { PasswordInput } from "../../components/PasswordInput";
 import { LogoMark } from "../../layout/Logo";
+import { firstName } from "../../lib/format";
 import { enterFrom, gsap, lockTransitions, RISE, STAGGER, stagger, useGSAP } from "../../lib/motion";
 import { cleanEmail, cleanText } from "../../lib/sanitize";
 import { useTheme } from "../../theme/ThemeContext";
@@ -32,11 +33,6 @@ const COPY: Record<Mode, { title: string; subtitle: string; submit: string; busy
   },
 };
 
-/*
- * Cores do fundo Grainient, derivadas da paleta "fagulha" (styles/tokens.css).
- * A primeira é o --bg de cada tema, para as bordas se fundirem à página; as demais
- * são tons do laranja primário e do âmbar secundário, médios o bastante para o card de vidro seguir legível.
- */
 const GRAINIENT_COLORS: Record<"light" | "dark", string[]> = {
   light: ["#f9f8f6", "#f7dccf", "#f1b39b", "#f4cf98", "#ea8a6b"],
   dark: ["#121110", "#2a1912", "#5a2a1b", "#5f3e12", "#a8452d"],
@@ -91,8 +87,8 @@ export function AuthScreen({ mode }: { mode: Mode }) {
         mode === "login"
           ? await login({ email: safeEmail, password })
           : await register({ name: cleanText(name), email: safeEmail, password });
-      const first = signedIn.name.split(" ")[0];
-      toast.success(mode === "login" ? `Olá de novo, ${first}!` : `Conta criada. Bem-vindo, ${first}!`);
+      const first = firstName(signedIn.name);
+      toast.success(mode === "login" ? `Olá de novo, ${first}!` : `Conta criada. Boas-vindas, ${first}!`);
       navigate(safeRedirect(from, signedIn.role), { replace: true });
     } catch (err) {
       toast.error(err);
@@ -103,8 +99,6 @@ export function AuthScreen({ mode }: { mode: Mode }) {
 
   const copy = COPY[mode];
 
-  /* Durante o envio, trocar entre Entrar e Criar conta fica bloqueado
-     (nada de requisições repetidas ou formulário trocando no meio). */
   const lockedLink = submitting
     ? {
         "aria-disabled": true,
@@ -196,7 +190,6 @@ export function AuthScreen({ mode }: { mode: Mode }) {
               </div>
 
               <form className="auth__form" onSubmit={handleSubmit} aria-busy={submitting}>
-                {/* Enquanto a requisição corre, o fieldset desabilita todos os campos de uma vez. */}
                 <fieldset className="auth__fields" disabled={submitting}>
                   {mode === "register" && (
                     <label className="field">

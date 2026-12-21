@@ -1,17 +1,14 @@
+import { stripDiacritics } from "./sanitize";
+
 export type LessonRef = { id: string; title: string };
 
 export type ParsedFlashcard = { front: string; back: string; lessonId: string | null };
 
-export type ParseResult<T> = { items: T[]; errors: string[] };
+type ParseResult<T> = { items: T[]; errors: string[] };
 
-const norm = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .toLowerCase();
+const norm = (value: string) => stripDiacritics(value).trim().toLowerCase();
 
-export function resolveLesson(value: unknown, lessons: LessonRef[]): { id: string | null; error?: string } {
+function resolveLesson(value: unknown, lessons: LessonRef[]): { id: string | null; error?: string } {
   if (value === undefined || value === null || value === "") return { id: null };
   if (typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value.trim()))) {
     const lesson = lessons[Number(value) - 1];

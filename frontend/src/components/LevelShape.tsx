@@ -1,4 +1,4 @@
-import type { Icon } from "@phosphor-icons/react";
+import { BookOpenText, GraduationCap, Stack, type Icon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
 import { categoryStyle, type CategoryInput } from "./categories";
 
@@ -10,16 +10,29 @@ export const LEVEL_LABEL: Record<Level, string> = {
   formation: "Formação",
 };
 
+export const LEVEL_TITLE: Record<Level, string> = {
+  course: "Cursos",
+  module: "Módulos",
+  formation: "Formações",
+};
+
+export const LEVEL_ICON: Record<Level, Icon> = {
+  course: BookOpenText,
+  module: Stack,
+  formation: GraduationCap,
+};
+
 type Props = {
   level: Level;
-  icon: Icon;
+  icon?: Icon;
   size?: number;
   category?: CategoryInput;
   label?: string;
 };
 
-export function LevelShape({ level, icon: IconComponent, size = 44, category, label }: Props) {
+export function LevelShape({ level, icon, size = 44, category, label }: Props) {
   const colors = category ? categoryStyle(category) : null;
+  const IconComponent = icon ?? colors?.icon ?? LEVEL_ICON[level];
   const style = {
     "--size": `${size}px`,
     ...(colors ? { "--shape-fg": colors.color, "--shape-bg": colors.bg } : {}),

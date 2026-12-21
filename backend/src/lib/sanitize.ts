@@ -5,6 +5,8 @@ const DANGEROUS_BLOCKS = /<\s*(script|style|iframe|object|embed|noscript|templat
 const HTML_TAGS = /<\/?[a-z!][^>]*>/gi;
 const DANGEROUS_SCHEMES = /\b(?:javascript|vbscript|data)\s*:/gi;
 
+export const stripDiacritics = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+
 export function cleanPlainText(value: string): string {
   return value
     .normalize("NFC")

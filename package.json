@@ -15,7 +15,8 @@
     "prisma:studio": "npm run prisma:studio -w backend --",
     "prisma:seed": "npm run prisma:seed -w backend --",
     "user:role": "npm run user:role -w backend --",
-    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend"
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm run test -w backend && npm run test -w frontend"
   },
   "engines": {
     "node": ">=22.12"

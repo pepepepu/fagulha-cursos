@@ -9,7 +9,6 @@ export function ProgressBar({ value, label = "Progresso" }: { value: number; lab
 
   useGSAP(
     () => {
-      // scaleX em vez de width: roda na GPU, sem recalcular layout.
       gsap.to(fillRef.current, { scaleX: v, duration: dur(DURATION.fill), ease: EASE.out });
     },
     { dependencies: [v] },

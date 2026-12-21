@@ -1,5 +1,6 @@
 import { FileArrowUp } from "@phosphor-icons/react";
 import { useId, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useAction } from "../../hooks/useAction";
 import {
   FLASHCARD_JSON_EXAMPLE,
   FLASHCARD_MD_EXAMPLE,
@@ -12,11 +13,14 @@ import {
   type ParsedFlashcard,
   type ParsedQuiz,
 } from "../../lib/bulkImport";
-import { MAX_MD_BYTES } from "../../lib/markdownImport";
-import { FormErrors } from "../FormErrors";
+import { readTextFile } from "../../lib/markdownImport";
+import { plural } from "../../lib/plural";
+import { ActionError, ProblemList } from "../ActionError";
 import { Modal } from "../Modal";
 
-export type BulkResult = { kind: "flashcards"; items: ParsedFlashcard[] } | { kind: "quizzes"; items: ParsedQuiz[] };
+const MAX_PROBLEMS = 8;
+
+type BulkResult = { kind: "flashcards"; items: ParsedFlashcard[] } | { kind: "quizzes"; items: ParsedQuiz[] };
 
 function CheatSheet({ kind }: { kind: "flashcards" | "quizzes" }) {
   if (kind === "quizzes") {
@@ -81,7 +85,6 @@ export function BulkImportModal({
   const titleId = useId();
   const [text, setText] = useState("");
   const [error, setError] = useState<unknown>(null);
-  const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const parsed = useMemo(() => {
@@ -101,38 +104,24 @@ export function BulkImportModal({
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (file.size > MAX_MD_BYTES) {
-      setError(new Error("Arquivo muito grande (máximo 1 MB)"));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => setText(String(reader.result ?? "").replace(/^\uFEFF/, ""));
-    reader.onerror = () => setError(new Error("Não foi possível ler o arquivo"));
-    reader.readAsText(file, "utf-8");
+    readTextFile(file).then(setText, setError);
   };
 
   const count = parsed?.items.length ?? 0;
   const questions = parsed?.kind === "quizzes" ? parsed.items.reduce((n, q) => n + q.questions.length, 0) : 0;
-  const noun =
+  const summary =
     kind === "flashcards"
-      ? count === 1
-        ? "flashcard"
-        : "flashcards"
-      : `${count === 1 ? "questionário" : "questionários"} (${questions} ${questions === 1 ? "questão" : "questões"})`;
+      ? plural(count, "flashcard", "flashcards")
+      : `${plural(count, "questionário", "questionários")} (${plural(questions, "questão", "questões")})`;
 
-  const submit = async () => {
+  const [submit, busy] = useAction(async () => {
     if (!parsed || count === 0 || parsed.errors.length > 0) return;
-    setBusy(true);
     setError(null);
-    try {
-      await onImport(parsed.kind === "quizzes" ? { kind: "quizzes", items: parsed.items } : { kind: "flashcards", items: parsed.items });
-      setText("");
-    } catch (err) {
-      setError(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+    await onImport(
+      parsed.kind === "quizzes" ? { kind: "quizzes", items: parsed.items } : { kind: "flashcards", items: parsed.items },
+    );
+    setText("");
+  }, setError);
 
   return (
     <Modal open={open} onClose={close} labelledBy={titleId} size="lg">
@@ -169,19 +158,18 @@ export function BulkImportModal({
 
         {parsed && (
           <div className="bulk-summary" role="status">
-            {count > 0 && <p>Pronto para importar: {count} {noun}.</p>}
-            {parsed.errors.length > 0 && (
-              <ul className="bulk-summary__errors">
-                {parsed.errors.slice(0, 8).map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-                {parsed.errors.length > 8 && <li>E mais {parsed.errors.length - 8} problemas.</li>}
-              </ul>
-            )}
+            {count > 0 && <p>Pronto para importar: {summary}.</p>}
+            <ProblemList
+              problems={
+                parsed.errors.length > MAX_PROBLEMS
+                  ? [...parsed.errors.slice(0, MAX_PROBLEMS), `E mais ${parsed.errors.length - MAX_PROBLEMS} problemas.`]
+                  : parsed.errors
+              }
+            />
           </div>
         )}
 
-        {error !== null && <FormErrors error={error} />}
+        <ActionError error={error} />
 
         <div className="editor-modal__actions">
           <button type="button" className="btn btn--ghost" onClick={close}>

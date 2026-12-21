@@ -1,12 +1,3 @@
-/*
- * RubberSegment: controle segmentado com "polegar" elástico (estica ao viajar,
- * pode ser arrastado e arremessado). Componente fornecido pelo Pedro, portado
- * para TypeScript. Adaptações:
- * - itens podem ser só ícone (`label` vira aria-label/title) e ter um ícone
- *   próprio para o estado ativo (`activeIcon`, desenhado dentro do polegar);
- * - `value` que não corresponde a nenhum item esconde o polegar (nenhum ativo);
- * - cores padrão vêm dos tokens do projeto (RubberSegment.css).
- */
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import {
   useEffect,
@@ -65,12 +56,11 @@ const nearestSlot = (slots: Slot[], x: number) => {
   return best;
 };
 
-export type RubberSegmentItem = {
+type RubberSegmentItem = {
   value: string;
   label: string;
   icon?: ReactNode;
   activeIcon?: ReactNode;
-  /** Mostra o texto além do ícone. Sem ele, o rótulo fica só no aria-label. */
   showLabel?: boolean;
 };
 
@@ -191,7 +181,6 @@ export function RubberSegment({
     if (trackRef.current) observer.observe(trackRef.current);
     if (typeof document !== "undefined" && document.fonts) void document.fonts.ready.then(measure);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listKey, size, inset, equalSlots]);
 
   useEffect(() => {
@@ -250,7 +239,6 @@ export function RubberSegment({
     if (!a || !b) return;
     window.clearTimeout(handoff.current);
     gen.current += 1;
-    // Sem item ativo antes (polegar escondido), ele aparece direto no destino.
     if (reduce || none) {
       edgeL.jump(b.l);
       edgeR.jump(b.r);
@@ -271,7 +259,6 @@ export function RubberSegment({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      /* ponteiro já liberado */
     }
     const x = localX(e);
     const onThumb = draggable && !none && x >= edgeL.get() && x <= edgeR.get();

@@ -7,11 +7,6 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "onC
   size?: "md" | "lg";
 };
 
-/**
- * Campo de busca com lupa à esquerda e "x" de limpar próprio, centralizado na
- * altura do campo. O "x" nativo do navegador (que no iOS/Android foge da área)
- * fica escondido.
- */
 export function SearchField({ value, onChange, size = "md", className = "", ...rest }: Props) {
   const ref = useRef<HTMLInputElement>(null);
   const clear = () => {

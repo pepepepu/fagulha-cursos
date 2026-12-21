@@ -56,7 +56,6 @@ const components: Components = {
       </a>
     );
   },
-  // Tabela larga não pode empurrar a página: ela rola dentro da própria moldura.
   table({ node: _node, children, ...props }) {
     return (
       <div className="prose__table" tabIndex={0} role="region" aria-label="Tabela">
@@ -71,7 +70,7 @@ const components: Components = {
 
 const MATH_CLASSES = ["language-math", "math-inline", "math-display"];
 
-export const sanitizeSchema: SanitizeSchema = {
+const sanitizeSchema: SanitizeSchema = {
   ...defaultSchema,
   attributes: {
     ...defaultSchema.attributes,

@@ -28,7 +28,6 @@ import { useStudyModes } from "./StudyModesContext";
 const SIDEBAR_RAIL = 64;
 const cssWidth = (el: HTMLElement | null, name: string, fallback: number) =>
   (el && parseFloat(getComputedStyle(el).getPropertyValue(name))) || fallback;
-/* O desfoque da trilha acompanha o painel arredondado (que fica 12px acima do fundo da coluna). */
 const LIST_BLUR_STYLE = {
   bottom: 13,
   left: 1,
@@ -44,7 +43,6 @@ type PageConfig = { hasList: boolean; listScroll: ListScroll; studyTools: boolea
 type ShellContextValue = {
   hasList: boolean;
   mobilePane: MobilePane;
-  /** Painel em que a página abre no celular; o "voltar" do topo retorna a ele. */
   startPane: MobilePane;
   showList: () => void;
   showContent: () => void;
@@ -62,7 +60,6 @@ const ShellContext = createContext<ShellContextValue>({
 
 export const useShell = () => useContext(ShellContext);
 
-/* Canal interno entre a moldura (que vive o tempo todo) e a página da vez. */
 type FrameContextValue = {
   configure: (config: PageConfig, initialPane: MobilePane) => void;
   listInner: HTMLDivElement | null;
@@ -71,16 +68,10 @@ type FrameContextValue = {
 
 const FrameContext = createContext<FrameContextValue | null>(null);
 
-/** true quando o componente está dentro da moldura do app (menu lateral + conteúdo). */
 export const useInShell = () => useContext(FrameContext) !== null;
 
 const NO_PAGE: PageConfig = { hasList: false, listScroll: "panel", studyTools: false };
 
-/**
- * Moldura persistente do app: menu lateral, coluna da trilha, dock e pomodoro.
- * É montada UMA vez (rota de layout) e só o conteúdo da rota troca dentro dela,
- * então nada do que já está na tela é recriado ao navegar.
- */
 export function ShellFrame() {
   const { sidebarOpen, listOpen, focus, toggleSidebar, toggleList, pomodoroOpen, closePomodoro, exitFocus } =
     useStudyModes();
@@ -146,8 +137,6 @@ export function ShellFrame() {
       const rail = isPortrait || focus ? 0 : SIDEBAR_RAIL;
       const panels: [HTMLElement | null, boolean, number, number, boolean][] = [
         [sidebarRef.current, sidebarVisible, cssWidth(shellRef.current, "--sidebar-w", 248), rail, false],
-        /* Trocar de uma tela sem trilha para outra com trilha não é "abrir o painel":
-           a coluna já nasce no lugar, sem animar. */
         [listRef.current, listVisible, cssWidth(shellRef.current, "--list-w", 384), 0, lastHasList.current !== hasList],
       ];
       lastHasList.current = hasList;
@@ -303,10 +292,6 @@ type Props = {
   studyTools?: boolean;
 };
 
-/**
- * Declara o que a página mostra dentro da moldura: o conteúdo principal (aqui mesmo)
- * e, se houver, a trilha (enviada para a coluna da moldura por portal).
- */
 export function AppShell({ list, children, initialMobilePane = "list", listScroll = "panel", studyTools = false }: Props) {
   const frame = useContext(FrameContext);
   const hasList = list !== undefined && list !== null;
@@ -316,7 +301,6 @@ export function AppShell({ list, children, initialMobilePane = "list", listScrol
     configure?.({ hasList, listScroll, studyTools }, initialMobilePane);
   }, [configure, hasList, listScroll, studyTools, initialMobilePane]);
 
-  /* Uma página nova começa do topo (antes a moldura inteira era recriada e isso vinha de graça). */
   const mainScroll = frame?.mainScroll;
   const listInner = frame?.listInner;
   useLayoutEffect(() => {

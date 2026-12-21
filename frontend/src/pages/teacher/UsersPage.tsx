@@ -12,8 +12,10 @@ import { SearchField } from "../../components/SearchField";
 import { SegmentedTabs } from "../../components/SegmentedTabs";
 import { Spinner } from "../../components/Spinner";
 import { EmptyState, LoadingState } from "../../components/StateViews";
+import { useAction } from "../../hooks/useAction";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
+import { firstName, initialsOf } from "../../lib/format";
 import { normalizeForSearch } from "../../lib/sanitize";
 import { useToast } from "../../toast/ToastContext";
 
@@ -24,13 +26,6 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "STUDENT", label: "Alunos" },
   { value: "TEACHER", label: "Professores" },
 ];
-
-const initialsOf = (name: string) => {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const first = parts[0] ?? "";
-  const last = parts.length > 1 ? parts[parts.length - 1]! : "";
-  return `${Array.from(first)[0] ?? ""}${Array.from(last)[0] ?? ""}`.toUpperCase();
-};
 
 export function UsersPage() {
   const { user: me } = useAuth();
@@ -51,20 +46,18 @@ export function UsersPage() {
     value === "all" ? matching.length : matching.filter((u) => u.role === value).length;
   const visible = filter === "all" ? matching : matching.filter((u) => u.role === filter);
 
-  const setRole = async (id: string, role: Role) => {
+  const [setRole] = useAction(async (id: string, role: Role) => {
     setPendingId(id);
     try {
       const { user } = await adminApi.users.setRole(id, role);
       await list.reload();
-      toast.success(`${user.name.split(" ")[0]} agora é ${ROLE_LABEL[role]}`, {
-        description: "Vale no próximo login dessa pessoa.",
+      toast.success(`${firstName(user.name)} agora é ${ROLE_LABEL[role]}`, {
+        description: "Vale assim que essa pessoa recarregar a página.",
       });
-    } catch (err) {
-      toast.error(err);
     } finally {
       setPendingId(null);
     }
-  };
+  });
 
   return (
     <AppShell>
@@ -116,6 +109,7 @@ export function UsersPage() {
                 user={u}
                 isMe={u.id === me?.id}
                 pending={pendingId === u.id}
+                locked={pendingId !== null}
                 onRole={(role) => void setRole(u.id, role)}
               />
             ))}
@@ -130,11 +124,13 @@ function UserRow({
   user,
   isMe,
   pending,
+  locked,
   onRole,
 }: {
   user: User;
   isMe: boolean;
   pending: boolean;
+  locked: boolean;
   onRole: (role: Role) => void;
 }) {
   return (
@@ -154,7 +150,7 @@ function UserRow({
         <Dropdown<Role>
           size="sm"
           value={user.role}
-          disabled={isMe || pending}
+          disabled={isMe || locked}
           title={isMe ? "Você não pode mudar o seu próprio papel" : undefined}
           onChange={(role) => {
             if (role !== user.role) onRole(role);

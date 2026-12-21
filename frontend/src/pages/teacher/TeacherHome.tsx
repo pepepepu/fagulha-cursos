@@ -11,14 +11,16 @@ import {
 import { Link } from "react-router";
 import { adminApi, type ContainerKind } from "../../api/admin";
 import { useAuth } from "../../auth/useAuth";
+import { FormErrors } from "../../components/FormErrors";
 import { LevelShape } from "../../components/LevelShape";
 import { PageHeader } from "../../components/PageHeader";
 import { ProgressBar } from "../../components/Progress";
 import { StaggerList } from "../../components/StaggerList";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell } from "../../layout/AppShell";
+import { firstName } from "../../lib/format";
 import { plural } from "../../lib/plural";
-import { KIND_META, statusOf } from "./teacherMeta";
+import { KIND_META, statusOf } from "../../components/teacher/meta";
 import { Spinner } from "../../components/Spinner";
 
 const KINDS: ContainerKind[] = ["formations", "modules", "courses"];
@@ -41,45 +43,49 @@ export function TeacherHome() {
       <div className="page page--wide">
         <PageHeader
           eyebrow="Painel do professor"
-          title={`Olá, ${user?.name.trim().split(/\s+/)[0]}.`}
+          title={`Olá, ${firstName(user?.name)}.`}
           subtitle="Crie, organize e publique as trilhas dos seus alunos."
         />
 
-        <StaggerList animationKey="teacher-home" className="kind-grid">
-          {KINDS.map((kind, i) => {
-            const meta = KIND_META[kind];
-            const items = lists.data?.[i]?.items ?? [];
-            const live = items.filter((item) => statusOf(item) === "published").length;
-            return (
-              <div key={kind} className="card kind-card">
-                <div className="stat">
-                  <LevelShape level={meta.level} icon={meta.icon} size={42} />
-                  <div>
-                    <div className="section-card__title">{meta.title}</div>
-                    <div className="section-card__desc">
-                      {lists.loading ? (
-                        <span className="inline-loading">
-                          <Spinner size={14} /> Carregando…
-                        </span>
-                      ) : (
-                        `${items.length} no total · ${plural(live, `publicad${meta.article}`, `publicad${meta.article}s`)}`
-                      )}
+        {lists.error !== null && !lists.data ? (
+          <FormErrors error={lists.error} onRetry={() => void lists.reload()} />
+        ) : (
+          <StaggerList animationKey="teacher-home" className="kind-grid">
+            {KINDS.map((kind, i) => {
+              const meta = KIND_META[kind];
+              const items = lists.data?.[i]?.items ?? [];
+              const live = items.filter((item) => statusOf(item) === "published").length;
+              return (
+                <div key={kind} className="card kind-card">
+                  <div className="stat">
+                    <LevelShape level={meta.level} icon={meta.icon} size={42} />
+                    <div>
+                      <div className="section-card__title">{meta.title}</div>
+                      <div className="section-card__desc">
+                        {!lists.data ? (
+                          <span className="inline-loading">
+                            <Spinner size={14} /> Carregando…
+                          </span>
+                        ) : (
+                          `${items.length} no total · ${plural(live, `publicad${meta.article}`, `publicad${meta.article}s`)}`
+                        )}
+                      </div>
                     </div>
                   </div>
+                  <ProgressBar value={items.length ? live / items.length : 0} label={`${meta.title} publicad${meta.article}s`} />
+                  <div className="kind-card__actions">
+                    <Link to={`/teacher/${kind}`} className="btn btn--sm">
+                      Gerenciar
+                    </Link>
+                    <Link to={`/teacher/${kind}/new`} className="btn btn--ghost btn--sm">
+                      <Plus size={16} weight="bold" /> {meta.newLabel}
+                    </Link>
+                  </div>
                 </div>
-                <ProgressBar value={items.length ? live / items.length : 0} label={`${meta.title} publicad${meta.article}s`} />
-                <div className="kind-card__actions">
-                  <Link to={`/teacher/${kind}`} className="btn btn--sm">
-                    Gerenciar
-                  </Link>
-                  <Link to={`/teacher/${kind}/new`} className="btn btn--ghost btn--sm">
-                    <Plus size={16} weight="bold" /> {meta.newLabel}
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </StaggerList>
+              );
+            })}
+          </StaggerList>
+        )}
 
         <section className="stack">
           <h2 className="section-title">Atalhos</h2>

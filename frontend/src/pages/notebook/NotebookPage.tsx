@@ -1,67 +1,44 @@
-import { ArrowDown, ArrowUp, ArrowsDownUp, Notepad, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
-import { NavLink, useNavigate, useParams } from "react-router";
-import { notebooksApi, type Note, type NoteSummary } from "../../api/notebooks";
-import { BackButton } from "../../components/BackButton";
+import { Notepad, Plus, Trash } from "@phosphor-icons/react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router";
+import { isNotFoundError } from "../../api/client";
+import { notebooksApi, type Note } from "../../api/notebooks";
 import { FormErrors } from "../../components/FormErrors";
 import { IconButton } from "../../components/IconButton";
+import { deleteNote, openNote } from "../../components/notebook/noteAutosave";
 import { NoteEditor } from "../../components/notebook/NoteEditor";
-import { NotebookCoverArt } from "../../components/notebook/NotebookCoverArt";
-import { ListPane } from "../../components/ScrollPane";
-import { SearchField } from "../../components/SearchField";
 import { EmptyState, LoadingState } from "../../components/StateViews";
 import { useConfirm } from "../../dialog/ConfirmContext";
+import { useAction } from "../../hooks/useAction";
+import { useDebounced } from "../../hooks/useDebounced";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell, useShell } from "../../layout/AppShell";
 import { useToast } from "../../toast/ToastContext";
-import { NotebookFormModal, formatUpdated } from "./NotebooksPage";
-
-function useDebounced(value: string, delay = 300) {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(value), delay);
-    return () => window.clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
-}
+import { NotFoundPage } from "../NotFoundPage";
+import { NotesList } from "./NotesList";
 
 export function NotebookPage() {
   const { id = "", noteId } = useParams();
   const navigate = useNavigate();
-  const toast = useToast();
-  const confirm = useConfirm();
   const [query, setQuery] = useState("");
   const q = useDebounced(query.trim());
   const detail = useQuery(`notebooks:detail:${id}:${q}`, () => notebooksApi.get(id, q || undefined));
 
-  const createNote = async () => {
-    try {
-      const note = await notebooksApi.createNote(id);
-      setQuery("");
-      navigate(`/notebook/${id}/${note.id}`);
-    } catch (err) {
-      toast.error(err);
-    }
-  };
+  const [createNote, creating] = useAction(async () => {
+    const note = await notebooksApi.createNote(id);
+    setQuery("");
+    navigate(`/notebook/${id}/${note.id}`);
+  });
 
-  const removeNote = async (note: Pick<Note, "id" | "title">) => {
-    const ok = await confirm({
-      title: `Excluir "${note.title}"?`,
-      description: "A anotação será apagada e não dá para desfazer.",
-      confirmLabel: "Excluir anotação",
-      tone: "danger",
-    });
-    if (!ok) return;
-    try {
-      await notebooksApi.removeNote(note.id);
-      toast.success("Anotação excluída");
-      navigate(`/notebook/${id}`, { replace: true });
-    } catch (err) {
-      toast.error(err);
-    }
-  };
+  if (isNotFoundError(detail.error) && !detail.data)
+    return (
+      <NotFoundPage
+        what={{ singular: "caderno", article: "o" }}
+        back={{ to: "/notebook", label: "Voltar aos cadernos" }}
+      />
+    );
 
-  const isEmpty = detail.data !== null && !query.trim() && detail.data.notes.length === 0;
+  const isEmpty = !query.trim() && detail.data?.notes.length === 0;
 
   return (
     <AppShell
@@ -78,71 +55,89 @@ export function NotebookPage() {
           query={query}
           onQuery={setQuery}
           selectedId={noteId}
+          creating={creating}
           onCreate={() => void createNote()}
           onReload={() => void detail.reload()}
         />
       }
     >
       {noteId ? (
-        <NoteLoader
-          key={noteId}
-          noteId={noteId}
-          onRenamed={() => void detail.reload()}
-          onDelete={(note) => void removeNote(note)}
-        />
+        <NoteLoader key={noteId} notebookId={id} noteId={noteId} />
       ) : (
         <div className="page page--fill">
-          {detail.data &&
-            (isEmpty ? (
-              <EmptyState
-                icon={Notepad}
-                title="Caderno vazio"
-                description="Crie a primeira anotação deste caderno."
-                action={
-                  <button type="button" className="btn btn--primary" onClick={() => void createNote()}>
+          {detail.data && (
+            <EmptyState
+              icon={Notepad}
+              title={isEmpty ? "Caderno vazio" : "Escolha uma anotação"}
+              description={
+                isEmpty
+                  ? "Crie a primeira anotação deste caderno."
+                  : "Abra uma da lista ao lado ou clique no + para criar outra."
+              }
+              action={
+                isEmpty && (
+                  <button type="button" className="btn btn--primary" onClick={() => void createNote()} disabled={creating}>
                     <Plus size={18} weight="bold" /> Nova anotação
                   </button>
-                }
-              />
-            ) : (
-              <EmptyState
-                icon={Notepad}
-                title="Escolha uma anotação"
-                description="Abra uma da lista ao lado ou clique no + para criar outra."
-              />
-            ))}
+                )
+              }
+            />
+          )}
         </div>
       )}
     </AppShell>
   );
 }
 
-function NoteLoader({
-  noteId,
-  onRenamed,
-  onDelete,
-}: {
-  noteId: string;
-  onRenamed: () => void;
-  onDelete: (note: Note) => void;
-}) {
-  const [note, setNote] = useState<Note | null>(null);
+function NoteLoader({ notebookId, noteId }: { notebookId: string; noteId: string }) {
+  const [opened, setOpened] = useState<Awaited<ReturnType<typeof openNote>> | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [attempt, setAttempt] = useState(0);
   const { showList } = useShell();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
-    notebooksApi
-      .getNote(noteId)
-      .then((data) => active && setNote(data))
+    setError(null);
+    openNote(noteId)
+      .then((result) => {
+        if (!active) return;
+        setOpened(result);
+        if (result.recovered) toast.info("Recuperamos alterações que ainda não tinham sido salvas");
+      })
       .catch((err) => active && setError(err));
     return () => {
       active = false;
     };
-  }, [noteId]);
+  }, [noteId, attempt, toast]);
 
-  if (error !== null) return <FormErrors error={error} />;
-  if (!note) return <LoadingState label="Abrindo anotação…" />;
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  const [removeNote, removing] = useAction(async (note: Note) => {
+    const ok = await confirm({
+      title: `Excluir "${note.title}"?`,
+      description: "A anotação será apagada e não dá para desfazer.",
+      confirmLabel: "Excluir anotação",
+      tone: "danger",
+    });
+    if (!ok) return;
+    await deleteNote(note.id);
+    toast.success("Anotação excluída");
+    navigate(`/notebook/${notebookId}`, { replace: true });
+  });
+
+  if (isNotFoundError(error))
+    return (
+      <NotFoundPage
+        inline
+        what={{ singular: "anotação", article: "a" }}
+        back={{ to: `/notebook/${notebookId}`, label: "Voltar ao caderno" }}
+      />
+    );
+  if (error !== null) return <FormErrors error={error} onRetry={retry} />;
+  if (!opened) return <LoadingState label="Abrindo anotação…" />;
 
   return (
     <div className="page note-page">
@@ -152,157 +147,14 @@ function NoteLoader({
         </button>
       </div>
       <NoteEditor
-        note={note}
-        onRenamed={onRenamed}
+        note={opened.note}
+        recovered={opened.recovered}
         actions={
-          <IconButton size="sm" label="Excluir anotação" onClick={() => onDelete(note)}>
+          <IconButton size="sm" label="Excluir anotação" onClick={() => void removeNote(opened.note)} disabled={removing}>
             <Trash size={16} />
           </IconButton>
         }
       />
     </div>
-  );
-}
-
-function NotesList({
-  notebookId,
-  data,
-  loading,
-  error,
-  query,
-  onQuery,
-  selectedId,
-  onCreate,
-  onReload,
-}: {
-  notebookId: string;
-  data: Awaited<ReturnType<typeof notebooksApi.get>> | null;
-  loading: boolean;
-  error: unknown;
-  query: string;
-  onQuery: (value: string) => void;
-  selectedId?: string;
-  onCreate: () => void;
-  onReload: () => void;
-}) {
-  const { showContent } = useShell();
-  const toast = useToast();
-  const [editing, setEditing] = useState(false);
-  const [arranging, setArranging] = useState(false);
-  const [order, setOrder] = useState<NoteSummary[] | null>(null);
-  const notebook = data?.notebook;
-  const notes = order ?? data?.notes ?? null;
-
-  useEffect(() => setOrder(null), [data]);
-
-  const move = async (index: number, delta: number) => {
-    if (!notes) return;
-    const next = [...notes];
-    const [item] = next.splice(index, 1);
-    if (!item) return;
-    next.splice(index + delta, 0, item);
-    setOrder(next);
-    try {
-      await notebooksApi.reorderNotes(notebookId, next.map((n) => n.id));
-    } catch (err) {
-      toast.error(err);
-      setOrder(null);
-    }
-  };
-
-  const canArrange = !query.trim() && (notes?.length ?? 0) > 1;
-
-  return (
-    <ListPane
-      head={
-        <>
-          <BackButton to="/notebook" label="Cadernos" />
-          {notebook && (
-            <div className="nb-list-head" data-color={notebook.color}>
-              <NotebookCoverArt color={notebook.color} cover={notebook.cover} className="nb-list-head__cover" />
-              <h2 className="nb-list-head__title">{notebook.title}</h2>
-              <IconButton label="Editar caderno" className="icon-btn--outline" onClick={() => setEditing(true)}>
-                <PencilSimple size={18} />
-              </IconButton>
-              <IconButton label="Nova anotação" className="icon-btn--primary" onClick={onCreate}>
-                <Plus size={18} weight="bold" />
-              </IconButton>
-            </div>
-          )}
-          <div className="nb-list-search">
-            <SearchField
-              value={query}
-              onChange={(value) => {
-                setOrder(null);
-                setArranging(false);
-                onQuery(value);
-              }}
-              placeholder="Buscar nas anotações…"
-              aria-label="Buscar nas anotações"
-            />
-            {canArrange && (
-              <IconButton
-                label={arranging ? "Concluir organização" : "Organizar anotações"}
-                className="icon-btn--outline"
-                active={arranging}
-                onClick={() => setArranging((a) => !a)}
-              >
-                <ArrowsDownUp size={18} />
-              </IconButton>
-            )}
-          </div>
-        </>
-      }
-    >
-      {error !== null && !data && <FormErrors error={error} onRetry={onReload} />}
-      {!data && loading && <LoadingState label="Carregando anotações…" />}
-      {notes && notes.length === 0 && (
-        <p className="muted nb-list-empty">{query.trim() ? "Nada encontrado nesta busca." : "Nenhuma anotação ainda."}</p>
-      )}
-      <ul className="admin-list nb-notes">
-        {(notes ?? []).map((note, index) => (
-          <li key={note.id} className="nb-notes__row">
-            <NavLink
-              to={`/notebook/${notebookId}/${note.id}`}
-              className="admin-list__item nb-notes__item"
-              aria-current={note.id === selectedId ? "page" : undefined}
-              onClick={showContent}
-            >
-              <span className="admin-list__text">
-                <span className="admin-list__title">{note.title}</span>
-                {note.excerpt && <span className="nb-notes__excerpt">{note.excerpt}</span>}
-                <span className="admin-list__meta">{formatUpdated(note.updatedAt)}</span>
-              </span>
-            </NavLink>
-            {arranging && (
-              <span className="nb-notes__arrange">
-                <IconButton size="sm" label={`Subir ${note.title}`} disabled={index === 0} onClick={() => void move(index, -1)}>
-                  <ArrowUp size={16} />
-                </IconButton>
-                <IconButton
-                  size="sm"
-                  label={`Descer ${note.title}`}
-                  disabled={index === notes!.length - 1}
-                  onClick={() => void move(index, 1)}
-                >
-                  <ArrowDown size={16} />
-                </IconButton>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-
-      {notebook && (
-        <NotebookFormModal
-          target={editing ? { ...notebook, noteCount: data?.notes.length ?? 0 } : null}
-          onClose={() => setEditing(false)}
-          onSaved={() => {
-            setEditing(false);
-            onReload();
-          }}
-        />
-      )}
-    </ListPane>
   );
 }

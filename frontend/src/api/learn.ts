@@ -7,7 +7,7 @@ export type EnrollmentType = "courses" | "modules" | "formations";
 
 export type Enrollment = { isEnrolled: boolean; isDirect: boolean };
 
-export type ProgressSummary = {
+type ProgressSummary = {
   totalCourses: number;
   completedCourses: number;
   totalLessons: number;
@@ -15,7 +15,7 @@ export type ProgressSummary = {
   ratio: number;
 };
 
-export type ModuleCourse = {
+type ModuleCourse = {
   id: string;
   courseId: string;
   title: string;
@@ -43,6 +43,14 @@ export type LearnModule = {
   currentCourseId: string | null;
 };
 
+export type CourseCompletion = {
+  totalLessons: number;
+  completedLessons: number;
+  requiredQuizzes: number;
+  passedQuizzes: number;
+  isCompleted: boolean;
+};
+
 export type LearnFormation = {
   id: string;
   title: string;
@@ -60,16 +68,11 @@ export type LearnFormation = {
   }[];
 };
 
-export type LearnCourse = {
+export type LearnCourse = CourseCompletion & {
   id: string;
   title: string;
   description: string | null;
   categories: CategoryRef[];
-  totalLessons: number;
-  completedLessons: number;
-  requiredQuizzes: number;
-  passedQuizzes: number;
-  isCompleted: boolean;
   enrollment: Enrollment;
   isUnlocked: boolean;
   isAccessible: boolean;
@@ -80,7 +83,7 @@ export type LearnCourse = {
   lessons: { id: string; title: string; position: number; isCompleted: boolean }[];
 };
 
-export type LearnLesson = {
+type LearnLesson = {
   id: string;
   title: string;
   contentMd: string;
@@ -95,24 +98,14 @@ export type LearnLesson = {
 export type CompletionResult = {
   lessonId: string;
   isCompleted: boolean;
-  course: {
-    id: string;
-    totalLessons: number;
-    completedLessons: number;
-    requiredQuizzes: number;
-    passedQuizzes: number;
-    isCompleted: boolean;
-  };
+  course: CourseCompletion & { id: string };
   nextLessonId: string | null;
 };
 
-export type DashboardCourse = {
+export type DashboardCourse = CourseCompletion & {
   id: string;
   title: string;
   categories: CategoryRef[];
-  totalLessons: number;
-  completedLessons: number;
-  isCompleted: boolean;
   isDirect: boolean;
   lastActivity: string | null;
   next: { id: string; title: string } | null;
@@ -131,15 +124,13 @@ export type Dashboard = {
   resume: {
     courseId: string;
     courseTitle: string;
-    lesson: { id: string; title: string };
+    lesson: { id: string; title: string } | null;
     completedLessons: number;
     totalLessons: number;
-    isStarted: boolean;
+    pendingQuizzes: number;
   }[];
   inProgress: DashboardCourse[];
-  notStarted: DashboardCourse[];
   completed: DashboardCourse[];
-  recent: { lessonId: string; lessonTitle: string; courseId: string; courseTitle: string; completedAt: string }[];
 };
 
 export const learnApi = {

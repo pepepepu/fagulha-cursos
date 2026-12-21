@@ -1,67 +1,54 @@
-import { ArrowRight, BookOpenText, Stack, Trophy } from "@phosphor-icons/react";
+import { ArrowRight, BookOpenText, Trophy } from "@phosphor-icons/react";
 import { Link, useNavigate, useParams } from "react-router";
+import { isNotFoundError } from "../../api/client";
 import { learnApi, type LearnModule } from "../../api/learn";
-import { CategoryBadges } from "../../components/CategoryBadge";
+import { BackButton } from "../../components/BackButton";
 import { EnrollButton } from "../../components/EnrollButton";
 import { FormErrors } from "../../components/FormErrors";
-import { LevelShape } from "../../components/LevelShape";
-import { ProgressBar, ProgressRing } from "../../components/Progress";
+import { OverviewHeader } from "../../components/learn/OverviewHeader";
+import { TallyRow } from "../../components/learn/ProgressTally";
+import { OverviewStat } from "../../components/OverviewStat";
+import { ProgressBar } from "../../components/Progress";
+import { ListPane } from "../../components/ScrollPane";
+import { LoadingState } from "../../components/StateViews";
 import { TrackPath } from "../../components/TrackPath";
+import { useOverviewEnter } from "../../hooks/useOverviewEnter";
 import { useQuery } from "../../hooks/useQuery";
 import { AppShell, useShell } from "../../layout/AppShell";
-import { LoadingState } from "../../components/StateViews";
-import { isNotFoundError } from "../../api/client";
-import { NotFoundPage } from "../NotFoundPage";
-import { BackButton } from "../../components/BackButton";
-import { ListPane } from "../../components/ScrollPane";
-import { OverviewStat } from "../../components/OverviewStat";
+import { coursePath } from "../../lib/paths";
 import { plural } from "../../lib/plural";
-import { useOverviewEnter } from "../../hooks/useOverviewEnter";
+import { NotFoundPage } from "../NotFoundPage";
 
 export function ModulePage() {
   const { id = "" } = useParams();
-  const navigate = useNavigate();
   const mod = useQuery(`learn:module:${id}`, () => learnApi.module(id));
   if (isNotFoundError(mod.error)) return <NotFoundPage what={{ singular: "módulo", article: "o" }} />;
   const data = mod.data;
 
   return (
     <AppShell
-      initialMobilePane="list"
+      initialMobilePane={mod.error !== null && !data ? "content" : "list"}
       listScroll="content"
       list={
         data ? (
-          <TrackColumn
-            title={data.title}
-            ratio={data.progress.ratio}
-            courses={data.courses}
-            moduleId={data.id}
-            onOpen={(courseId) => navigate(`/learn/courses/${courseId}?from=${data.id}`)}
-          />
-        ) : (
+          <TrackColumn module={data} />
+        ) : mod.error === null ? (
           <LoadingState label={["Carregando a trilha…", "Calculando seu progresso…"]} />
+        ) : (
+          <FormErrors error={mod.error} onRetry={() => void mod.reload()} />
         )
       }
     >
-      {mod.error !== null && <FormErrors error={mod.error} onRetry={() => void mod.reload()} />}
-      {data && <ModuleOverview data={data} onEnrollmentChange={() => void mod.reload()} />}
+      {mod.error !== null && !data && <FormErrors error={mod.error} onRetry={() => void mod.reload()} />}
+      {data && <ModuleOverview data={data} />}
     </AppShell>
   );
 }
 
-function TrackColumn({
-  title,
-  ratio,
-  courses,
-  moduleId,
-  onOpen,
-}: {
-  title: string;
-  ratio: number;
-  courses: Parameters<typeof TrackPath>[0]["courses"];
-  moduleId: string;
-  onOpen: (courseId: string) => void;
-}) {
+function TrackColumn({ module }: { module: LearnModule }) {
+  const navigate = useNavigate();
+  const { ratio } = module.progress;
+
   return (
     <ListPane
       head={
@@ -69,33 +56,35 @@ function TrackColumn({
           <div className="panel-header">
             <div>
               <span className="eyebrow">Trilha do módulo</span>
-              <h2>{title}</h2>
+              <h2>{module.title}</h2>
             </div>
           </div>
           <div className="card stack">
-            <div className="course-card__meta">
-              <span>Progresso do módulo</span>
-              <span className="pill">{Math.round(ratio * 100)}%</span>
-            </div>
+            <TallyRow label="Progresso do módulo" value={`${Math.round(ratio * 100)}%`} />
             <ProgressBar value={ratio} label="Progresso do módulo" />
           </div>
         </>
       }
     >
-      {courses.length === 0 ? (
+      {module.courses.length === 0 ? (
         <p className="muted">Este módulo ainda não tem cursos publicados.</p>
       ) : (
-        <TrackPath animationKey={moduleId} courses={courses} onSelect={onOpen} />
+        <TrackPath
+          animationKey={module.id}
+          courses={module.courses}
+          onSelect={(courseId) => navigate(coursePath(courseId, { from: module.id }))}
+        />
       )}
     </ListPane>
   );
 }
 
-function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnrollmentChange: () => void }) {
+function ModuleOverview({ data }: { data: LearnModule }) {
   const { showList } = useShell();
-  const current = data.courses.find((c) => c.id === data.currentCourseId);
-  const p = data.progress;
   const ref = useOverviewEnter<HTMLDivElement>(data.id);
+  const { progress, enrollment } = data;
+  const current = enrollment.isEnrolled ? data.courses.find((c) => c.id === data.currentCourseId) : undefined;
+  const isFinished = progress.totalCourses > 0 && progress.completedCourses === progress.totalCourses;
 
   return (
     <div ref={ref} className="page page--choreo">
@@ -105,40 +94,31 @@ function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnr
         </button>
       </BackButton>
 
-      <header className="course-header" style={{ margin: 0 }}>
-        <LevelShape level="module" icon={Stack} size={56} category={data.categories[0]} />
-        <div className="course-header__text">
-          <span className="eyebrow">Módulo</span>
-          <h1>{data.title}</h1>
-          <CategoryBadges categories={data.categories} />
-        </div>
-        <ProgressRing value={p.ratio} label="Progresso do módulo" />
-      </header>
-
-      {data.description && <p className="muted">{data.description}</p>}
-
-      <EnrollButton
-        type="modules"
-        id={data.id}
-        title={data.title}
-        enrollment={data.enrollment}
-        onChange={onEnrollmentChange}
-      />
-      {!data.enrollment.isEnrolled && (
-        <p className="notice" style={{ margin: 0 }}>
-          Veja a trilha à vontade. Para estudar as aulas e salvar seu progresso, matricule-se no módulo (ou em
-          cursos dele, um a um).
+      <OverviewHeader level="module" {...data} progress={{ value: progress.ratio, label: "Progresso do módulo" }} />
+      <EnrollButton type="modules" id={data.id} title={data.title} enrollment={enrollment} />
+      {!enrollment.isEnrolled && (
+        <p className="notice">
+          Veja a trilha à vontade. Para estudar as aulas e salvar seu progresso, matricule-se no módulo (ou em cursos
+          dele, um a um).
         </p>
       )}
 
       <div className="stat-grid">
-        <OverviewStat icon={Trophy} value={`${p.completedCourses}/${plural(p.totalCourses, "curso", "cursos")}`} label="concluídos neste módulo" />
-        <OverviewStat icon={BookOpenText} value={`${p.completedLessons}/${plural(p.totalLessons, "aula", "aulas")}`} label="concluídas" />
+        <OverviewStat
+          icon={Trophy}
+          value={`${progress.completedCourses}/${plural(progress.totalCourses, "curso", "cursos")}`}
+          label="concluídos neste módulo"
+        />
+        <OverviewStat
+          icon={BookOpenText}
+          value={`${progress.completedLessons}/${plural(progress.totalLessons, "aula", "aulas")}`}
+          label="concluídas"
+        />
       </div>
 
-      {!data.enrollment.isEnrolled ? null : current ? (
+      {current && (
         <Link
-          to={current.nextLessonId ? `/learn/courses/${current.id}/${current.nextLessonId}` : `/learn/courses/${current.id}`}
+          to={coursePath(current.id, { target: current.nextLessonId, from: data.id })}
           className="btn btn--primary btn--lg"
           title={current.title}
         >
@@ -147,11 +127,10 @@ function ModuleOverview({ data, onEnrollmentChange }: { data: LearnModule; onEnr
           </span>
           <ArrowRight size={18} weight="bold" />
         </Link>
-      ) : p.totalCourses > 0 && p.completedCourses === p.totalCourses ? (
-        <p className="notice" style={{ margin: 0 }}>
-          Módulo concluído. Você pode revisar qualquer curso pela trilha.
-        </p>
-      ) : null}
+      )}
+      {enrollment.isEnrolled && isFinished && (
+        <p className="notice">Módulo concluído. Você pode revisar qualquer curso pela trilha.</p>
+      )}
     </div>
   );
 }

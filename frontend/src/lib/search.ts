@@ -3,7 +3,7 @@ import { normalizeForSearch } from "./sanitize";
 
 type Searchable = { title: string; description: string | null; categories: CategoryRef[] };
 
-export type SearchResults = {
+type SearchResults = {
   query: string;
   formations: CatalogFormation[];
   modules: CatalogModule[];
@@ -70,7 +70,7 @@ export function searchCatalog(catalog: Catalog, rawQuery: string): SearchResults
   };
 }
 
-export type CategoryGroup<T> = { category: CategoryRef | null; items: T[] };
+type CategoryGroup<T> = { category: CategoryRef | null; items: T[] };
 
 export function groupByCategory<T extends { categories: CategoryRef[] }>(
   items: T[],

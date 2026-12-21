@@ -5,5 +5,4 @@ dist/
 *.log
 .DS_Store
 
-# Prisma Client gerado (recriado por `prisma generate`)
 backend/src/generated/

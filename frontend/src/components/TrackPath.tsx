@@ -3,7 +3,7 @@ import { useRef, type CSSProperties } from "react";
 import { DURATION, dur, EASE, enterFrom, gsap, lockTransitions, STAGGER, stagger, useGSAP } from "../lib/motion";
 import { CourseCard, type CourseCardProps } from "./CourseCard";
 
-export type TrackCourse = Omit<CourseCardProps, "selected" | "onSelect" | "showPosition"> & { id: string };
+type TrackCourse = Omit<CourseCardProps, "selected" | "onSelect" | "showPosition"> & { id: string };
 
 type Props = {
   courses: TrackCourse[];
@@ -18,8 +18,6 @@ export function TrackPath({ courses, selectedId, onSelect, animationKey }: Props
 
   useGSAP(
     () => {
-      // Os marcos estalam um a um, o cartão de cada etapa desliza da esquerda logo atrás
-      // e a linha entre eles cresce para baixo (CSS, com o mesmo ritmo via --i).
       const step = stagger(STAGGER * 2.4);
       return lockTransitions(ref.current, () => {
         const tl = gsap.timeline();

@@ -1,10 +1,9 @@
-import { AppError, ConflictError } from "../../lib/errors";
+import { AppError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
+import { stripDiacritics } from "../../lib/sanitize";
 
 export function slugify(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+  return stripDiacritics(text)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
@@ -32,26 +31,8 @@ export async function assertCategoriesExist(ids: string[] | undefined) {
   if (found !== ids.length) throw new AppError("Alguma categoria não existe mais", 400, "INVALID_CATEGORY");
 }
 
-export async function assertAllExist(count: number, expected: number, label: string) {
+export function assertAllExist(count: number, expected: number, label: string) {
   if (count !== expected) throw new AppError(`Algum ${label} da lista não existe`, 400, "INVALID_REFERENCE");
 }
 
-type CategoryLink = { category: { id: string; slug: string; name: string; icon: string | null } };
-
-export const categoryInclude = {
-  categories: {
-    include: { category: { select: { id: true, slug: true, name: true, icon: true, color: true } } },
-    orderBy: { orderIndex: "asc" as const },
-  },
-};
-
-export const categoryLinks = (ids: string[] | undefined) =>
-  (ids ?? []).map((categoryId, orderIndex) => ({ categoryId, orderIndex }));
-
-export const flattenCategories = (links: CategoryLink[]) => links.map((l) => l.category);
-
-export function assertCanPublishCourse(activeLessons: number) {
-  if (activeLessons === 0) {
-    throw new ConflictError("Adicione pelo menos uma aula (não arquivada) antes de publicar o curso");
-  }
-}
+export const categoryLinks = (ids: string[]) => ids.map((categoryId, orderIndex) => ({ categoryId, orderIndex }));

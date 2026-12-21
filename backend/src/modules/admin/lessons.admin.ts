@@ -1,7 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import { ConflictError, NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
-import { lessonCreateSchema, lessonUpdateSchema, idParams } from "./admin.schemas";
+import { idParams } from "../../lib/schemas";
+import { ACTIVE_LESSON, assertCourseExists } from "../content/content.queries";
+import { lessonCreateSchema, lessonUpdateSchema } from "./admin.schemas";
 import { slugify, uniqueSlug } from "./admin.shared";
 
 const lessonDto = (c: {
@@ -28,10 +30,27 @@ const lessonDto = (c: {
 
 const include = { course: { select: { id: true, title: true } } } as const;
 
-export async function lessonAdminRoutes(app: FastifyInstance) {
-  const slugExistsIn = (courseId: string) => async (slug: string) =>
-    (await prisma.lesson.count({ where: { courseId, slug } })) > 0;
+const slugExistsIn = (courseId: string) => async (slug: string) =>
+  (await prisma.lesson.count({ where: { courseId, slug } })) > 0;
 
+async function findWithCourse(id: string) {
+  const lesson = await prisma.lesson.findUnique({
+    where: { id },
+    select: { slug: true, courseId: true, isArchived: true, course: { select: { isPublished: true } } },
+  });
+  if (!lesson) throw new NotFoundError("Aula");
+  return lesson;
+}
+
+async function assertNotLastActive(lesson: Awaited<ReturnType<typeof findWithCourse>>) {
+  if (lesson.isArchived || !lesson.course.isPublished) return;
+  const active = await prisma.lesson.count({ where: { courseId: lesson.courseId, ...ACTIVE_LESSON } });
+  if (active <= 1) {
+    throw new ConflictError("Esta é a última aula ativa de um curso publicado. Despublique o curso antes.");
+  }
+}
+
+export async function lessonAdminRoutes(app: FastifyInstance) {
   app.get("/:id", async (request) => {
     const { id } = idParams.parse(request.params);
     const lesson = await prisma.lesson.findUnique({ where: { id }, include });
@@ -41,15 +60,15 @@ export async function lessonAdminRoutes(app: FastifyInstance) {
 
   app.post("/", async (request, reply) => {
     const input = lessonCreateSchema.parse(request.body);
-    const course = await prisma.course.findUnique({ where: { id: input.courseId } });
-    if (!course) throw new NotFoundError("Curso");
+    const { courseId } = input;
+    await assertCourseExists(courseId);
 
-    const last = await prisma.lesson.aggregate({ where: { courseId: course.id }, _max: { orderIndex: true } });
-    const slug = await uniqueSlug(input.title, slugExistsIn(course.id));
+    const last = await prisma.lesson.aggregate({ where: { courseId }, _max: { orderIndex: true } });
+    const slug = await uniqueSlug(input.title, slugExistsIn(courseId));
 
     const lesson = await prisma.lesson.create({
       data: {
-        courseId: course.id,
+        courseId,
         title: input.title,
         slug,
         contentMd: input.contentMd,
@@ -63,15 +82,9 @@ export async function lessonAdminRoutes(app: FastifyInstance) {
   app.patch("/:id", async (request) => {
     const { id } = idParams.parse(request.params);
     const input = lessonUpdateSchema.parse(request.body);
-    const current = await prisma.lesson.findUnique({ where: { id }, include: { course: true } });
-    if (!current) throw new NotFoundError("Aula");
+    const current = await findWithCourse(id);
 
-    if (input.isArchived === true && !current.isArchived && current.course.isPublished) {
-      const active = await prisma.lesson.count({ where: { courseId: current.courseId, isArchived: false } });
-      if (active <= 1) {
-        throw new ConflictError("Esta é a última aula ativa de um curso publicado. Despublique o curso antes.");
-      }
-    }
+    if (input.isArchived) await assertNotLastActive(current);
 
     const slug =
       input.title && slugify(input.title) !== current.slug
@@ -80,12 +93,7 @@ export async function lessonAdminRoutes(app: FastifyInstance) {
 
     const lesson = await prisma.lesson.update({
       where: { id },
-      data: {
-        ...(input.title !== undefined && { title: input.title }),
-        ...(slug !== undefined && { slug }),
-        ...(input.contentMd !== undefined && { contentMd: input.contentMd }),
-        ...(input.isArchived !== undefined && { isArchived: input.isArchived }),
-      },
+      data: { ...input, ...(slug && { slug }) },
       include,
     });
     return lessonDto(lesson);
@@ -93,14 +101,8 @@ export async function lessonAdminRoutes(app: FastifyInstance) {
 
   app.delete("/:id", async (request, reply) => {
     const { id } = idParams.parse(request.params);
-    const current = await prisma.lesson.findUnique({ where: { id }, include: { course: true } });
-    if (!current) throw new NotFoundError("Aula");
-    if (current.course.isPublished && !current.isArchived) {
-      const active = await prisma.lesson.count({ where: { courseId: current.courseId, isArchived: false } });
-      if (active <= 1) {
-        throw new ConflictError("Esta é a última aula ativa de um curso publicado. Despublique o curso antes.");
-      }
-    }
+    const current = await findWithCourse(id);
+    await assertNotLastActive(current);
     await prisma.lesson.delete({ where: { id } });
     return reply.status(204).send();
   });

@@ -27,3 +27,8 @@ export function shuffle<T>(items: T[], random: () => number = Math.random) {
   }
   return copy;
 }
+
+export function answersMatchQuiz(questions: GradableQuestion[], answers: { questionId: string; optionId: string }[]) {
+  const optionsOf = new Map(questions.map((q) => [q.id, new Set(q.options.map((o) => o.id))]));
+  return answers.every((answer) => optionsOf.get(answer.questionId)?.has(answer.optionId));
+}

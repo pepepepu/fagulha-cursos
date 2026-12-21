@@ -16,9 +16,9 @@ import {
 } from "@phosphor-icons/react";
 import { iconByName } from "./iconLibrary";
 
-export type CategoryStyle = { name: string; icon: Icon; color: string; bg: string };
+type CategoryStyle = { name: string; icon: Icon; color: string; bg: string };
 
-export const CATEGORY_STYLES: Record<string, CategoryStyle> = {
+const CATEGORY_STYLES: Record<string, CategoryStyle> = {
   "front-end": { name: "Front-end", icon: Browser, color: "#456aa8", bg: "#e3e8f1" },
   "back-end": { name: "Back-end", icon: HardDrives, color: "#5a5aa6", bg: "#e7e5f1" },
   api: { name: "API", icon: PlugsConnected, color: "#3d7772", bg: "#dde9e6" },
@@ -50,9 +50,6 @@ export const CATEGORY_COLORS: Record<string, { label: string; color: string; bg:
   ardosia: { label: "Ardósia", color: "#4e5566", bg: "#e5e4e6" },
   android: { label: "Android", color: "#4c7c4e", bg: "#e2ebdf" },
   ios: { label: "iOS", color: "#3f6aa9", bg: "#e2e8f1" },
-  /* Tons extras (dez/2026): vivos (mais saturados) e profundos (bem escuros), para se
-     distinguirem dos 14 tons suaves acima. O texto dos selos passa de 4.5:1 nos dois temas.
-     As chaves vão para o banco: não renomear. */
   fucsia: { label: "Fúcsia", color: "#d13d91", bg: "#fce3ee" },
   chiclete: { label: "Chiclete", color: "#d95b7f", bg: "#fee3e8" },
   coral: { label: "Coral", color: "#dc5f52", bg: "#ffe4e0" },

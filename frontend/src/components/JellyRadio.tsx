@@ -1,9 +1,3 @@
-/*
- * JellyRadio: grupo de opções de escolha única com chips "gelatinosos".
- * Portado para TypeScript a partir do "JellyRadio" do React Bits (usa motion/react para as molas).
- * Adaptações: rótulos aceitam ReactNode, cada item pode ter `style` próprio (ex.: cor da categoria)
- * e as cores padrão vêm dos tokens do projeto (JellyRadio.css).
- */
 import {
   animate,
   motion,
@@ -53,9 +47,7 @@ export type JellyRadioItem<T extends string = string> = {
   label: ReactNode;
   icon?: ReactNode;
   disabled?: boolean;
-  /** Estilo do chip (útil para variáveis como --jr-active por item). */
   style?: CSSProperties;
-  /** Nome acessível quando o rótulo não é só texto. */
   ariaLabel?: string;
 };
 
@@ -95,7 +87,6 @@ export function JellyRadio<T extends string>({
   size = "md",
   gap = 8,
   radius = 18,
-  /* Crescimento do chip escolhido: só um toque (era 0.2 = 20%). */
   swell = 0.06,
   barge = 2,
   shrink = 0.05,
@@ -184,13 +175,11 @@ export function JellyRadio<T extends string>({
     if (groupRef.current) observer.observe(groupRef.current);
     void document.fonts?.ready.then(settle);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemsKey, size, gap, swell, barge, shrink]);
   useEffect(() => {
     if (applied.current === at) return;
     applied.current = at;
     apply(at, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at]);
   useEffect(
     () => () =>

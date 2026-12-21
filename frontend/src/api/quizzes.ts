@@ -1,9 +1,10 @@
 import { api } from "./client";
+import type { CourseCompletion } from "./learn";
 
 export type QuizQuestionType = "MULTIPLE_CHOICE" | "TRUE_FALSE";
 export type QuizStatus = "PENDING" | "PASSED" | "RETRY";
 
-export type QuizSettings = {
+type QuizSettings = {
   title: string;
   description: string | null;
   isRequired: boolean;
@@ -38,7 +39,7 @@ export type AdminQuiz = QuizSettings & {
   questions: (QuizQuestionInput & { id: string; options: { id: string; text: string; isCorrect: boolean }[] })[];
 };
 
-export type QuizAttemptSummary = {
+type QuizAttemptSummary = {
   id: string;
   scorePercent: number;
   correctCount: number;
@@ -73,14 +74,7 @@ export type LearnQuiz = {
 export type QuizResult = {
   attempt: QuizAttemptSummary;
   passPercent: number;
-  course: {
-    id: string;
-    totalLessons: number;
-    completedLessons: number;
-    requiredQuizzes: number;
-    passedQuizzes: number;
-    isCompleted: boolean;
-  };
+  course: CourseCompletion & { id: string };
   review: {
     id: string;
     type: QuizQuestionType;
@@ -92,18 +86,16 @@ export type QuizResult = {
   }[];
 };
 
-const json = (body: unknown) => ({ body: JSON.stringify(body) });
-
 export const quizzesAdminApi = {
   list: (courseId: string) => api<{ quizzes: AdminQuizSummary[] }>(`/admin/quizzes?courseId=${courseId}`),
   get: (id: string) => api<AdminQuiz>(`/admin/quizzes/${id}`),
   create: (courseId: string, input: QuizInput) =>
-    api<AdminQuiz>("/admin/quizzes", { method: "POST", ...json({ courseId, ...input }) }),
-  replace: (id: string, input: QuizInput) => api<AdminQuiz>(`/admin/quizzes/${id}`, { method: "PUT", ...json(input) }),
+    api<AdminQuiz>("/admin/quizzes", { method: "POST", body: { courseId, ...input } }),
+  replace: (id: string, input: QuizInput) => api<AdminQuiz>(`/admin/quizzes/${id}`, { method: "PUT", body: input }),
   patch: (id: string, input: Partial<QuizSettings>) =>
-    api<AdminQuizSummary>(`/admin/quizzes/${id}`, { method: "PATCH", ...json(input) }),
+    api<AdminQuizSummary>(`/admin/quizzes/${id}`, { method: "PATCH", body: input }),
   bulk: (courseId: string, items: QuizInput[]) =>
-    api<{ created: number; questions: number }>("/admin/quizzes/bulk", { method: "POST", ...json({ courseId, items }) }),
+    api<{ created: number; questions: number }>("/admin/quizzes/bulk", { method: "POST", body: { courseId, items } }),
   remove: (id: string) => api<void>(`/admin/quizzes/${id}`, { method: "DELETE" }),
 };
 
@@ -111,5 +103,5 @@ export const quizzesLearnApi = {
   list: (courseId: string) => api<{ quizzes: LearnQuizSummary[] }>(`/learn/courses/${courseId}/quizzes`),
   get: (id: string) => api<LearnQuiz>(`/learn/quizzes/${id}`),
   submit: (id: string, answers: { questionId: string; optionId: string }[]) =>
-    api<QuizResult>(`/learn/quizzes/${id}/attempts`, { method: "POST", ...json({ answers }) }),
+    api<QuizResult>(`/learn/quizzes/${id}/attempts`, { method: "POST", body: { answers } }),
 };

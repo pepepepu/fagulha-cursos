@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Role } from "../generated/prisma/client";
 import { env } from "../env";
 import { ForbiddenError, UnauthorizedError } from "../lib/errors";
+import { prisma } from "../lib/prisma";
 
 export type JwtPayload = { sub: string; role: Role };
 
@@ -39,7 +40,9 @@ export async function registerAuth(app: FastifyInstance) {
   app.decorate("requireRole", (...roles: Role[]) => {
     return async (request: FastifyRequest, reply: FastifyReply) => {
       await app.authenticate(request, reply);
-      if (!roles.includes(request.user.role)) {
+      const user = await prisma.user.findUnique({ where: { id: request.user.sub }, select: { role: true } });
+      if (!user) throw new UnauthorizedError("Sessão inválida, entre novamente");
+      if (!roles.includes(user.role)) {
         throw new ForbiddenError("Seu perfil não tem permissão para esta ação");
       }
     };

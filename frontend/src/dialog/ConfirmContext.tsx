@@ -2,12 +2,11 @@ import { Question, Warning, type Icon } from "@phosphor-icons/react";
 import { createContext, useCallback, useContext, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal } from "../components/Modal";
 
-export type ConfirmOptions = {
+type ConfirmOptions = {
   title: string;
   description?: ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
-  /** "danger" pinta o botão de confirmar de vermelho suave e foca o Cancelar. */
   tone?: "default" | "danger";
   icon?: Icon;
 };
@@ -90,7 +89,6 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Substituto do window.confirm: abre o modal do app e resolve true/false. */
 export function useConfirm() {
   const context = useContext(ConfirmContext);
   if (!context) throw new Error("useConfirm precisa estar dentro de <ConfirmProvider>");

@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import { normalizeForSearch as normalize } from "../../lib/sanitize";
 import { focusSelected, handleOptionKeys, usePopover } from "./usePopover";
 
-export type DropdownOption<T extends string> = {
+type DropdownOption<T extends string> = {
   value: T;
   label: string;
   description?: string;

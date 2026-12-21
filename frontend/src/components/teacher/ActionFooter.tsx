@@ -50,7 +50,6 @@ function ActionButton({ label, icon: IconComponent, onAction, tone = "default", 
   );
 }
 
-/** Segundos em décimos, no formato brasileiro: 1500 → "1,5"; 2000 → "2". */
 const secondsLabel = (ms: number) =>
   (Math.ceil(ms / 100) / 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 
@@ -125,38 +124,5 @@ function HoldButton({ label, icon: IconComponent, onAction, tone = "danger", dis
       <IconComponent size={20} weight="bold" aria-hidden="true" />
       <Reveal>{holding ? `Segure… ${remaining}s` : `${label} (segure ${seconds}s)`}</Reveal>
     </button>
-  );
-}
-
-export function Toggle({
-  checked,
-  onChange,
-  label,
-  description,
-  disabled,
-}: {
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  label: string;
-  description?: string;
-  disabled?: boolean;
-}) {
-  return (
-    <label className="toggle-row" data-disabled={disabled || undefined}>
-      <span className="toggle-row__text">
-        <strong>{label}</strong>
-        {description && <span className="muted">{description}</span>}
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        className="toggle"
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-      >
-        <span className="toggle__thumb" />
-      </button>
-    </label>
   );
 }

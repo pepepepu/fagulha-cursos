@@ -1,5 +1,5 @@
 import { Archive, Eye, PencilSimpleLine } from "@phosphor-icons/react";
-import { STATUS_LABEL, statusOf } from "../../pages/teacher/teacherMeta";
+import { STATUS_LABEL, statusOf } from "./meta";
 
 const ICON = {
   published: <Eye size={13} weight="bold" />,

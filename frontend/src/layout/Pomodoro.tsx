@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { IconButton } from "../components/IconButton";
 import { dur, gsap, useGSAP, DURATION, EASE, RISE, STAGGER } from "../lib/motion";
+import { formatClock } from "../lib/format";
 import { readStorage, writeStorage } from "../lib/storage";
 import { useToast } from "../toast/ToastContext";
 import { MatchFlame, type MatchState } from "./MatchFlame";
@@ -31,11 +32,6 @@ const DONE_MESSAGE: Record<Phase, string> = {
 };
 
 const clampMinutes = (value: number) => Math.min(120, Math.max(1, Math.round(value) || 1));
-const format = (totalSeconds: number) => {
-  const m = Math.floor(totalSeconds / 60);
-  const s = totalSeconds % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-};
 
 function clampToViewport(pos: Position, el: HTMLElement | null): Position {
   const width = el?.offsetWidth ?? 260;
@@ -250,7 +246,7 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
       data-compact={compact || undefined}
       data-dragging={dragging || undefined}
       role="region"
-      aria-label={`Pomodoro: ${PHASE_LABEL[phase]}, ${format(remaining)}${running ? ", em andamento" : ""}`}
+      aria-label={`Pomodoro: ${PHASE_LABEL[phase]}, ${formatClock(remaining)}${running ? ", em andamento" : ""}`}
       style={style}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -261,7 +257,7 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
         <div className="pomodoro__compact">
           <DotsSixVertical size={16} className="pomodoro__grip" aria-hidden="true" />
           <MatchFlame progress={progress} state={matchState} size="sm" />
-          <span className="pomodoro__time pomodoro__time--compact">{format(remaining)}</span>
+          <span className="pomodoro__time pomodoro__time--compact">{formatClock(remaining)}</span>
           {running ? (
             <IconButton label="Pausar" size="sm" onClick={() => setRunning(false)}>
               <Pause size={16} weight="fill" />
@@ -306,7 +302,7 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
             <MatchFlame progress={progress} state={matchState} />
             <div className="pomodoro__main">
               <div className="pomodoro__time" aria-live="off">
-                {format(remaining)}
+                {formatClock(remaining)}
               </div>
               <p className="pomodoro__caption">{caption}</p>
               <div className="pomodoro__controls">
@@ -352,7 +348,6 @@ export function Pomodoro({ onClose }: { onClose: () => void }) {
               </label>
             </div>
           )}
-
         </>
       )}
     </div>

@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { markdownText, multilineText, plainText } from "../../lib/sanitize";
+import { hasUniqueItems } from "../../lib/schemas";
 import { slugify } from "./admin.shared";
-
-export const idParams = z.object({ id: z.uuid("ID inválido") });
-
-const uniqueIds = (ids: string[]) => new Set(ids).size === ids.length;
 
 export const MAX_CATEGORIES = { formations: 3, modules: 5, courses: 3 } as const;
 
@@ -12,7 +9,7 @@ const categoryIdsUpTo = (max: number) =>
   z
     .array(z.uuid("Categoria inválida"))
     .max(max, `Escolha no máximo ${max} categorias`)
-    .refine(uniqueIds, "Categoria repetida");
+    .refine(hasUniqueItems, "Categoria repetida");
 
 const title = plainText({ min: 2, max: 140, label: "Título" });
 const description = multilineText({ max: 2000, label: "Descrição" })
@@ -23,7 +20,7 @@ const slug = z
   .transform(slugify)
   .pipe(z.string().max(160, "Slug muito longo"));
 
-export const containerCreateSchemaFor = (maxCategories: number) =>
+export const containerCreateSchema = (maxCategories: number) =>
   z.object({
     title,
     slug: slug.optional(),
@@ -32,7 +29,7 @@ export const containerCreateSchemaFor = (maxCategories: number) =>
     isPublished: z.boolean().optional(),
   });
 
-export const containerUpdateSchemaFor = (maxCategories: number) =>
+export const containerUpdateSchema = (maxCategories: number) =>
   z.object({
     title: title.optional(),
     slug: slug.optional(),
@@ -42,13 +39,8 @@ export const containerUpdateSchemaFor = (maxCategories: number) =>
     isArchived: z.boolean().optional(),
   });
 
-export const containerCreateSchema = containerCreateSchemaFor(MAX_CATEGORIES.formations);
-export const containerUpdateSchema = containerUpdateSchemaFor(MAX_CATEGORIES.formations);
-export const moduleCreateSchema = containerCreateSchemaFor(MAX_CATEGORIES.modules);
-export const moduleUpdateSchema = containerUpdateSchemaFor(MAX_CATEGORIES.modules);
-
 export const orderedIdsSchema = z.object({
-  ids: z.array(z.uuid("ID inválido")).max(500).refine(uniqueIds, "Item repetido na lista"),
+  ids: z.array(z.uuid("ID inválido")).max(500).refine(hasUniqueItems, "Item repetido na lista"),
 });
 
 export const lessonCreateSchema = z.object({
@@ -86,6 +78,3 @@ export const categoryUpdateSchema = z.object({
   icon: categoryIcon.optional(),
   color: categoryColor.optional(),
 });
-
-export type ContainerCreate = z.infer<typeof containerCreateSchema>;
-export type ContainerUpdate = z.infer<typeof containerUpdateSchema>;

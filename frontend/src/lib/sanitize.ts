@@ -22,10 +22,9 @@ export function cleanMarkdown(value: string): string {
   return value.normalize("NFC").replace(/\r\n?/g, "\n").replace(CONTROL_CHARS, "").replace(DANGEROUS_BLOCKS, "");
 }
 
-export function normalizeForSearch(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+export const stripDiacritics = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+export const normalizeForSearch = (value: string) =>
+  stripDiacritics(value)
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
-}

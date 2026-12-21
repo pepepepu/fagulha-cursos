@@ -1,12 +1,7 @@
 import { ArrowClockwise, CloudSlash, WarningCircle } from "@phosphor-icons/react";
 import { ApiError } from "../api/client";
 
-/**
- * Estado de falha ao CARREGAR uma tela (sem isso a página ficaria vazia).
- * Erros de AÇÃO (salvar, matricular, entrar…) não passam por aqui: aparecem
- * como toast via useToast().error.
- */
-export function FormErrors({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+export function FormErrors({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   if (!error) return null;
 
   const offline = !(error instanceof ApiError);
@@ -25,7 +20,7 @@ export function FormErrors({ error, onRetry }: { error: unknown; onRetry?: () =>
           : (error.issues ?? []).map((issue) => issue.message).join(" · ") || "Tente de novo em instantes."}
       </p>
       <div className="state-fill__action">
-        <button type="button" className="btn" onClick={onRetry ?? (() => window.location.reload())}>
+        <button type="button" className="btn" onClick={onRetry}>
           <ArrowClockwise size={18} /> Tentar de novo
         </button>
       </div>

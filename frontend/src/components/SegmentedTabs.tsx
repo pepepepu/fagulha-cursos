@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { dur, gsap, DURATION, EASE } from "../lib/motion";
 
-export type SegmentOption<T extends string> = { value: T; label: string; count?: number };
+type SegmentOption<T extends string> = { value: T; label: string; count?: number };
 
 export function SegmentedTabs<T extends string>({
   options,

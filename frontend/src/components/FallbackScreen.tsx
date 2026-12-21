@@ -16,7 +16,6 @@ type Props = {
 };
 
 export function FallbackScreen({ code, title, description, icon, actions, details, inline: inlineProp }: Props) {
-  /* Dentro da moldura do app, a tela de erro ocupa só a área de conteúdo. */
   const inShell = useInShell();
   const inline = inlineProp ?? inShell;
   const rootRef = useRef<HTMLDivElement>(null);

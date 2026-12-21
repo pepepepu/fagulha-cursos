@@ -1,10 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { AppError, NotFoundError } from "../../lib/errors";
+import { NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
+import { assertCompleteOrder, idParams } from "../../lib/schemas";
 import { cleanMarkdown, plainText } from "../../lib/sanitize";
 
-export const NOTEBOOK_COLORS = [
+const NOTEBOOK_COLORS = [
   "ember",
   "amber",
   "sand",
@@ -16,9 +17,8 @@ export const NOTEBOOK_COLORS = [
   "rose",
   "graphite",
 ] as const;
-export const NOTEBOOK_COVERS = ["plain", "dots", "grid", "lines", "geometric", "organic"] as const;
+const NOTEBOOK_COVERS = ["plain", "dots", "grid", "lines", "geometric", "organic"] as const;
 
-const idParams = z.object({ id: z.uuid("ID inválido") });
 const title = plainText({ min: 1, max: 120, label: "Título" });
 const notebookCreate = z.object({
   title,
@@ -56,14 +56,9 @@ const excerpt = (md: string) =>
     .trim()
     .slice(0, 160);
 
-const toSummary = (n: { id: string; title: string; orderIndex: number; updatedAt: Date; createdAt: Date; contentMd: string }) => ({
-  id: n.id,
-  title: n.title,
-  orderIndex: n.orderIndex,
-  updatedAt: n.updatedAt,
-  createdAt: n.createdAt,
-  excerpt: excerpt(n.contentMd),
-});
+type NoteRow = { id: string; title: string; orderIndex: number; updatedAt: Date; createdAt: Date; contentMd: string };
+
+const toSummary = ({ contentMd, ...note }: NoteRow) => ({ ...note, excerpt: excerpt(contentMd) });
 
 export async function notebookRoutes(app: FastifyInstance) {
   app.addHook("preHandler", app.authenticate);
@@ -162,11 +157,8 @@ export async function notebookRoutes(app: FastifyInstance) {
     const { id } = idParams.parse(request.params);
     const { ids } = orderBody.parse(request.body);
     await ownNotebook(id, request.user.sub);
-    const owned = await prisma.note.count({ where: { notebookId: id, id: { in: ids } } });
-    const total = await prisma.note.count({ where: { notebookId: id } });
-    if (owned !== ids.length || total !== ids.length || new Set(ids).size !== ids.length) {
-      throw new AppError("A lista precisa conter todas as anotações do caderno", 400, "INVALID_ORDER");
-    }
+    const notes = await prisma.note.findMany({ where: { notebookId: id }, select: { id: true } });
+    assertCompleteOrder(notes.map((note) => note.id), ids, "A lista precisa conter todas as anotações do caderno");
     await prisma.$transaction(ids.map((noteId, orderIndex) => prisma.note.update({ where: { id: noteId }, data: { orderIndex } })));
     return { ok: true };
   });

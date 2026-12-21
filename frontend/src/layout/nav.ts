@@ -43,12 +43,8 @@ export const navItemsFor = (role: Role | undefined, surface: "desktop" | "mobile
     (item) => item.show === undefined || item.show === "both" || item.show === surface,
   );
 
-/*
- * Menu lateral em árvore (BranchedMenu). Os mesmos destinos da navegação plana,
- * agrupados em seções. Itens sem `children` ficam no topo como atalhos diretos.
- */
 type NavTreeItem = { value: string; label: string; icon: Icon; to: string; end?: boolean };
-export type NavTreeNode = NavTreeItem | { label: string; children: NavTreeItem[] };
+type NavTreeNode = NavTreeItem | { label: string; children: NavTreeItem[] };
 
 const byPath = (items: NavItem[], path: string): NavTreeItem => {
   const item = items.find((i) => i.to === path);
@@ -90,7 +86,6 @@ export const learnSection = (pathname: string) => {
 
 export const sectionPath = (pathname: string) => learnSection(pathname) ?? pathname;
 
-/** Destino da árvore que corresponde à rota atual (o caminho mais longo que casar). */
 export const activeNavValue = (tree: NavTreeNode[], currentPath: string) => {
   const pathname = sectionPath(currentPath);
   const leaves = tree.flatMap((node) => ("children" in node ? node.children : [node]));

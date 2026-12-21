@@ -13,7 +13,7 @@ import { ApiError } from "../api/client";
 import { IconButton } from "../components/IconButton";
 import { DURATION, dur, EASE, gsap, RISE, useGSAP } from "../lib/motion";
 
-export type ToastKind = "success" | "error" | "info";
+type ToastKind = "success" | "error" | "info";
 
 type ToastItem = {
   id: number;
@@ -156,7 +156,6 @@ function ToastCard({
   useGSAP(
     () => {
       if (!toast.leaving) return;
-      // Primeiro desliza e some (só transform/opacity), depois fecha o espaço.
       gsap
         .timeline({ onComplete: () => onRemoved(toast.id) })
         .to(ref.current, { x: 28, autoAlpha: 0, duration: dur(DURATION.base), ease: EASE.in })

@@ -56,18 +56,25 @@ describe("evaluateTrack", () => {
   });
 });
 
+const completion = (isCompleted: boolean, completedLessons = 0) => ({ isCompleted, completedLessons });
+
 describe("courseAccess", () => {
   it("curso avulso (fora de módulos) é livre", () => {
-    expect(courseAccess(false, []).isAccessible).toBe(true);
+    expect(courseAccess(completion(false), []).isAccessible).toBe(true);
   });
   it("basta estar desbloqueado em um dos módulos", () => {
-    expect(courseAccess(false, [false, true]).isAccessible).toBe(true);
+    expect(courseAccess(completion(false), [false, true]).isAccessible).toBe(true);
   });
   it("bloqueado em todos e não concluído → sem acesso", () => {
-    expect(courseAccess(false, [false, false]).isAccessible).toBe(false);
+    expect(courseAccess(completion(false), [false, false]).isAccessible).toBe(false);
+  });
+  it("curso já iniciado continua acessível se a trilha voltar a travar", () => {
+    expect(courseAccess(completion(false, 1), [false])).toEqual({ isUnlocked: false, isAccessible: true });
+    const result = evaluateTrack([course("a", 2), course("b", 2), course("c", 1)], done("a-1", "b-1"));
+    expect(result.map((r) => r.status)).toEqual(["AVAILABLE", "AVAILABLE", "LOCKED"]);
   });
   it("concluído sempre pode revisar", () => {
-    expect(courseAccess(true, [false]).isAccessible).toBe(true);
+    expect(courseAccess(completion(true, 1), [false]).isAccessible).toBe(true);
   });
 });
 

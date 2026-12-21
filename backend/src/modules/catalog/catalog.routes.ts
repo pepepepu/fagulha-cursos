@@ -1,18 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { prisma } from "../../lib/prisma";
-import { loadEnrollmentScope } from "../progress/enrollment";
-
-const visible = { isPublished: true, isArchived: false } as const;
-
-const categorySelect = {
-  categories: {
-    select: { category: { select: { slug: true, name: true, icon: true, color: true } } },
-    orderBy: { orderIndex: "asc" },
-  },
-} as const;
-
-type WithCategories = { categories: { category: { slug: string; name: string; icon: string | null } }[] };
-const flattenCategories = (item: WithCategories) => item.categories.map((c) => c.category);
+import { ACTIVE_LESSON, VISIBLE, categoriesSelect, flattenCategories } from "../content/content.queries";
+import { loadEnrollmentScope } from "../progress/enrollment.scope";
 
 export async function catalogRoutes(app: FastifyInstance) {
   app.get("/", { preHandler: app.authenticate }, async (request) => {
@@ -21,49 +10,49 @@ export async function catalogRoutes(app: FastifyInstance) {
       prisma.category.findMany({ select: { slug: true, name: true, icon: true, color: true }, orderBy: { name: "asc" } }),
 
       prisma.formation.findMany({
-        where: visible,
+        where: VISIBLE,
         orderBy: { title: "asc" },
         select: {
           id: true,
           slug: true,
           title: true,
           description: true,
-          ...categorySelect,
-          _count: { select: { modules: { where: { module: visible } } } },
+          ...categoriesSelect,
+          _count: { select: { modules: { where: { module: VISIBLE } } } },
         },
       }),
 
       prisma.module.findMany({
-        where: visible,
+        where: VISIBLE,
         orderBy: { title: "asc" },
         select: {
           id: true,
           slug: true,
           title: true,
           description: true,
-          ...categorySelect,
+          ...categoriesSelect,
           formations: {
-            where: { formation: visible },
+            where: { formation: VISIBLE },
             select: { formation: { select: { id: true, title: true } } },
           },
-          _count: { select: { courses: { where: { course: visible } } } },
+          _count: { select: { courses: { where: { course: VISIBLE } } } },
         },
       }),
 
       prisma.course.findMany({
-        where: visible,
+        where: VISIBLE,
         orderBy: { title: "asc" },
         select: {
           id: true,
           slug: true,
           title: true,
           description: true,
-          ...categorySelect,
+          ...categoriesSelect,
           modules: {
-            where: { module: visible },
+            where: { module: VISIBLE },
             select: { module: { select: { id: true, title: true } } },
           },
-          _count: { select: { lessons: { where: { isArchived: false } } } },
+          _count: { select: { lessons: { where: ACTIVE_LESSON } } },
         },
       }),
     ]);

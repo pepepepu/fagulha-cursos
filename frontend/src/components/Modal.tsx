@@ -2,13 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { prefersReducedMotion } from "../lib/motion";
 
-const EXIT_MS = 260; // = --dur-base
+const EXIT_MS = 260;
 
-/**
- * Modal acessível sobre o <dialog> nativo: foco preso dentro dele, Esc fecha,
- * clique fora fecha, e o fundo recebe blur. Entrada/saída animadas só com
- * opacity/transform (CSS), sem layout, para não engasgar.
- */
 export function Modal({
   open,
   onClose,
@@ -51,8 +46,6 @@ export function Modal({
     const el = ref.current;
     if (!mounted || !el || el.open) return;
     el.showModal();
-    // O autoFocus do React roda antes do showModal; o dialog então focaria o
-    // primeiro botão. Marque o alvo com data-autofocus.
     el.querySelector<HTMLElement>("[data-autofocus]")?.focus();
   }, [mounted]);
 

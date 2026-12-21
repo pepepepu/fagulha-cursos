@@ -33,6 +33,11 @@ export function courseCompletion(lessonIds: string[], done: ReadonlySet<string>,
   };
 }
 
+type CourseCompletion = ReturnType<typeof courseCompletion>;
+
+const canStudy = (completion: Pick<CourseCompletion, "isCompleted" | "completedLessons">, isUnlocked: boolean) =>
+  isUnlocked || completion.isCompleted || completion.completedLessons > 0;
+
 export function evaluateTrack(
   courses: TrackCourseInput[],
   done: ReadonlySet<string>,
@@ -48,14 +53,15 @@ export function evaluateTrack(
     const isUnlocked = allPreviousCompleted;
     allPreviousCompleted &&= completion.isCompleted;
 
-    const status: CourseStatus = completion.isCompleted ? "COMPLETED" : isUnlocked ? "AVAILABLE" : "LOCKED";
+    const isAccessible = canStudy(completion, isUnlocked);
+    const status: CourseStatus = completion.isCompleted ? "COMPLETED" : isAccessible ? "AVAILABLE" : "LOCKED";
 
     return {
       courseId: course.courseId,
       position: index + 1,
       ...completion,
       isUnlocked,
-      isAccessible: completion.isCompleted || isUnlocked,
+      isAccessible,
       status,
     };
   });
@@ -90,9 +96,12 @@ export function summarize(
   };
 }
 
-export function courseAccess(isCompleted: boolean, unlockedInModules: boolean[]) {
+export function courseAccess(
+  completion: Pick<CourseCompletion, "isCompleted" | "completedLessons">,
+  unlockedInModules: boolean[],
+) {
   const isUnlocked = unlockedInModules.length === 0 || unlockedInModules.some(Boolean);
-  return { isCompleted, isUnlocked, isAccessible: isCompleted || isUnlocked };
+  return { isUnlocked, isAccessible: canStudy(completion, isUnlocked) };
 }
 
 export function nextPendingLesson(lessonIds: string[], done: ReadonlySet<string>): string | null {

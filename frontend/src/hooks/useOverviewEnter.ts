@@ -1,16 +1,6 @@
 import { useRef } from "react";
 import { DURATION, dur, EASE, gsap, lockTransitions, RISE, STAGGER, stagger, useGSAP } from "../lib/motion";
 
-/*
- * Abertura das telas de formação, módulo e curso (lado do aluno), em sequência:
- * 1. o "voltar" desliza da esquerda;
- * 2. o ícone do nível "estala" girando de leve;
- * 3. sobrelinha, título e categorias sobem em cascata;
- * 4. o anel de progresso gira para o lugar (o preenchimento já se anima sozinho);
- * 5. o resto da página (descrição, matrícula, cartões, botão) entra em seguida,
- *    com os ícones dos cartões estalando por último.
- * Só transform/opacity; a página usa "page--choreo" para não somar o page-in do CSS.
- */
 export function useOverviewEnter<T extends HTMLElement>(animationKey: string) {
   const ref = useRef<T>(null);
 

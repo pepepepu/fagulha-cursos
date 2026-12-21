@@ -148,7 +148,7 @@
   margin: 0;
   color: var(--success);
 }
-.bulk-summary__errors {
+.problem-list {
   margin: 0;
   padding-left: 18px;
   color: var(--danger);

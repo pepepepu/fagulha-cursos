@@ -1,26 +1,28 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { CatalogCard, learnPath } from "../../components/CatalogCard";
+import { CatalogCards } from "../../components/CatalogCard";
 import { plural } from "../../lib/plural";
 import { CategoryBadge } from "../../components/CategoryBadge";
 import { FormErrors } from "../../components/FormErrors";
-import type { Level } from "../../components/LevelShape";
+import { LEVEL_TITLE, type Level } from "../../components/LevelShape";
 import { StaggerList } from "../../components/StaggerList";
 import { useCatalog } from "../../hooks/useCatalog";
 import { AppShell } from "../../layout/AppShell";
 import { SearchField } from "../../components/SearchField";
 import { PageHeader } from "../../components/PageHeader";
 import { SplitPage } from "../../components/ScrollPane";
+import { CATALOG_ITEMS, type CatalogItem } from "../../lib/catalogItems";
 import { cleanText } from "../../lib/sanitize";
 import { searchCatalog } from "../../lib/search";
 import { LoadingState } from "../../components/StateViews";
 
+const LEVELS: Level[] = ["formation", "module", "course"];
 const SUGGESTIONS = ["UIUX", "Front-end", "API", "Banco de dados", "Git"];
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
-  const { data, loading, error } = useCatalog();
+  const { data, error, reload } = useCatalog();
 
   const results = useMemo(() => (data ? searchCatalog(data, query) : null), [data, query]);
 
@@ -58,8 +60,8 @@ export function SearchPage() {
           </>
         }
       >
-        {loading && !data && <LoadingState label="Carregando o catálogo…" />}
-        {error !== null && <FormErrors error={error} />}
+        {!data && error === null && <LoadingState label="Carregando o catálogo…" />}
+        {!data && error !== null && <FormErrors error={error} onRetry={() => void reload()} />}
 
         {results && query && (
           <>
@@ -79,26 +81,9 @@ export function SearchPage() {
             )}
 
             <StaggerList animationKey={results.query} className="catalog-groups">
-              <ResultSection
-                level="formation"
-                items={results.formations.map((f) => ({ ...f, meta: plural(f.moduleCount, "módulo", "módulos") }))}
-              />
-              <ResultSection
-                level="module"
-                items={results.modules.map((m) => ({
-                  ...m,
-                  meta: plural(m.courseCount, "curso", "cursos"),
-                  parents: m.formations,
-                }))}
-              />
-              <ResultSection
-                level="course"
-                items={results.courses.map((c) => ({
-                  ...c,
-                  meta: plural(c.lessonCount, "aula", "aulas"),
-                  parents: c.modules,
-                }))}
-              />
+              {LEVELS.map((level) => (
+                <ResultSection key={level} level={level} items={CATALOG_ITEMS[level](results)} />
+              ))}
             </StaggerList>
           </>
         )}
@@ -107,34 +92,16 @@ export function SearchPage() {
   );
 }
 
-const SECTION_TITLE: Record<Level, string> = { formation: "Formações", module: "Módulos", course: "Cursos" };
-
-function ResultSection({
-  level,
-  items,
-}: {
-  level: Level;
-  items: {
-    id: string;
-    title: string;
-    description: string | null;
-    categories: { slug: string; name: string }[];
-    meta: string;
-    parents?: { id: string; title: string }[];
-    isEnrolled?: boolean;
-  }[];
-}) {
+function ResultSection({ level, items }: { level: Level; items: CatalogItem[] }) {
   if (items.length === 0) return null;
   return (
-    <section className="catalog-group" aria-label={SECTION_TITLE[level]}>
+    <section className="catalog-group" aria-label={LEVEL_TITLE[level]}>
       <header className="catalog-group__header">
-        <h2 className="catalog-group__title">{SECTION_TITLE[level]}</h2>
+        <h2 className="catalog-group__title">{LEVEL_TITLE[level]}</h2>
         <span className="muted">{items.length}</span>
       </header>
       <div className="catalog-grid">
-        {items.map((item) => (
-          <CatalogCard key={item.id} level={level} {...item} to={learnPath(level, item.id)} />
-        ))}
+        <CatalogCards level={level} items={items} />
       </div>
     </section>
   );

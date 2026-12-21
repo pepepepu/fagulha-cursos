@@ -11,8 +11,11 @@ import { learnRoutes } from "./modules/progress/learn.routes";
 import { notebookRoutes } from "./modules/notebooks/notebooks.routes";
 import { usersRoutes } from "./modules/users/users.routes";
 
+const BODY_LIMIT = 5 * 1024 * 1024;
+
 export async function buildApp() {
   const app = Fastify({
+    bodyLimit: BODY_LIMIT,
     logger: env.NODE_ENV === "test" ? false : { level: env.NODE_ENV === "production" ? "info" : "debug" },
   });
 

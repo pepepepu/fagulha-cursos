@@ -34,19 +34,19 @@ createRoot(document.getElementById("root")!).render(
     <ThemeProvider>
       <ToastProvider>
         <ConfirmProvider>
-        <HashRouter>
-          <RouteErrorBoundary>
-            <AuthProvider>
-              <SessionScope>
-                <StudyModesProvider>
-                  <ExportProvider>
-                    <App />
-                  </ExportProvider>
-                </StudyModesProvider>
-              </SessionScope>
-            </AuthProvider>
-          </RouteErrorBoundary>
-        </HashRouter>
+          <HashRouter>
+            <RouteErrorBoundary>
+              <AuthProvider>
+                <SessionScope>
+                  <StudyModesProvider>
+                    <ExportProvider>
+                      <App />
+                    </ExportProvider>
+                  </StudyModesProvider>
+                </SessionScope>
+              </AuthProvider>
+            </RouteErrorBoundary>
+          </HashRouter>
         </ConfirmProvider>
       </ToastProvider>
     </ThemeProvider>

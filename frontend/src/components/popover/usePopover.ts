@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
-export type Placement = { up: boolean; right: boolean };
+type Placement = { up: boolean; right: boolean };
 
 const GAP = 8;
 const EDGE = 12;

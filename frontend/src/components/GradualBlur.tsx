@@ -1,8 +1,3 @@
-/*
- * GradualBlur: desfoque progressivo na borda de uma área com rolagem.
- * Portado para TypeScript a partir do componente "GradualBlur" do React Bits.
- * O elemento pai precisa ter position: relative; o rolável é o irmão (ou o próprio pai).
- */
 import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from "react";
 import "./GradualBlur.css";
 
@@ -49,7 +44,7 @@ const findScroller = (
   return sibling || (scrolls(parent) ? parent : null);
 };
 
-export type GradualBlurProps = {
+type GradualBlurProps = {
   position?: Edge;
   target?: "parent" | "page";
   height?: Length;
@@ -61,7 +56,6 @@ export type GradualBlurProps = {
   opacity?: number;
   saturation?: number;
   tint?: string;
-  /** Some quando não há mais conteúdo para rolar naquela direção. */
   autoHide?: boolean;
   container?: ContainerRef;
   hoverIntensity?: number;
@@ -194,8 +188,6 @@ export function GradualBlur({
     source.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     const observer = element && typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
-    /* O conteúdo da área rolável pode trocar sem a área ser recriada (moldura
-       persistente do app): acompanha também os filhos que entram e saem. */
     const watchChildren = () => {
       if (!observer || !element) return;
       observer.disconnect();

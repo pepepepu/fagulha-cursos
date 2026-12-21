@@ -7,12 +7,6 @@ import { handleOptionKeys, usePopover } from "../popover/usePopover";
 
 export const MAX_CATEGORIES: Record<ContainerKind, number> = { formations: 3, modules: 5, courses: 3 };
 
-
-/*
- * Escolha de categorias em duas partes: só as escolhidas aparecem (como etiquetas
- * removíveis) e o resto fica num menu com busca. Assim a tela não cresce junto
- * com a quantidade de categorias cadastradas.
- */
 export function CategoryPicker({
   categories,
   value,

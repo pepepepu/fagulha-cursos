@@ -59,7 +59,6 @@
   right: -4px;
 }
 
-/* A duração do pavio é o próprio atraso do tooltip, por isso fica linear e vem da variável. */
 .warm-tooltip__fuse[data-fuse="arming"] {
   opacity: 1;
   transform: scaleX(1);
