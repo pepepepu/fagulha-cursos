@@ -1,4 +1,4 @@
-import { ListChecks, Plus, X } from "@phosphor-icons/react";
+import { ListChecks, Plus } from "@phosphor-icons/react";
 import { useId, useState, type FormEvent } from "react";
 import { quizzesAdminApi, type QuizInput, type QuizQuestionInput } from "../../api/quizzes";
 import { useConfirm } from "../../dialog/ConfirmContext";
@@ -9,8 +9,7 @@ import { moveItem } from "../../lib/order";
 import { useToast } from "../../toast/ToastContext";
 import { ActionError, ProblemList } from "../ActionError";
 import { FormErrors } from "../FormErrors";
-import { IconButton } from "../IconButton";
-import { Modal } from "../Modal";
+import { Modal, ModalBody, ModalFeedback, ModalFooter, ModalHeader } from "../Modal";
 import { Spinner } from "../Spinner";
 import { LoadingState } from "../StateViews";
 import { LessonSelect } from "./LessonSelect";
@@ -37,13 +36,13 @@ export function QuizEditorModal({
   const [form, setForm] = useState<QuizInput | null>(null);
   const [initial, setInitial] = useState<string>("");
   const [error, setError] = useState<unknown>(null);
-  const [showProblems, setShowProblems] = useState(false);
+  const [rejections, setRejections] = useState(0);
   const [lastTarget, setLastTarget] = useState<string | null>(null);
 
   if (target !== lastTarget) {
     setLastTarget(target);
     setError(null);
-    setShowProblems(false);
+    setRejections(0);
     const blank = target === "new" ? blankQuiz() : null;
     setForm(blank);
     setInitial(blank ? JSON.stringify(blank) : "");
@@ -91,126 +90,130 @@ export function QuizEditorModal({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (problems.length > 0) setShowProblems(true);
-    else void save();
+    if (problems.length === 0) {
+      void save();
+      return;
+    }
+    setError(null);
+    setRejections((n) => n + 1);
   };
 
   return (
     <Modal open={target !== null} onClose={() => void close()} labelledBy={titleId} size="lg">
-      <form className="editor-modal quiz-editor" onSubmit={submit} noValidate>
-        <div className="quiz-editor__head">
-          <h2 id={titleId} className="editor-modal__title">
+      <form className="modal__form" onSubmit={submit} noValidate>
+        <ModalHeader onClose={() => void close()}>
+          <h2 id={titleId} className="modal__title">
             <ListChecks size={22} weight="duotone" /> {existingId ? "Editar questionário" : "Novo questionário"}
           </h2>
-          <IconButton label="Fechar" onClick={() => void close()}>
-            <X size={18} />
-          </IconButton>
-        </div>
+        </ModalHeader>
 
-        {!form && loaded.error !== null && <FormErrors error={loaded.error} onRetry={() => void loaded.reload()} />}
-        {!form && loaded.error === null && <LoadingState label="Abrindo questionário…" />}
+        <ModalBody className="quiz-editor">
+          {!form && loaded.error !== null && <FormErrors error={loaded.error} onRetry={() => void loaded.reload()} />}
+          {!form && loaded.error === null && <LoadingState label="Abrindo questionário…" />}
 
-        {form && (
-          <>
-            <div className="field">
-              <label className="field__label" htmlFor={`${titleId}-title`}>
-                Título
-              </label>
-              <input
-                id={`${titleId}-title`}
-                className="input"
-                value={form.title}
-                maxLength={200}
-                data-autofocus
-                onChange={(e) => set("title", e.target.value)}
-              />
-            </div>
-            <div className="field">
-              <label className="field__label" htmlFor={`${titleId}-desc`}>
-                Descrição (opcional)
-              </label>
-              <textarea
-                id={`${titleId}-desc`}
-                className="input md-field__input"
-                rows={2}
-                maxLength={2000}
-                value={form.description ?? ""}
-                onChange={(e) => set("description", e.target.value || null)}
-              />
-            </div>
-            <div className="quiz-editor__row">
-              <LessonSelect lessons={lessons} value={form.lessonId} onChange={(v) => set("lessonId", v)} />
+          {form && (
+            <>
               <div className="field">
-                <label className="field__label" htmlFor={`${titleId}-pass`}>
-                  Nota mínima (%)
+                <label className="field__label" htmlFor={`${titleId}-title`}>
+                  Título
                 </label>
                 <input
-                  id={`${titleId}-pass`}
+                  id={`${titleId}-title`}
                   className="input"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={100}
-                  value={form.passPercent}
-                  onChange={(e) => set("passPercent", Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0))))}
+                  value={form.title}
+                  maxLength={200}
+                  data-autofocus
+                  onChange={(e) => set("title", e.target.value)}
                 />
               </div>
-            </div>
-            <div className="quiz-editor__toggles">
-              <Toggle
-                label="Obrigatório"
-                description="Conta para concluir o curso"
-                checked={form.isRequired}
-                onChange={(v) => set("isRequired", v)}
-              />
-              <Toggle
-                label="Embaralhar questões"
-                description="Ordem diferente a cada tentativa"
-                checked={form.shuffleQuestions}
-                onChange={(v) => set("shuffleQuestions", v)}
-              />
-              <Toggle
-                label="Publicado"
-                description="Visível para os alunos"
-                checked={form.isPublished}
-                onChange={(v) => set("isPublished", v)}
-              />
-            </div>
-
-            <ol className="quiz-editor__questions">
-              {form.questions.map((question, index) => (
-                <QuestionEditor
-                  key={index}
-                  index={index}
-                  total={form.questions.length}
-                  question={question}
-                  onChange={(patch) => setQuestion(index, patch)}
-                  onMove={moveQuestion}
-                  onRemove={() => removeQuestion(index)}
+              <div className="field">
+                <label className="field__label" htmlFor={`${titleId}-desc`}>
+                  Descrição (opcional)
+                </label>
+                <textarea
+                  id={`${titleId}-desc`}
+                  className="input md-field__input"
+                  rows={2}
+                  maxLength={2000}
+                  value={form.description ?? ""}
+                  onChange={(e) => set("description", e.target.value || null)}
                 />
-              ))}
-            </ol>
-            <button
-              type="button"
-              className="btn quiz-editor__add"
-              onClick={() => set("questions", [...form.questions, blankQuestion()])}
-            >
-              <Plus size={18} /> Adicionar questão
-            </button>
+              </div>
+              <div className="quiz-editor__row">
+                <LessonSelect lessons={lessons} value={form.lessonId} onChange={(v) => set("lessonId", v)} />
+                <div className="field">
+                  <label className="field__label" htmlFor={`${titleId}-pass`}>
+                    Nota mínima (%)
+                  </label>
+                  <input
+                    id={`${titleId}-pass`}
+                    className="input"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={100}
+                    value={form.passPercent}
+                    onChange={(e) => set("passPercent", Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0))))}
+                  />
+                </div>
+              </div>
+              <div className="quiz-editor__toggles">
+                <Toggle
+                  label="Obrigatório"
+                  description="Conta para concluir o curso"
+                  checked={form.isRequired}
+                  onChange={(v) => set("isRequired", v)}
+                />
+                <Toggle
+                  label="Embaralhar questões"
+                  description="Ordem diferente a cada tentativa"
+                  checked={form.shuffleQuestions}
+                  onChange={(v) => set("shuffleQuestions", v)}
+                />
+                <Toggle
+                  label="Publicado"
+                  description="Visível para os alunos"
+                  checked={form.isPublished}
+                  onChange={(v) => set("isPublished", v)}
+                />
+              </div>
 
-            {showProblems && <ProblemList problems={problems} />}
-            <ActionError error={error} />
+              <ol className="quiz-editor__questions">
+                {form.questions.map((question, index) => (
+                  <QuestionEditor
+                    key={index}
+                    index={index}
+                    total={form.questions.length}
+                    question={question}
+                    onChange={(patch) => setQuestion(index, patch)}
+                    onMove={moveQuestion}
+                    onRemove={() => removeQuestion(index)}
+                  />
+                ))}
+              </ol>
+              <button
+                type="button"
+                className="btn quiz-editor__add"
+                onClick={() => set("questions", [...form.questions, blankQuestion()])}
+              >
+                <Plus size={18} /> Adicionar questão
+              </button>
 
-            <div className="editor-modal__actions quiz-editor__actions">
-              <button type="button" className="btn btn--ghost" onClick={() => void close()}>
-                Cancelar
-              </button>
-              <button type="submit" className="btn btn--primary" disabled={saving}>
-                {saving && <Spinner />} {saving ? "Salvando…" : "Salvar questionário"}
-              </button>
-            </div>
-          </>
-        )}
+              <ModalFeedback signal={error ?? rejections}>
+                {rejections > 0 && <ProblemList problems={problems} />}
+                <ActionError error={error} />
+              </ModalFeedback>
+            </>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          <button type="button" className="btn btn--ghost" onClick={() => void close()}>
+            Cancelar
+          </button>
+          <button type="submit" className="btn btn--primary" disabled={saving || !form}>
+            {saving && <Spinner />} {saving ? "Salvando…" : "Salvar questionário"}
+          </button>
+        </ModalFooter>
       </form>
     </Modal>
   );

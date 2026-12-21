@@ -277,6 +277,7 @@ label .input-wrap {
   background: transparent;
   color: var(--text);
   max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px);
   overflow: visible;
 }
@@ -299,7 +300,12 @@ label .input-wrap {
   background: var(--scrim);
 }
 .modal__panel {
-  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--glass-strong);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
@@ -337,10 +343,74 @@ label .input-wrap {
   }
 }
 
-.confirm {
+.modal__form {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.modal__head,
+.modal__foot {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+}
+.modal__head {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 14px 26px;
+}
+.modal__heading {
+  flex: 1;
+  min-width: 0;
   display: grid;
   gap: 10px;
 }
+.modal__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 1.3rem;
+}
+.modal__title > svg {
+  flex: none;
+}
+.modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px;
+  padding: 4px 26px 20px;
+}
+.modal__foot {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 14px 26px 18px;
+  border-top: 1px solid var(--border);
+}
+.modal__feedback {
+  display: grid;
+  gap: 6px;
+  scroll-margin-block: 12px;
+}
+@media (max-width: 767px) {
+  .modal__head {
+    padding: 14px 12px 10px 18px;
+  }
+  .modal__body {
+    padding-inline: 18px;
+  }
+  .modal__foot {
+    padding: 12px 18px 14px;
+  }
+}
+
 .confirm__icon {
   width: 52px;
   height: 52px;
@@ -351,7 +421,7 @@ label .input-wrap {
   background: var(--accent-soft);
   color: var(--accent);
 }
-.confirm[data-tone="danger"] .confirm__icon {
+.confirm__icon[data-tone="danger"] {
   background: var(--danger-soft);
   color: var(--danger);
 }
@@ -372,15 +442,14 @@ label .input-wrap {
   color: var(--text);
   overflow-wrap: anywhere;
 }
-.confirm__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 14px;
+.modal__foot.confirm__actions {
+  border-top: 0;
+  padding-top: 4px;
 }
 @media (max-width: 479px) {
-  .confirm__actions {
+  .modal__foot.confirm__actions {
     flex-direction: column-reverse;
+    flex-wrap: nowrap;
   }
   .confirm__actions .btn {
     width: 100%;

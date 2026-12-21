@@ -1,11 +1,9 @@
-import { X } from "@phosphor-icons/react";
 import { useId, useState, type FormEvent } from "react";
 import { notebooksApi, type Notebook, type NotebookInput } from "../../api/notebooks";
 import { useAction } from "../../hooks/useAction";
 import { useToast } from "../../toast/ToastContext";
 import { ActionError } from "../ActionError";
-import { IconButton } from "../IconButton";
-import { Modal } from "../Modal";
+import { Modal, ModalBody, ModalFeedback, ModalFooter, ModalHeader } from "../Modal";
 import { NOTEBOOK_COLORS, NOTEBOOK_COVERS, NotebookCoverArt } from "./NotebookCoverArt";
 
 type NotebookTarget = NotebookInput & { id: string };
@@ -53,15 +51,14 @@ export function NotebookFormModal({
 
   return (
     <Modal open={target !== null} onClose={onClose} labelledBy={titleId} size="lg">
-      <form className="nb-form" onSubmit={submit}>
-        <header className="nb-form__head">
-          <h2 id={titleId}>{isNew ? "Novo caderno" : "Editar caderno"}</h2>
-          <IconButton size="sm" label="Fechar" onClick={onClose}>
-            <X size={18} />
-          </IconButton>
-        </header>
+      <form className="modal__form" onSubmit={submit}>
+        <ModalHeader onClose={onClose}>
+          <h2 id={titleId} className="modal__title">
+            {isNew ? "Novo caderno" : "Editar caderno"}
+          </h2>
+        </ModalHeader>
 
-        <div className="nb-form__body scroll-area">
+        <ModalBody className="nb-form__body">
           <div className="nb-form__preview" data-color={form.color}>
             <NotebookCoverArt color={form.color} cover={form.cover} />
             <span className="nb-label">
@@ -121,18 +118,20 @@ export function NotebookFormModal({
               </div>
             </fieldset>
 
-            <ActionError error={error} />
+            <ModalFeedback signal={error}>
+              <ActionError error={error} />
+            </ModalFeedback>
           </div>
-        </div>
+        </ModalBody>
 
-        <footer className="nb-form__foot">
+        <ModalFooter>
           <button type="button" className="btn btn--ghost" onClick={onClose}>
             Cancelar
           </button>
           <button type="submit" className="btn btn--primary" disabled={saving || !form.title.trim()}>
             {saving ? "Salvando…" : isNew ? "Criar caderno" : "Salvar"}
           </button>
-        </footer>
+        </ModalFooter>
       </form>
     </Modal>
   );

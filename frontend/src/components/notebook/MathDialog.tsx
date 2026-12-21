@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { Modal } from "../Modal";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "../Modal";
 
 export type MathMode = "inline" | "block";
 export type MathTarget = { mode: MathMode; latex: string; pos: number | null };
@@ -30,37 +30,43 @@ function MathForm({ titleId, target, onClose, onApply }: Props & { titleId: stri
   };
 
   return (
-    <form className="note-dialog" onSubmit={submit}>
-      <h2 id={titleId}>{isInline ? "Fórmula na linha" : "Fórmula em destaque"}</h2>
-      <label className="field">
-        <span className="field__label">LaTeX</span>
-        <textarea
-          className="input note-dialog__latex"
-          value={latex}
-          data-autofocus
-          rows={isInline ? 2 : 4}
-          spellCheck={false}
-          placeholder={isInline ? "a^2 + b^2 = c^2" : "\\int_0^1 x^2\\,dx"}
-          onChange={(e) => setLatex(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.ctrlKey || e.metaKey || isInline)) {
-              e.preventDefault();
-              e.currentTarget.form?.requestSubmit();
-            }
-          }}
-        />
-      </label>
-      <div className="note-dialog__preview prose" aria-live="polite">
-        <MathPreview latex={latex} block={!isInline} />
-      </div>
-      <div className="note-dialog__actions">
+    <form className="modal__form" onSubmit={submit}>
+      <ModalHeader onClose={onClose}>
+        <h2 id={titleId} className="modal__title">
+          {isInline ? "Fórmula na linha" : "Fórmula em destaque"}
+        </h2>
+      </ModalHeader>
+      <ModalBody>
+        <label className="field">
+          <span className="field__label">LaTeX</span>
+          <textarea
+            className="input note-dialog__latex"
+            value={latex}
+            data-autofocus
+            rows={isInline ? 2 : 4}
+            spellCheck={false}
+            placeholder={isInline ? "a^2 + b^2 = c^2" : "\\int_0^1 x^2\\,dx"}
+            onChange={(e) => setLatex(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey || isInline)) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
+          />
+        </label>
+        <div className="note-dialog__preview prose" aria-live="polite">
+          <MathPreview latex={latex} block={!isInline} />
+        </div>
+      </ModalBody>
+      <ModalFooter>
         <button type="button" className="btn btn--ghost" onClick={onClose}>
           Cancelar
         </button>
         <button type="submit" className="btn btn--primary">
           {submitLabel}
         </button>
-      </div>
+      </ModalFooter>
     </form>
   );
 }

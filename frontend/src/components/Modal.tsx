@@ -1,6 +1,8 @@
+import { X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { prefersReducedMotion } from "../lib/motion";
+import { IconButton } from "./IconButton";
 
 const EXIT_MS = 260;
 
@@ -71,4 +73,35 @@ export function Modal({
     </dialog>,
     document.body,
   );
+}
+
+export function ModalHeader({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  return (
+    <header className="modal__head">
+      <div className="modal__heading">{children}</div>
+      <IconButton label="Fechar" onClick={onClose}>
+        <X size={18} />
+      </IconButton>
+    </header>
+  );
+}
+
+export function ModalBody({ className = "", children }: { className?: string; children: ReactNode }) {
+  return <div className={`modal__body scroll-area ${className}`.trim()}>{children}</div>;
+}
+
+export function ModalFooter({ className = "", children }: { className?: string; children: ReactNode }) {
+  return <footer className={`modal__foot ${className}`.trim()}>{children}</footer>;
+}
+
+export function ModalFeedback({ signal, children }: { signal: unknown; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (signal) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [signal]);
+  return signal ? (
+    <div ref={ref} className="modal__feedback">
+      {children}
+    </div>
+  ) : null;
 }

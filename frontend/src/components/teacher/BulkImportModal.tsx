@@ -1,4 +1,4 @@
-import { FileArrowUp } from "@phosphor-icons/react";
+import { CaretDown, FileArrowUp } from "@phosphor-icons/react";
 import { useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useAction } from "../../hooks/useAction";
 import {
@@ -16,7 +16,7 @@ import {
 import { readTextFile } from "../../lib/markdownImport";
 import { plural } from "../../lib/plural";
 import { ActionError, ProblemList } from "../ActionError";
-import { Modal } from "../Modal";
+import { Modal, ModalBody, ModalFeedback, ModalFooter, ModalHeader } from "../Modal";
 
 const MAX_PROBLEMS = 8;
 
@@ -25,8 +25,11 @@ type BulkResult = { kind: "flashcards"; items: ParsedFlashcard[] } | { kind: "qu
 function CheatSheet({ kind }: { kind: "flashcards" | "quizzes" }) {
   if (kind === "quizzes") {
     return (
-      <details className="cheatsheet" open>
-        <summary>Colinha do formato JSON</summary>
+      <details className="cheatsheet">
+        <summary>
+          Colinha do formato JSON
+          <CaretDown size={14} weight="bold" className="cheatsheet__caret" aria-hidden="true" />
+        </summary>
         <ul className="cheatsheet__notes">
           <li>
             <code>tipo</code>: <code>"multipla"</code> (use <code>alternativas</code> e o índice da <code>correta</code>, começando em 0)
@@ -41,13 +44,16 @@ function CheatSheet({ kind }: { kind: "flashcards" | "quizzes" }) {
             Em JSON, a barra do LaTeX vai dobrada: <code>\\frac</code>.
           </li>
         </ul>
-        <pre className="cheatsheet__code">{QUIZ_JSON_EXAMPLE}</pre>
+        <pre className="cheatsheet__code" tabIndex={0}>{QUIZ_JSON_EXAMPLE}</pre>
       </details>
     );
   }
   return (
-    <details className="cheatsheet" open>
-      <summary>Colinha dos formatos</summary>
+    <details className="cheatsheet">
+      <summary>
+        Colinha dos formatos
+        <CaretDown size={14} weight="bold" className="cheatsheet__caret" aria-hidden="true" />
+      </summary>
       <div className="cheatsheet__grid">
         <div>
           <strong>Markdown (.md)</strong>
@@ -55,14 +61,14 @@ function CheatSheet({ kind }: { kind: "flashcards" | "quizzes" }) {
             Cada card começa com <code>## Frente</code>. O que vem abaixo é o verso. Uma linha <code>aula: 2</code> vincula a aula
             (número ou título).
           </p>
-          <pre className="cheatsheet__code">{FLASHCARD_MD_EXAMPLE}</pre>
+          <pre className="cheatsheet__code" tabIndex={0}>{FLASHCARD_MD_EXAMPLE}</pre>
         </div>
         <div>
           <strong>JSON (.json)</strong>
           <p className="muted">
             Lista com <code>frente</code>, <code>verso</code> e <code>aula</code> opcional. Barra do LaTeX dobrada.
           </p>
-          <pre className="cheatsheet__code">{FLASHCARD_JSON_EXAMPLE}</pre>
+          <pre className="cheatsheet__code" tabIndex={0}>{FLASHCARD_JSON_EXAMPLE}</pre>
         </div>
       </div>
     </details>
@@ -125,10 +131,12 @@ export function BulkImportModal({
 
   return (
     <Modal open={open} onClose={close} labelledBy={titleId} size="lg">
-      <div className="editor-modal">
-        <h2 id={titleId} className="editor-modal__title">
+      <ModalHeader onClose={close}>
+        <h2 id={titleId} className="modal__title">
           <FileArrowUp size={22} weight="duotone" /> Importar {kind === "flashcards" ? "flashcards" : "questionários"} em lote
         </h2>
+      </ModalHeader>
+      <ModalBody>
         <CheatSheet kind={kind} />
         <div className="field">
           <div className="md-field__head">
@@ -150,6 +158,7 @@ export function BulkImportModal({
             id={`${titleId}-text`}
             className="input bulk-input"
             rows={10}
+            data-autofocus
             spellCheck={false}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -169,22 +178,23 @@ export function BulkImportModal({
           </div>
         )}
 
-        <ActionError error={error} />
-
-        <div className="editor-modal__actions">
-          <button type="button" className="btn btn--ghost" onClick={close}>
-            Cancelar
-          </button>
-          <button
-            type="button"
-            className="btn btn--primary"
-            disabled={busy || !parsed || count === 0 || parsed.errors.length > 0}
-            onClick={() => void submit()}
-          >
-            {busy ? "Importando…" : count > 0 ? `Importar ${count}` : "Importar"}
-          </button>
-        </div>
-      </div>
+        <ModalFeedback signal={error}>
+          <ActionError error={error} />
+        </ModalFeedback>
+      </ModalBody>
+      <ModalFooter>
+        <button type="button" className="btn btn--ghost" onClick={close}>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={busy || !parsed || count === 0 || parsed.errors.length > 0}
+          onClick={() => void submit()}
+        >
+          {busy ? "Importando…" : count > 0 ? `Importar ${count}` : "Importar"}
+        </button>
+      </ModalFooter>
     </Modal>
   );
 }

@@ -5,7 +5,7 @@ import { useAction } from "../../hooks/useAction";
 import type { LessonRef } from "../../lib/bulkImport";
 import { useToast } from "../../toast/ToastContext";
 import { ActionError } from "../ActionError";
-import { Modal } from "../Modal";
+import { Modal, ModalBody, ModalFeedback, ModalFooter, ModalHeader } from "../Modal";
 import { LessonSelect } from "./LessonSelect";
 import { MarkdownField } from "./MarkdownField";
 
@@ -60,28 +60,34 @@ export function FlashcardModal({
 
   return (
     <Modal open={target !== null} onClose={onClose} labelledBy={titleId} size="lg">
-      <form className="editor-modal" onSubmit={submit}>
-        <h2 id={titleId} className="editor-modal__title">
-          <Cards size={22} weight="duotone" /> {target === "new" ? "Novo flashcard" : "Editar flashcard"}
-        </h2>
-        <MarkdownField
-          label="Frente"
-          hint="Pergunta ou conceito"
-          value={form.front}
-          rows={3}
-          autoFocus
-          onChange={(front) => setForm((f) => ({ ...f, front }))}
-        />
-        <MarkdownField
-          label="Verso"
-          hint="Resposta ou explicação"
-          value={form.back}
-          rows={5}
-          onChange={(back) => setForm((f) => ({ ...f, back }))}
-        />
-        <LessonSelect lessons={lessons} value={form.lessonId ?? null} onChange={(lessonId) => setForm((f) => ({ ...f, lessonId }))} />
-        <ActionError error={error} />
-        <div className="editor-modal__actions">
+      <form className="modal__form" onSubmit={submit}>
+        <ModalHeader onClose={onClose}>
+          <h2 id={titleId} className="modal__title">
+            <Cards size={22} weight="duotone" /> {target === "new" ? "Novo flashcard" : "Editar flashcard"}
+          </h2>
+        </ModalHeader>
+        <ModalBody>
+          <MarkdownField
+            label="Frente"
+            hint="Pergunta ou conceito"
+            value={form.front}
+            rows={3}
+            autoFocus
+            onChange={(front) => setForm((f) => ({ ...f, front }))}
+          />
+          <MarkdownField
+            label="Verso"
+            hint="Resposta ou explicação"
+            value={form.back}
+            rows={5}
+            onChange={(back) => setForm((f) => ({ ...f, back }))}
+          />
+          <LessonSelect lessons={lessons} value={form.lessonId ?? null} onChange={(lessonId) => setForm((f) => ({ ...f, lessonId }))} />
+          <ModalFeedback signal={error}>
+            <ActionError error={error} />
+          </ModalFeedback>
+        </ModalBody>
+        <ModalFooter>
           <button type="button" className="btn btn--ghost" onClick={onClose}>
             Cancelar
           </button>
@@ -93,7 +99,7 @@ export function FlashcardModal({
           <button type="submit" className="btn btn--primary" disabled={saving || !valid}>
             {saving ? "Salvando…" : "Salvar"}
           </button>
-        </div>
+        </ModalFooter>
       </form>
     </Modal>
   );

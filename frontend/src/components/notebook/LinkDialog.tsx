@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import { Modal } from "../Modal";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "../Modal";
 
 export function LinkDialog({
   open,
@@ -39,28 +39,34 @@ function LinkForm({
   };
 
   return (
-    <form className="note-dialog" onSubmit={submit}>
-      <h2 id={titleId}>Link</h2>
-      <label className="field">
-        <span className="field__label">Endereço</span>
-        <input
-          className="input"
-          value={url}
-          data-autofocus
-          inputMode="url"
-          placeholder="https://"
-          onChange={(e) => setUrl(e.target.value)}
-        />
-      </label>
-      <p className="muted note-dialog__hint">Deixe em branco para remover o link.</p>
-      <div className="note-dialog__actions">
+    <form className="modal__form" onSubmit={submit}>
+      <ModalHeader onClose={onClose}>
+        <h2 id={titleId} className="modal__title">
+          Link
+        </h2>
+      </ModalHeader>
+      <ModalBody>
+        <label className="field">
+          <span className="field__label">Endereço</span>
+          <input
+            className="input"
+            value={url}
+            data-autofocus
+            inputMode="url"
+            placeholder="https://"
+            onChange={(e) => setUrl(e.target.value)}
+          />
+        </label>
+        <p className="muted note-dialog__hint">Deixe em branco para remover o link.</p>
+      </ModalBody>
+      <ModalFooter>
         <button type="button" className="btn btn--ghost" onClick={onClose}>
           Cancelar
         </button>
         <button type="submit" className="btn btn--primary">
           Aplicar
         </button>
-      </div>
+      </ModalFooter>
     </form>
   );
 }

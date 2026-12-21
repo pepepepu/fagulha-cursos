@@ -4,24 +4,6 @@
   font-size: 0.85rem;
 }
 
-.editor-modal {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-.editor-modal__title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.25rem;
-}
-.editor-modal__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
 .md-field__head {
   display: flex;
   align-items: center;
@@ -99,8 +81,27 @@
   min-height: 32px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  border-radius: var(--radius-sm);
   font-family: var(--font-heading);
   font-weight: var(--fw-label);
+}
+.cheatsheet summary::-webkit-details-marker {
+  display: none;
+}
+.cheatsheet summary:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.cheatsheet__caret {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.cheatsheet[open] .cheatsheet__caret {
+  transform: rotate(180deg);
 }
 .cheatsheet__grid {
   display: grid;
@@ -134,8 +135,9 @@
   font-family: var(--font-mono);
   font-size: 0.8rem;
   line-height: 1.5;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
+  max-height: min(160px, 22vh);
+  overflow: auto;
+  overscroll-behavior: contain;
   white-space: pre;
 }
 
@@ -430,10 +432,7 @@
   flex: 0 0 auto;
 }
 
-.quiz-editor__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.modal__body.quiz-editor {
   gap: 12px;
 }
 .quiz-editor__row {
@@ -444,10 +443,22 @@
 }
 .quiz-editor__toggles {
   display: grid;
-  gap: 4px;
-  padding: 6px 14px;
+  padding: 4px 14px;
   border-radius: var(--radius-lg);
   background: var(--surface-sunken);
+}
+.quiz-editor__toggles .toggle-row {
+  padding: 6px 0;
+  border-radius: 0;
+  background: transparent;
+}
+.quiz-editor__toggles .toggle-row + .toggle-row {
+  border-top: 1px solid var(--border);
+}
+.quiz-editor__toggles .toggle-row__text {
+  gap: 0;
+  font-size: 0.88rem;
+  line-height: 1.35;
 }
 .quiz-editor__questions {
   list-style: none;
@@ -458,13 +469,6 @@
 }
 .quiz-editor__add {
   justify-self: start;
-}
-.quiz-editor__actions {
-  position: sticky;
-  bottom: -1px;
-  padding: 12px 0 2px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
 }
 .quiz-question {
   display: grid;

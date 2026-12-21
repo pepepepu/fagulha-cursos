@@ -1,6 +1,6 @@
 import { Question, Warning, type Icon } from "@phosphor-icons/react";
 import { createContext, useCallback, useContext, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { Modal } from "../components/Modal";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "../components/Modal";
 
 type ConfirmOptions = {
   title: string;
@@ -57,19 +57,23 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         size="sm"
       >
         {pending && (
-          <div className="confirm" data-tone={pending.tone ?? "default"}>
-            <span className="confirm__icon" aria-hidden="true">
-              <IconComponent size={26} weight="duotone" />
-            </span>
-            <h2 id={titleId} className="confirm__title">
-              {pending.title}
-            </h2>
+          <>
+            <ModalHeader onClose={() => settle(false)}>
+              <span className="confirm__icon" data-tone={pending.tone ?? "default"} aria-hidden="true">
+                <IconComponent size={26} weight="duotone" />
+              </span>
+              <h2 id={titleId} className="confirm__title">
+                {pending.title}
+              </h2>
+            </ModalHeader>
             {pending.description && (
-              <div id={descId} className="confirm__desc">
-                {pending.description}
-              </div>
+              <ModalBody>
+                <div id={descId} className="confirm__desc">
+                  {pending.description}
+                </div>
+              </ModalBody>
             )}
-            <div className="confirm__actions">
+            <ModalFooter className="confirm__actions">
               <button type="button" className="btn btn--ghost" onClick={() => settle(false)} data-autofocus={danger || undefined}>
                 {pending.cancelLabel ?? "Cancelar"}
               </button>
@@ -81,8 +85,8 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               >
                 {pending.confirmLabel ?? "Confirmar"}
               </button>
-            </div>
-          </div>
+            </ModalFooter>
+          </>
         )}
       </Modal>
     </ConfirmContext.Provider>
