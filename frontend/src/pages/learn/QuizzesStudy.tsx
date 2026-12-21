@@ -336,11 +336,6 @@ function QuizResultView({
                       <InlineMarkdown markdown={o.text} />
                     </span>
                     <span className="quiz-choice__tag">
-                      {o.isCorrect ? (
-                        <CheckCircle size={18} weight="fill" aria-hidden="true" />
-                      ) : picked ? (
-                        <XCircle size={18} weight="fill" aria-hidden="true" />
-                      ) : null}
                       {o.isCorrect && picked ? "Sua resposta · correta" : o.isCorrect ? "Correta" : picked ? "Sua resposta" : ""}
                     </span>
                   </li>

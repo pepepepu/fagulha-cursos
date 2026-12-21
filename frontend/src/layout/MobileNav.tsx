@@ -1,9 +1,7 @@
-import { ArrowLeft, MagnifyingGlass, Moon, SignOut, Sun } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Moon, SignOut, Sun } from "@phosphor-icons/react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { IconButton } from "../components/IconButton";
-import { ROLE_LABEL } from "../components/RoleIcon";
 import { RubberSegment } from "../components/RubberSegment";
 import { useTheme } from "../theme/ThemeContext";
 import { useShell } from "./AppShell";
@@ -17,13 +15,10 @@ const LEARN_SECTION: Record<string, string> = {
   courses: "/courses",
 };
 
-const CATALOG_PATH = /^\/(formations|modules|courses)(\/|$)|^\/learn\//;
-
 /** Item da dock que corresponde à rota atual (o mais específico); "" se nenhum. */
 function activeItem(items: NavItem[], pathname: string) {
   const learn = /^\/learn\/(formations|modules|courses)\b/.exec(pathname);
-  const hasCatalog = items.some((item) => item.label === "Catálogo");
-  const path = hasCatalog && CATALOG_PATH.test(pathname) ? "/formations" : (learn && LEARN_SECTION[learn[1] ?? ""]) || pathname;
+  const path = (learn && LEARN_SECTION[learn[1] ?? ""]) || pathname;
   const matches = items.filter((item) =>
     item.end ? path === item.to : path === item.to || path.startsWith(`${item.to}/`),
   );
@@ -60,8 +55,7 @@ export function MobileNav() {
   const paneBack = hasList && mobilePane !== startPane;
 
   // Fora das telas raiz da dock sempre há um "voltar".
-  const isCatalogRoot = items.some((item) => item.label === "Catálogo") && /^\/(formations|modules|courses)$/.test(pathname);
-  const canGoBack = paneBack || !(isCatalogRoot || items.some((item) => item.to === pathname));
+  const canGoBack = paneBack || !items.some((item) => item.to === pathname);
   const goBack = () => {
     if (paneBack) {
       if (startPane === "list") showList();
@@ -73,25 +67,19 @@ export function MobileNav() {
     else navigate(parentOf(pathname, home));
   };
 
-  const initial = (user?.name.trim()[0] ?? "?").toUpperCase();
-
   return (
     <>
       <header className="mobile-top no-print">
         <Link to={home} className="mobile-top__logo" aria-label="fagulha: ir para o início">
-          <LogoMark size={28} />
-          <span className="mobile-top__word">fagulha</span>
+          <LogoMark size={26} />
         </Link>
         <div className="mobile-top__actions">
           <IconButton glass label={theme === "dark" ? "Modo claro" : "Modo noite"} onClick={toggleTheme}>
             {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
           </IconButton>
-          {user?.role === "STUDENT" && (
-            <IconButton glass label="Buscar" active={pathname === "/search"} onClick={() => navigate("/search")}>
-              <MagnifyingGlass size={20} />
-            </IconButton>
-          )}
-          {user && <AccountMenu name={user.name} role={ROLE_LABEL[user.role]} initial={initial} onLogout={() => logout()} />}
+          <IconButton glass label="Sair" onClick={() => logout()}>
+            <SignOut size={20} />
+          </IconButton>
         </div>
       </header>
 
@@ -119,65 +107,5 @@ export function MobileNav() {
         />
       </nav>
     </>
-  );
-}
-
-function AccountMenu({
-  name,
-  role,
-  initial,
-  onLogout,
-}: {
-  name: string;
-  role: string;
-  initial: string;
-  onLogout: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const { pathname } = useLocation();
-
-  useEffect(() => setOpen(false), [pathname]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  return (
-    <div className="account-menu" ref={ref}>
-      <button
-        type="button"
-        className="account-menu__trigger"
-        aria-label={`Conta de ${name}`}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      >
-        {initial}
-      </button>
-      {open && (
-        <div className="account-menu__panel" role="menu">
-          <div className="account-menu__who">
-            <strong>{name}</strong>
-            <span>{role}</span>
-          </div>
-          <button type="button" role="menuitem" className="account-menu__item" onClick={onLogout}>
-            <SignOut size={18} aria-hidden="true" /> Sair
-          </button>
-        </div>
-      )}
-    </div>
   );
 }

@@ -2,16 +2,16 @@ import { useId } from "react";
 import type { NotebookColor, NotebookCover } from "../../api/notebooks";
 
 export const NOTEBOOK_COLORS: { key: NotebookColor; label: string }[] = [
-  { key: "ember", label: "Terracota" },
-  { key: "amber", label: "Tangerina" },
-  { key: "sand", label: "Bege" },
-  { key: "sage", label: "Chá" },
-  { key: "teal", label: "Chá-verde" },
-  { key: "sky", label: "Oliva" },
-  { key: "indigo", label: "Cacau" },
+  { key: "ember", label: "Brasa" },
+  { key: "amber", label: "Âmbar" },
+  { key: "sand", label: "Areia" },
+  { key: "sage", label: "Sálvia" },
+  { key: "teal", label: "Petróleo" },
+  { key: "sky", label: "Céu" },
+  { key: "indigo", label: "Índigo" },
   { key: "plum", label: "Ameixa" },
-  { key: "rose", label: "Pêssego" },
-  { key: "graphite", label: "Carvão" },
+  { key: "rose", label: "Rosa" },
+  { key: "graphite", label: "Grafite" },
 ];
 
 export const NOTEBOOK_COVERS: { key: NotebookCover; label: string }[] = [

@@ -1,8 +1,8 @@
 import {
   BookOpenText,
-  Compass,
   GraduationCap,
   House,
+  MagnifyingGlass,
   Notebook,
   SquaresFour,
   Stack,
@@ -22,10 +22,10 @@ export type NavItem = {
 
 const STUDENT_NAV: NavItem[] = [
   { to: "/", label: "Início", icon: House, end: true },
-  { to: "/formations", label: "Catálogo", icon: Compass, show: "mobile" },
-  { to: "/formations", label: "Formações", icon: GraduationCap, show: "desktop" },
-  { to: "/modules", label: "Módulos", icon: Stack, show: "desktop" },
-  { to: "/courses", label: "Cursos", icon: BookOpenText, show: "desktop" },
+  { to: "/search", label: "Buscar", icon: MagnifyingGlass, show: "mobile" },
+  { to: "/formations", label: "Formações", icon: GraduationCap },
+  { to: "/modules", label: "Módulos", icon: Stack },
+  { to: "/courses", label: "Cursos", icon: BookOpenText },
   { to: "/notebook", label: "Caderno", icon: Notebook },
 ];
 
@@ -51,7 +51,7 @@ type NavTreeItem = { value: string; label: string; icon: Icon; to: string; end?:
 export type NavTreeNode = NavTreeItem | { label: string; children: NavTreeItem[] };
 
 const byPath = (items: NavItem[], path: string): NavTreeItem => {
-  const item = items.find((i) => i.to === path && i.show !== "mobile");
+  const item = items.find((i) => i.to === path);
   if (!item) throw new Error(`Rota de navegação ausente: ${path}`);
   return { value: item.to, label: item.label, icon: item.icon, to: item.to, end: item.end };
 };

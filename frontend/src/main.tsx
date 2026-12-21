@@ -20,7 +20,6 @@ import "./styles/premium.css";
 import "./styles/markdown.css";
 import "./styles/notebook.css";
 import "./styles/study.css";
-import "./styles/brand.css";
 import "./styles/print.css";
 
 if (window.location.protocol.startsWith("http")) {

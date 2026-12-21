@@ -1,8 +1,14 @@
 import type { CSSProperties } from "react";
-import mark from "../assets/fagulha-mark.svg";
+import mark from "../assets/fagulha-mark.png";
 
-const RATIO = 54.4 / 71.2;
+/* Proporção da arte original (120 × 128). */
+const RATIO = 120 / 128;
 
+/**
+ * Marca da fagulha (a chama), pintada na cor do texto do tema: quase-preto no claro,
+ * quase-branco no escuro. A arte vira máscara, então a cor vem só do CSS.
+ * O nome ao lado fica com quem usa, para cada tela escolher o tamanho.
+ */
 export function LogoMark({ size = 30 }: { size?: number }) {
   const style = {
     height: size,

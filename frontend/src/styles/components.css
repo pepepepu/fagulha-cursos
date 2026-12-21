@@ -1,6 +1,6 @@
 .badge {
-  --cat: var(--text-muted);
-  --cat-bg: var(--surface-sunken);
+  --cat: #4e5566;
+  --cat-bg: #e5e4e6;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1561,10 +1561,11 @@
   align-items: center;
   padding: 0 12px;
   border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-  box-shadow: var(--glass-shadow);
-  touch-action: manipulation;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+  box-shadow: var(--shadow-btn);
   color: var(--text);
   font-family: var(--font-heading);
   font-weight: var(--fw-label);
@@ -1777,9 +1778,11 @@
   gap: 10px;
   padding: 12px;
   border-radius: 20px;
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--glass-shadow), 0 2px 8px -4px rgba(42, 40, 51, 0.12);
   transform-origin: top left;
   animation: pop-in var(--dur-base) var(--ease-out);
 }

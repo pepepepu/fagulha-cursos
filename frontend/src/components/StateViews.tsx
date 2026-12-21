@@ -26,21 +26,17 @@ export function EmptyState({
   icon = Tray,
   level,
   action,
-  art,
 }: {
   title: string;
   description?: ReactNode;
   icon?: Icon;
   level?: Level;
   action?: ReactNode;
-  art?: ReactNode;
 }) {
   const IconComponent = icon;
   return (
     <div className="state-fill state-fill--empty">
-      {art ? (
-        art
-      ) : level ? (
+      {level ? (
         <LevelShape level={level} icon={icon} size={64} />
       ) : (
         <span className="state-fill__icon" aria-hidden="true">

@@ -888,7 +888,7 @@
 }
 
 @media (pointer: coarse) {
-  .icon-btn {
+  :where(.icon-btn) {
     position: relative;
   }
   .icon-btn::after {
