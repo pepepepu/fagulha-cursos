@@ -1,7 +1,10 @@
-import ReactMarkdown, { type Components } from "react-markdown";
+import ReactMarkdown, { type Components, type Options } from "react-markdown";
+import "katex/dist/katex.min.css";
 import rehypeHighlight from "rehype-highlight";
-import rehypeSanitize from "rehype-sanitize";
+import rehypeKatex from "rehype-katex";
+import rehypeSanitize, { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 
 const YOUTUBE_RE =
   /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/;
@@ -66,16 +69,53 @@ const components: Components = {
   },
 };
 
-export function MarkdownRenderer({ markdown }: { markdown: string }) {
+const MATH_CLASSES = ["language-math", "math-inline", "math-display"];
+
+export const sanitizeSchema: SanitizeSchema = {
+  ...defaultSchema,
+  attributes: {
+    ...defaultSchema.attributes,
+    code: [...(defaultSchema.attributes?.code ?? []), ["className", ...MATH_CLASSES]],
+    span: [...(defaultSchema.attributes?.span ?? []), ["className", ...MATH_CLASSES]],
+    div: [...(defaultSchema.attributes?.div ?? []), ["className", ...MATH_CLASSES]],
+  },
+};
+
+type PluggableList = NonNullable<Options["rehypePlugins"]>;
+
+const remarkPlugins: PluggableList = [remarkGfm, remarkMath];
+const rehypePlugins: PluggableList = [
+  [rehypeSanitize, sanitizeSchema],
+  [rehypeKatex, { throwOnError: false, strict: "ignore" }],
+  [rehypeHighlight, { detect: true }],
+];
+const inlineRehypePlugins: PluggableList = [
+  [rehypeSanitize, sanitizeSchema],
+  [rehypeKatex, { throwOnError: false, strict: "ignore" }],
+];
+const inlineComponents: Components = {
+  ...components,
+  p({ node: _node, children }) {
+    return <>{children}</>;
+  },
+};
+
+export function MarkdownRenderer({ markdown, className }: { markdown: string; className?: string }) {
   return (
-    <article className="prose">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeSanitize, [rehypeHighlight, { detect: true }]]}
-        components={components}
-      >
+    <article className={className ? `prose ${className}` : "prose"}>
+      <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} components={components}>
         {markdown}
       </ReactMarkdown>
     </article>
+  );
+}
+
+export function InlineMarkdown({ markdown }: { markdown: string }) {
+  return (
+    <span className="prose-inline">
+      <ReactMarkdown remarkPlugins={remarkPlugins} rehypePlugins={inlineRehypePlugins} components={inlineComponents}>
+        {markdown}
+      </ReactMarkdown>
+    </span>
   );
 }
