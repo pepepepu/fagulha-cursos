@@ -2,6 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ForbiddenError, NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
+import { flashcardLearnRoutes } from "../flashcards/flashcards.routes";
+import { quizLearnRoutes } from "../quizzes/quizzes.routes";
 import { ENROLL_MESSAGE, enrollmentRoutes, loadEnrollmentScope } from "./enrollment";
 import { courseCompletion, nextPendingLesson, summarize } from "./progress.engine";
 import {
@@ -9,7 +11,10 @@ import {
   VISIBLE,
   categoriesSelect,
   completedSet,
+  courseQuizRequirement,
   evaluateModuleForUser,
+  passedQuizSet,
+  requiredQuizzesSelect,
   flat,
   getCourseAccess,
 } from "./progress.repository";
@@ -26,6 +31,8 @@ const enrollmentOf = (direct: boolean, covered: boolean) => ({
 export async function learnRoutes(app: FastifyInstance) {
   app.addHook("preHandler", app.authenticate);
   await app.register(enrollmentRoutes);
+  await app.register(flashcardLearnRoutes);
+  await app.register(quizLearnRoutes);
 
   const assertCanStudy = async (courseId: string, userId: string, lessonIds: string[]) => {
     const scope = await loadEnrollmentScope(userId);
@@ -125,6 +132,7 @@ export async function learnRoutes(app: FastifyInstance) {
         description: true,
         ...categoriesSelect,
         lessons: { where: ACTIVE_LESSON, orderBy: { orderIndex: "asc" }, select: { id: true, title: true } },
+        _count: { select: { flashcards: true, quizzes: { where: { isPublished: true } } } },
       },
     });
     if (!course) throw new NotFoundError("Curso");
@@ -134,7 +142,7 @@ export async function learnRoutes(app: FastifyInstance) {
       getCourseAccess(course.id, userId, lessonIds),
       loadEnrollmentScope(userId),
     ]);
-    const completion = courseCompletion(lessonIds, access.done);
+    const completion = courseCompletion(lessonIds, access.done, access.quizzes);
     const isEnrolled = scope.courseIds.has(course.id);
 
     return {
@@ -148,6 +156,8 @@ export async function learnRoutes(app: FastifyInstance) {
       isAccessible: isEnrolled && access.isAccessible,
       modules: access.modules,
       nextLessonId: nextPendingLesson(lessonIds, access.done),
+      flashcardCount: course._count.flashcards,
+      quizCount: course._count.quizzes,
       lessons: course.lessons.map((c, index) => ({
         id: c.id,
         title: c.title,
@@ -219,11 +229,11 @@ export async function learnRoutes(app: FastifyInstance) {
       await prisma.lessonProgress.deleteMany({ where: { userId, lessonId } });
     }
 
-    const done = await completedSet(userId, ids);
+    const [done, quizzes] = await Promise.all([completedSet(userId, ids), courseQuizRequirement(lesson.courseId, userId)]);
     return {
       lessonId,
       isCompleted: done.has(lessonId),
-      course: { id: lesson.courseId, ...courseCompletion(ids, done) },
+      course: { id: lesson.courseId, ...courseCompletion(ids, done, quizzes) },
       nextLessonId: nextPendingLesson(ids, done),
     };
   };
@@ -247,6 +257,7 @@ export async function learnRoutes(app: FastifyInstance) {
           title: true,
           ...categoriesSelect,
           lessons: { where: ACTIVE_LESSON, orderBy: { orderIndex: "asc" }, select: { id: true, title: true } },
+          ...requiredQuizzesSelect,
         },
       }),
       prisma.lessonProgress.findMany({
@@ -277,10 +288,17 @@ export async function learnRoutes(app: FastifyInstance) {
     views.forEach((v) => bump(v.lesson.courseId, v.lastViewedAt));
 
     const done = new Set(progress.map((p) => p.lessonId));
+    const passedQuizzes = await passedQuizSet(
+      userId,
+      enrolledCourses.flatMap((c) => c.quizzes.map((q) => q.id)),
+    );
     const cards = enrolledCourses
       .map((course) => {
         const ids = course.lessons.map((c) => c.id);
-        const completion = courseCompletion(ids, done);
+        const completion = courseCompletion(ids, done, {
+          requiredIds: course.quizzes.map((q) => q.id),
+          passed: passedQuizzes,
+        });
         const nextId = nextPendingLesson(ids, done);
         return {
           id: course.id,

@@ -182,7 +182,7 @@
 }
 /* No celular cada coluna tem uma largura mínima legível: a tabela passa
    da tela e rola em vez de espremer o texto palavra por palavra. */
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .prose th,
   .prose td {
     min-width: 8.5rem;
@@ -319,4 +319,51 @@
 }
 [data-theme="dark"] .hljs-deletion {
   color: #fca5a5;
+}
+
+.prose .katex {
+  font-size: 1.08em;
+  color: inherit;
+}
+.prose .katex-display {
+  margin: 0;
+  padding: 0.6em 0.25em;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
+.prose .katex-display > .katex {
+  max-width: none;
+}
+.prose .katex-error {
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.prose-inline {
+  font-family: var(--font-read);
+  overflow-wrap: anywhere;
+}
+.prose-inline .katex {
+  font-size: 1.04em;
+  color: inherit;
+}
+.prose-inline code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  background: var(--code-bg);
+  color: var(--code-text);
+}
+
+.prose pre,
+.prose__table {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
 }

@@ -3,6 +3,7 @@ import {
   GraduationCap,
   House,
   MagnifyingGlass,
+  Notebook,
   SquaresFour,
   Stack,
   Tag,
@@ -25,6 +26,7 @@ const STUDENT_NAV: NavItem[] = [
   { to: "/formations", label: "Formações", icon: GraduationCap },
   { to: "/modules", label: "Módulos", icon: Stack },
   { to: "/courses", label: "Cursos", icon: BookOpenText },
+  { to: "/notebook", label: "Caderno", icon: Notebook },
 ];
 
 const TEACHER_NAV: NavItem[] = [
@@ -60,6 +62,7 @@ const STUDENT_TREE: NavTreeNode[] = [
     label: "Catálogo",
     children: [byPath(STUDENT_NAV, "/formations"), byPath(STUDENT_NAV, "/modules"), byPath(STUDENT_NAV, "/courses")],
   },
+  byPath(STUDENT_NAV, "/notebook"),
 ];
 
 const TEACHER_TREE: NavTreeNode[] = [

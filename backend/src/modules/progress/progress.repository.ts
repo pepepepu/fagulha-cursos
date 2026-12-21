@@ -1,5 +1,5 @@
 import { prisma } from "../../lib/prisma";
-import { courseAccess, evaluateTrack, type TrackCourseInput } from "./progress.engine";
+import { courseAccess, courseCompletion, evaluateTrack, type QuizRequirement, type TrackCourseInput } from "./progress.engine";
 
 export const VISIBLE = { isPublished: true, isArchived: false } as const;
 export const ACTIVE_LESSON = { isArchived: false } as const;
@@ -13,6 +13,29 @@ export const categoriesSelect = {
 
 export const flat = (item: { categories: { category: { slug: string; name: string; icon: string | null } }[] }) =>
   item.categories.map((c) => c.category);
+
+export const requiredQuizzesSelect = {
+  quizzes: { where: { isPublished: true, isRequired: true }, select: { id: true } },
+} as const;
+
+export async function passedQuizSet(userId: string, quizIds: string[]): Promise<Set<string>> {
+  if (quizIds.length === 0) return new Set();
+  const rows = await prisma.quizAttempt.findMany({
+    where: { userId, quizId: { in: quizIds }, passed: true },
+    distinct: ["quizId"],
+    select: { quizId: true },
+  });
+  return new Set(rows.map((r) => r.quizId));
+}
+
+export async function courseQuizRequirement(courseId: string, userId: string): Promise<QuizRequirement> {
+  const quizzes = await prisma.quiz.findMany({
+    where: { courseId, isPublished: true, isRequired: true },
+    select: { id: true },
+  });
+  const requiredIds = quizzes.map((q) => q.id);
+  return { requiredIds, passed: await passedQuizSet(userId, requiredIds) };
+}
 
 export async function completedSet(userId: string, lessonIds: string[]): Promise<Set<string>> {
   if (lessonIds.length === 0) return new Set();
@@ -44,6 +67,7 @@ export async function loadModuleTrack(moduleId: string) {
               description: true,
               ...categoriesSelect,
               lessons: { where: ACTIVE_LESSON, orderBy: { orderIndex: "asc" }, select: { id: true } },
+              ...requiredQuizzesSelect,
             },
           },
         },
@@ -52,20 +76,30 @@ export async function loadModuleTrack(moduleId: string) {
   });
   if (!mod) return null;
   const courses = mod.courses.map((mc) => mc.course);
-  const track: TrackCourseInput[] = courses.map((c) => ({ courseId: c.id, lessonIds: c.lessons.map((x) => x.id) }));
+  const track: TrackCourseInput[] = courses.map((c) => ({
+    courseId: c.id,
+    lessonIds: c.lessons.map((x) => x.id),
+    requiredQuizIds: c.quizzes.map((q) => q.id),
+  }));
   return { module: mod, courses, track };
 }
 
 export async function evaluateModuleForUser(moduleId: string, userId: string) {
   const loaded = await loadModuleTrack(moduleId);
   if (!loaded) return null;
-  const done = await completedSet(userId, loaded.track.flatMap((t) => t.lessonIds));
-  return { ...loaded, results: evaluateTrack(loaded.track, done), done };
+  const [done, passed] = await Promise.all([
+    completedSet(userId, loaded.track.flatMap((t) => t.lessonIds)),
+    passedQuizSet(userId, loaded.track.flatMap((t) => t.requiredQuizIds ?? [])),
+  ]);
+  return { ...loaded, results: evaluateTrack(loaded.track, done, passed), done };
 }
 
 export async function getCourseAccess(courseId: string, userId: string, activeLessonIds: string[]) {
-  const done = await completedSet(userId, activeLessonIds);
-  const isCompleted = activeLessonIds.length > 0 && activeLessonIds.every((id) => done.has(id));
+  const [done, quizzes] = await Promise.all([
+    completedSet(userId, activeLessonIds),
+    courseQuizRequirement(courseId, userId),
+  ]);
+  const { isCompleted } = courseCompletion(activeLessonIds, done, quizzes);
 
   const memberships = await prisma.moduleCourse.findMany({
     where: { courseId, module: VISIBLE },
@@ -96,6 +130,7 @@ export async function getCourseAccess(courseId: string, userId: string, activeLe
   return {
     ...courseAccess(isCompleted, perModule.map((m) => m.isUnlocked)),
     done,
+    quizzes,
     modules: perModule,
   };
 }

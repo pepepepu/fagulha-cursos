@@ -11,12 +11,12 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { GradualBlur } from "../components/GradualBlur";
 import { EDGE_BLUR, EdgeBlurs } from "../components/ScrollPane";
 import { IconButton } from "../components/IconButton";
-import { DESKTOP_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
+import { DESKTOP_QUERY, TABLET_PORTRAIT_QUERY, useMediaQuery } from "../hooks/useMediaQuery";
 import { DURATION, dur, EASE, gsap, useGSAP } from "../lib/motion";
 import { Dock } from "./Dock";
 import { useExportContext } from "./ExportContext";
@@ -25,8 +25,8 @@ import { Pomodoro } from "./Pomodoro";
 import { Sidebar } from "./Sidebar";
 import { useStudyModes } from "./StudyModesContext";
 
-const SIDEBAR_W = 248;
-const LIST_W = 384;
+const cssWidth = (el: HTMLElement | null, name: string, fallback: number) =>
+  (el && parseFloat(getComputedStyle(el).getPropertyValue(name))) || fallback;
 /* O desfoque da trilha acompanha o painel arredondado (que fica 12px acima do fundo da coluna). */
 const LIST_BLUR_STYLE = {
   bottom: 13,
@@ -94,13 +94,42 @@ export function ShellFrame() {
   }, [focus, showDock, exitFocus]);
 
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const isPortrait = useMediaQuery(TABLET_PORTRAIT_QUERY);
   const [page, setPage] = useState<PageConfig>(NO_PAGE);
   const { hasList, listScroll } = page;
 
-  const sidebarVisible = sidebarOpen && !focus;
-  const listVisible = hasList && listOpen && !focus;
-
   const [mobilePane, setMobilePane] = useState<MobilePane>("content");
+  const [drawer, setDrawer] = useState(false);
+  const { pathname } = useLocation();
+
+  const sidebarVisible = !focus && (isPortrait ? drawer : sidebarOpen);
+  const listVisible = hasList && !focus && (isPortrait ? mobilePane === "list" && !drawer : listOpen);
+  const overlayOpen = isPortrait && (sidebarVisible || listVisible);
+
+  useEffect(() => setDrawer(false), [pathname, isPortrait]);
+
+  useEffect(() => {
+    if (!overlayOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setDrawer(false);
+      setMobilePane("content");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [overlayOpen]);
+
+  const onSidebarToggle = isPortrait ? () => setDrawer((open) => !open) : toggleSidebar;
+  const onListToggle = isPortrait
+    ? () => {
+        setDrawer(false);
+        setMobilePane((pane) => (pane === "list" && !drawer ? "content" : "list"));
+      }
+    : toggleList;
+  const closeOverlays = () => {
+    setDrawer(false);
+    setMobilePane("content");
+  };
   const [startPane, setStartPane] = useState<MobilePane>("content");
   const [footerSlot, setFooterSlot] = useState<HTMLDivElement | null>(null);
   const [listInner, setListInner] = useState<HTMLDivElement | null>(null);
@@ -115,10 +144,10 @@ export function ShellFrame() {
   useGSAP(
     () => {
       const panels: [HTMLElement | null, boolean, number, boolean][] = [
-        [sidebarRef.current, sidebarVisible, SIDEBAR_W, false],
+        [sidebarRef.current, sidebarVisible, cssWidth(shellRef.current, "--sidebar-w", 248), false],
         /* Trocar de uma tela sem trilha para outra com trilha não é "abrir o painel":
            a coluna já nasce no lugar, sem animar. */
-        [listRef.current, listVisible, LIST_W, lastHasList.current !== hasList],
+        [listRef.current, listVisible, cssWidth(shellRef.current, "--list-w", 384), lastHasList.current !== hasList],
       ];
       lastHasList.current = hasList;
 
@@ -142,7 +171,7 @@ export function ShellFrame() {
         });
       });
     },
-    { dependencies: [sidebarVisible, listVisible, hasList, isDesktop], scope: shellRef },
+    { dependencies: [sidebarVisible, listVisible, hasList, isDesktop, isPortrait], scope: shellRef },
   );
 
   const configure = useCallback((config: PageConfig, initialPane: MobilePane) => {
@@ -180,6 +209,8 @@ export function ShellFrame() {
           data-focus={focus}
           data-pane={mobilePane}
           data-has-list={hasList}
+          data-layout={isPortrait ? "portrait" : undefined}
+          data-overlay={overlayOpen || undefined}
         >
           <aside ref={sidebarRef} className="shell__sidebar" aria-hidden={!sidebarVisible}>
             <Sidebar />
@@ -210,6 +241,10 @@ export function ShellFrame() {
             )}
           </section>
 
+          {overlayOpen && (
+            <button type="button" className="shell__scrim no-print" aria-label="Fechar painel" onClick={closeOverlays} />
+          )}
+
           <main className="shell__main">
             {!focus && (
               <div className="shell__toggles no-print">
@@ -217,7 +252,7 @@ export function ShellFrame() {
                   glass
                   label={sidebarVisible ? "Recolher menu" : "Mostrar menu"}
                   active={!sidebarVisible}
-                  onClick={toggleSidebar}
+                  onClick={onSidebarToggle}
                 >
                   <SidebarSimple size={20} />
                 </IconButton>
@@ -226,7 +261,7 @@ export function ShellFrame() {
                     glass
                     label={listVisible ? "Recolher trilha" : "Mostrar trilha"}
                     active={!listVisible}
-                    onClick={toggleList}
+                    onClick={onListToggle}
                   >
                     <Rows size={20} />
                   </IconButton>

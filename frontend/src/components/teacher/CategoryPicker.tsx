@@ -7,8 +7,6 @@ import { handleOptionKeys, usePopover } from "../popover/usePopover";
 
 export const MAX_CATEGORIES: Record<ContainerKind, number> = { formations: 3, modules: 5, courses: 3 };
 
-const MENU_WIDTH = 320;
-const MENU_HEIGHT = 340;
 
 /*
  * Escolha de categorias em duas partes: só as escolhidas aparecem (como etiquetas
@@ -39,10 +37,7 @@ export function CategoryPicker({
     setQuery("");
     if (focusTrigger) triggerRef.current?.focus();
   };
-  const { rootRef, triggerRef, placement } = usePopover(open, () => close(false), {
-    width: MENU_WIDTH,
-    height: MENU_HEIGHT,
-  });
+  const { rootRef, triggerRef, menuProps } = usePopover(open, () => close(false));
 
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const selected = value.map((id) => byId.get(id)).filter((c): c is AdminCategory => Boolean(c));
@@ -105,9 +100,7 @@ export function CategoryPicker({
 
         {open && (
           <div
-            className="popover dropdown__menu category-picker__menu"
-            data-up={placement.up || undefined}
-            data-right={placement.right || undefined}
+            className="popover dropdown__menu category-picker__menu" {...menuProps}
             onKeyDown={(event) => handleOptionKeys(event, listRef.current, 1, close)}
           >
             <div className="dropdown__search">

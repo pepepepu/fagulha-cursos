@@ -111,6 +111,10 @@ export function clearQueries() {
 
 export function notifyMutation(path: string) {
   if (path.startsWith("/auth")) return;
+  if (path.startsWith("/notebooks")) {
+    invalidateQueries("notebooks");
+    return;
+  }
   if (path.startsWith("/admin") || path.startsWith("/users")) {
     invalidateQueries("admin:", "catalog", "learn:");
     return;

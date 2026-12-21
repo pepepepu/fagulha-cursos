@@ -38,7 +38,7 @@ export function IconPicker({
     setQuery("");
     if (focusTrigger) triggerRef.current?.focus();
   };
-  const { rootRef, triggerRef, placement } = usePopover(open, () => close(false), { width: 324, height: 400 });
+  const { rootRef, triggerRef, menuProps } = usePopover(open, () => close(false));
 
   const visible = useMemo(() => {
     const q = normalizeForSearch(query);
@@ -89,7 +89,7 @@ export function IconPicker({
       </button>
 
       {open && (
-        <div className="popover icon-select__pop" data-up={placement.up || undefined} data-right={placement.right || undefined}>
+        <div className="popover icon-select__pop" {...menuProps}>
           <div className="icon-select__head">
             <span className="field__label">Ícone</span>
             <span className="icon-select__hint">{preview.label}</span>

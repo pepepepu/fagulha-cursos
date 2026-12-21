@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { courseAccess, evaluateTrack, nextPendingLesson, summarize } from "../modules/progress/progress.engine";
+import { courseAccess, courseCompletion, evaluateTrack, nextPendingLesson, summarize } from "../modules/progress/progress.engine";
 
 const course = (id: string, n: number) => ({
   courseId: id,
@@ -83,5 +83,41 @@ describe("summarize / nextPendingLesson", () => {
   it("próxima aula é a primeira pendente na ordem", () => {
     expect(nextPendingLesson(["x", "y", "z"], done("x", "z"))).toBe("y");
     expect(nextPendingLesson(["x"], done("x"))).toBeNull();
+  });
+});
+
+describe("questionários obrigatórios", () => {
+  const lessons = ["a", "b"];
+  const allDone = new Set(lessons);
+
+  it("sem questionários obrigatórios, concluir as aulas basta", () => {
+    expect(courseCompletion(lessons, allDone).isCompleted).toBe(true);
+    expect(courseCompletion(lessons, allDone, { requiredIds: [], passed: new Set() }).isCompleted).toBe(true);
+  });
+
+  it("aulas concluídas sem aprovação no questionário não concluem o curso", () => {
+    const result = courseCompletion(lessons, allDone, { requiredIds: ["q1", "q2"], passed: new Set(["q1"]) });
+    expect(result).toMatchObject({ isCompleted: false, requiredQuizzes: 2, passedQuizzes: 1 });
+  });
+
+  it("aprovação em todos sem concluir as aulas também não conclui", () => {
+    const result = courseCompletion(lessons, new Set(["a"]), { requiredIds: ["q1"], passed: new Set(["q1"]) });
+    expect(result.isCompleted).toBe(false);
+  });
+
+  it("aulas e questionários aprovados concluem o curso", () => {
+    expect(courseCompletion(lessons, allDone, { requiredIds: ["q1"], passed: new Set(["q1", "outro"]) }).isCompleted).toBe(true);
+  });
+
+  it("a trilha só libera o próximo curso após a aprovação", () => {
+    const track = [
+      { courseId: "c1", lessonIds: ["a"], requiredQuizIds: ["q1"] },
+      { courseId: "c2", lessonIds: ["b"] },
+    ];
+    const done = new Set(["a"]);
+    expect(evaluateTrack(track, done)[1]?.status).toBe("LOCKED");
+    const passed = evaluateTrack(track, done, new Set(["q1"]));
+    expect(passed[0]?.status).toBe("COMPLETED");
+    expect(passed[1]?.status).toBe("AVAILABLE");
   });
 });

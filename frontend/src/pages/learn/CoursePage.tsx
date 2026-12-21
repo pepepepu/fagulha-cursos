@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpenText, CheckCircle, Circle, Lock } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, BookOpenText, Cards, CheckCircle, Circle, ListChecks, Lock } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, useNavigate, useParams, useSearchParams } from "react-router";
 import { learnApi, type LearnLesson, type LearnCourse } from "../../api/learn";
@@ -20,9 +20,13 @@ import { BackButton } from "../../components/BackButton";
 import { ListPane } from "../../components/ScrollPane";
 import { useOverviewEnter } from "../../hooks/useOverviewEnter";
 import { Spinner } from "../../components/Spinner";
+import { FlashcardsStudy } from "./FlashcardsStudy";
+import { QuizList, QuizTaker } from "./QuizzesStudy";
 
-export function CoursePage() {
-  const { courseId = "", lessonId } = useParams();
+export type CourseSection = "flashcards" | "quizzes";
+
+export function CoursePage({ section }: { section?: CourseSection }) {
+  const { courseId = "", lessonId, quizId } = useParams();
   const [params] = useSearchParams();
   const fromModule = params.get("from");
   const course = useQuery(`learn:course:${courseId}`, () => learnApi.course(courseId));
@@ -31,7 +35,7 @@ export function CoursePage() {
 
   if (isNotFoundError(course.error)) return <NotFoundPage what={{ singular: "curso", article: "o" }} />;
 
-  if (data && data.isAccessible && !lessonId) {
+  if (data && data.isAccessible && !lessonId && !section) {
     const target = data.nextLessonId ?? data.lessons[0]?.id;
     if (target) {
       return <Navigate to={`/learn/courses/${courseId}/${target}${fromModule ? `?from=${fromModule}` : ""}`} replace />;
@@ -44,7 +48,7 @@ export function CoursePage() {
       listScroll="content"
       list={
         data ? (
-          <LessonColumn course={data} selectedId={lessonId} fromModule={fromModule} />
+          <LessonColumn course={data} selectedId={lessonId} section={section} fromModule={fromModule} />
         ) : course.error === null ? (
           <LoadingState label="Carregando aulas…" />
         ) : null
@@ -57,7 +61,20 @@ export function CoursePage() {
       {data && data.enrollment.isEnrolled && !data.isAccessible && (
         <LockedCourse course={data} backTo={upTarget(data, fromModule)} onEnrollmentChange={() => void course.reload()} />
       )}
-      {data && data.isAccessible && data.lessons.length === 0 && (
+      {data && data.isAccessible && section === "flashcards" && (
+        <FlashcardsStudy key={data.id} courseId={data.id} courseTitle={data.title} />
+      )}
+      {data && data.isAccessible && section === "quizzes" && !quizId && (
+        <QuizList courseId={data.id} courseTitle={data.title} query={fromModule ? `?from=${fromModule}` : ""} />
+      )}
+      {data && data.isAccessible && section === "quizzes" && quizId && (
+        <QuizTaker
+          key={quizId}
+          quizId={quizId}
+          backTo={`/learn/courses/${data.id}/quizzes${fromModule ? `?from=${fromModule}` : ""}`}
+        />
+      )}
+      {data && data.isAccessible && !section && data.lessons.length === 0 && (
         <p className="muted">Este curso ainda não tem aulas.</p>
       )}
       {lessonMissing && (
@@ -83,10 +100,12 @@ export function CoursePage() {
 function LessonColumn({
   course,
   selectedId,
+  section,
   fromModule,
 }: {
   course: LearnCourse;
   selectedId?: string;
+  section?: CourseSection;
   fromModule: string | null;
 }) {
   const { showContent } = useShell();
@@ -117,6 +136,14 @@ function LessonColumn({
               </span>
             </div>
             <ProgressBar value={ratio} label="Progresso do curso" />
+            {course.requiredQuizzes > 0 && (
+              <div className="course-card__meta">
+                <span>Questionários obrigatórios</span>
+                <span className="pill">
+                  {course.passedQuizzes}/{course.requiredQuizzes}
+                </span>
+              </div>
+            )}
           </div>
         </>
       }
@@ -148,6 +175,35 @@ function LessonColumn({
             </li>
           ))}
         </ol>
+        {course.isAccessible && (course.flashcardCount > 0 || course.quizCount > 0) && (
+          <nav className="practice-nav" aria-label="Prática do curso">
+            <span className="practice-nav__title">Praticar</span>
+            {course.quizCount > 0 && (
+              <NavLink
+                to={`/learn/courses/${course.id}/quizzes${query}`}
+                className="lesson-list__item"
+                aria-current={section === "quizzes" ? "page" : undefined}
+                onClick={showContent}
+              >
+                <ListChecks size={20} />
+                <span>Questionários</span>
+                <span className="pill">{course.quizCount}</span>
+              </NavLink>
+            )}
+            {course.flashcardCount > 0 && (
+            <NavLink
+              to={`/learn/courses/${course.id}/flashcards${query}`}
+              className="lesson-list__item"
+              aria-current={section === "flashcards" ? "page" : undefined}
+              onClick={showContent}
+            >
+              <Cards size={20} />
+              <span>Flashcards</span>
+              <span className="pill">{course.flashcardCount}</span>
+            </NavLink>
+            )}
+          </nav>
+        )}
     </ListPane>
   );
 }
@@ -301,6 +357,11 @@ function LessonReader({
       onProgress();
       if (!result.isCompleted) {
         toast.info("Aula marcada como não concluída");
+      } else if (!result.course.isCompleted && !result.nextLessonId && result.course.passedQuizzes < result.course.requiredQuizzes) {
+        toast.info("Aulas concluídas", {
+          description: "Falta atingir a nota mínima nos questionários obrigatórios para concluir o curso.",
+          duration: 7000,
+        });
       } else if (result.course.isCompleted && !result.nextLessonId) {
         toast.success(`Curso concluído: ${data.course.title}`, {
           description: "Volte à trilha do módulo para ver o que foi desbloqueado.",
