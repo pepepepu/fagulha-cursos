@@ -35,6 +35,7 @@ export default function App() {
         <Route path="/learn/formations/:id" element={<FormationPage />} />
         <Route path="/learn/modules/:id" element={<ModulePage />} />
         <Route path="/learn/courses/:courseId" element={<CoursePage />} />
+        <Route path="/learn/courses/:courseId/flashcards" element={<CoursePage section="flashcards" />} />
         <Route path="/learn/courses/:courseId/:lessonId" element={<CoursePage />} />
         <Route path="/notebook" element={<NotebooksPage />} />
         <Route path="/notebook/:id" element={<NotebookPage />} />

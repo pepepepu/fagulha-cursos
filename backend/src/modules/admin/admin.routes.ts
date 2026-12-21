@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { flashcardAdminRoutes } from "../flashcards/flashcards.routes";
 import { categoryAdminRoutes } from "./categories.admin";
 import { lessonAdminRoutes } from "./lessons.admin";
 import { courseAdminRoutes, formationAdminRoutes, moduleAdminRoutes } from "./containers.admin";
@@ -11,4 +12,5 @@ export async function adminRoutes(app: FastifyInstance) {
   await app.register(courseAdminRoutes, { prefix: "/courses" });
   await app.register(lessonAdminRoutes, { prefix: "/lessons" });
   await app.register(categoryAdminRoutes, { prefix: "/categories" });
+  await app.register(flashcardAdminRoutes, { prefix: "/flashcards" });
 }

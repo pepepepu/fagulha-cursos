@@ -10,6 +10,7 @@ import { ActionFooter, Toggle, type FooterAction } from "../../components/teache
 import { CategoryPicker, MAX_CATEGORIES } from "../../components/teacher/CategoryPicker";
 import { ChildrenManager } from "../../components/teacher/ChildrenManager";
 import { LessonsManager } from "../../components/teacher/LessonsManager";
+import { CourseExtras } from "../../components/teacher/CourseExtras";
 import { StatusPill } from "../../components/teacher/StatusPill";
 import { useQuery } from "../../hooks/useQuery";
 import { cleanText } from "../../lib/sanitize";
@@ -309,6 +310,7 @@ export function ContainerEditor({
       )}
 
       {current && kind === "courses" && (
+        <CourseExtras courseId={current.id} lessons={order.filter((l) => !l.isArchived)}>
         <LessonsManager
           courseId={current.id}
           order={order}
@@ -324,6 +326,7 @@ export function ContainerEditor({
             setImportedDuringEdit(true);
           }}
         />
+        </CourseExtras>
       )}
 
       <ActionFooter actions={editing ? editActions : viewActions} />

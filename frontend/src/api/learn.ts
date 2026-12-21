@@ -72,6 +72,7 @@ export type LearnCourse = {
   isUnlocked: boolean;
   isAccessible: boolean;
   nextLessonId: string | null;
+  flashcardCount: number;
   modules: { module: { id: string; title: string }; isUnlocked: boolean; position: number; missing: { id: string; title: string }[] }[];
   lessons: { id: string; title: string; position: number; isCompleted: boolean }[];
 };

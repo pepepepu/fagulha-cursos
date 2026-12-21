@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { ForbiddenError, NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
+import { flashcardLearnRoutes } from "../flashcards/flashcards.routes";
 import { ENROLL_MESSAGE, enrollmentRoutes, loadEnrollmentScope } from "./enrollment";
 import { courseCompletion, nextPendingLesson, summarize } from "./progress.engine";
 import {
@@ -26,6 +27,7 @@ const enrollmentOf = (direct: boolean, covered: boolean) => ({
 export async function learnRoutes(app: FastifyInstance) {
   app.addHook("preHandler", app.authenticate);
   await app.register(enrollmentRoutes);
+  await app.register(flashcardLearnRoutes);
 
   const assertCanStudy = async (courseId: string, userId: string, lessonIds: string[]) => {
     const scope = await loadEnrollmentScope(userId);
@@ -125,6 +127,7 @@ export async function learnRoutes(app: FastifyInstance) {
         description: true,
         ...categoriesSelect,
         lessons: { where: ACTIVE_LESSON, orderBy: { orderIndex: "asc" }, select: { id: true, title: true } },
+        _count: { select: { flashcards: true } },
       },
     });
     if (!course) throw new NotFoundError("Curso");
@@ -148,6 +151,7 @@ export async function learnRoutes(app: FastifyInstance) {
       isAccessible: isEnrolled && access.isAccessible,
       modules: access.modules,
       nextLessonId: nextPendingLesson(lessonIds, access.done),
+      flashcardCount: course._count.flashcards,
       lessons: course.lessons.map((c, index) => ({
         id: c.id,
         title: c.title,

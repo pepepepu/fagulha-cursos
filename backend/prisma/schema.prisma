@@ -28,7 +28,8 @@ model User {
   moduleEnrollments    ModuleEnrollment[]
   formationEnrollments FormationEnrollment[]
 
-  notebooks Notebook[]
+  notebooks        Notebook[]
+  flashcardReviews FlashcardReview[]
 
   @@map("users")
 }
@@ -99,6 +100,7 @@ model Course {
   modules     ModuleCourse[]
   categories  CourseCategory[]
   enrollments CourseEnrollment[]
+  flashcards  Flashcard[]
 
   @@index([isPublished, isArchived])
   @@map("courses")
@@ -115,9 +117,10 @@ model Lesson {
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  progress LessonProgress[]
-  views    LessonView[]
+  course     Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress   LessonProgress[]
+  views      LessonView[]
+  flashcards Flashcard[]
 
   @@unique([courseId, orderIndex])
   @@unique([courseId, slug])
@@ -287,4 +290,50 @@ model Note {
 
   @@index([notebookId, orderIndex])
   @@map("notes")
+}
+
+enum FlashcardRating {
+  AGAIN
+  HARD
+  GOOD
+  EASY
+}
+
+model Flashcard {
+  id         String   @id @default(uuid()) @db.Uuid
+  courseId   String   @map("course_id") @db.Uuid
+  lessonId   String?  @map("lesson_id") @db.Uuid
+  front      String   @db.Text
+  back       String   @db.Text
+  orderIndex Int      @map("order_index")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  course  Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson  Lesson?           @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  reviews FlashcardReview[]
+
+  @@index([courseId, orderIndex])
+  @@index([lessonId])
+  @@map("flashcards")
+}
+
+model FlashcardReview {
+  userId         String          @map("user_id") @db.Uuid
+  flashcardId    String          @map("flashcard_id") @db.Uuid
+  lastRating     FlashcardRating @map("last_rating")
+  ease           Float           @default(2.5)
+  intervalDays   Int             @default(0) @map("interval_days")
+  reps           Int             @default(0)
+  lapses         Int             @default(0)
+  reviewCount    Int             @default(0) @map("review_count")
+  dueAt          DateTime        @map("due_at")
+  lastReviewedAt DateTime        @map("last_reviewed_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcard Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@id([userId, flashcardId])
+  @@index([flashcardId])
+  @@map("flashcard_reviews")
 }
