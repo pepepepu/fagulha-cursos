@@ -182,7 +182,7 @@
 }
 /* No celular cada coluna tem uma largura mínima legível: a tabela passa
    da tela e rola em vez de espremer o texto palavra por palavra. */
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .prose th,
   .prose td {
     min-width: 8.5rem;
@@ -359,4 +359,11 @@
   border-radius: 6px;
   background: var(--code-bg);
   color: var(--code-text);
+}
+
+.prose pre,
+.prose__table {
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
 }

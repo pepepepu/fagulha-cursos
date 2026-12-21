@@ -566,7 +566,7 @@
   color: var(--text);
   box-shadow: var(--shadow-sm);
 }
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .filter-chips {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1265,7 +1265,7 @@
   background: var(--surface);
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .md-workspace[data-view="split"] {
     grid-template-columns: 1fr;
   }
@@ -1639,7 +1639,7 @@
   -webkit-user-select: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .action-footer {
     bottom: 84px;
   }
@@ -2316,7 +2316,7 @@
 }
 /* No celular o único "voltar" é o do cabeçalho fixo (MobileNav): os das páginas
    somem para não duplicar. Fica só o que troca de painel (ex.: "Ver aulas"). */
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .page-topbar .back-button,
   .back-link {
     display: none;

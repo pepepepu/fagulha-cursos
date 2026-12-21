@@ -12,4 +12,5 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
-export const DESKTOP_QUERY = "(min-width: 900px)";
+export const DESKTOP_QUERY = "(min-width: 768px)";
+export const TABLET_PORTRAIT_QUERY = "(min-width: 768px) and (max-width: 1023px)";

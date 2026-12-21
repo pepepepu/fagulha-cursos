@@ -295,7 +295,7 @@
   display: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   /* No celular nada passa da largura da tela: no máximo 100dvw, sem rolagem lateral. */
   html,
   body,
@@ -497,7 +497,7 @@
   padding-right: 12px;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .mobile-nav {
     max-width: calc(100dvw - 24px);
   }
@@ -559,7 +559,7 @@
   font-size: 0.86rem;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .toast-viewport {
     top: 60px;
     right: 50%;
@@ -686,7 +686,7 @@
 .segmented-tabs__item[aria-selected="true"] .segmented-tabs__count {
   color: var(--accent);
 }
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .list-pane__body {
     padding-bottom: 112px;
   }
@@ -740,14 +740,14 @@
   margin: 0 2px 0 0;
   font-size: 1.05rem;
 }
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .pomodoro[data-compact] {
     left: auto;
     right: 12px;
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   /* No celular o painel da trilha ocupa a tela toda, sem a margem do painel flutuante. */
   .shell__list > .gradual-blur {
     bottom: 0 !important;
@@ -795,4 +795,123 @@
   align-content: start;
   gap: 24px;
   padding: 6px 14px 128px;
+}
+
+.shell__scrim {
+  display: none;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .shell {
+    --sidebar-w: 280px;
+    --list-w: 400px;
+  }
+  .shell[data-layout="portrait"] .shell__sidebar,
+  .shell[data-layout="portrait"] .shell__list {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 48;
+  }
+  .shell[data-layout="portrait"] .shell__sidebar {
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+  }
+  .shell[data-layout="portrait"] .shell__list {
+    padding: 12px 0 12px 12px;
+  }
+  .shell[data-layout="portrait"] .shell__scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 47;
+    border: 0;
+    padding: 0;
+    background: color-mix(in srgb, var(--text) 22%, transparent);
+    animation: scrim-in var(--dur-base) var(--ease-out);
+    cursor: pointer;
+  }
+  .shell[data-layout="portrait"][data-overlay] .shell__main {
+    pointer-events: none;
+  }
+  .shell__main-scroll {
+    padding: 76px 28px 140px;
+  }
+  .shell__footer-slot {
+    right: 28px;
+  }
+  .catalog-grid,
+  .resume-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1194px) {
+  .shell {
+    --sidebar-w: 232px;
+    --list-w: 320px;
+  }
+  .shell__main-scroll {
+    padding-inline: 32px;
+  }
+  .catalog-grid,
+  .resume-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .shell:has(> .dock) .shell__main-scroll {
+    padding-bottom: 168px;
+  }
+  .shell:has(> .pomodoro) .shell__main-scroll {
+    padding-bottom: 340px;
+  }
+  .shell:has(> .pomodoro[data-compact]) .shell__main-scroll {
+    padding-bottom: 200px;
+  }
+}
+@media (max-width: 767px) {
+  .shell:has(> .pomodoro) .shell__main-scroll {
+    padding-bottom: 400px;
+  }
+  .shell:has(> .pomodoro[data-compact]) .shell__main-scroll {
+    padding-bottom: 220px;
+  }
+}
+
+@media (pointer: coarse) {
+  .icon-btn {
+    position: relative;
+  }
+  .icon-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
+  }
+  .sidebar__link,
+  .sidebar__tree .branched-menu__head,
+  .dropdown__option,
+  .dropdown--sm .dropdown__trigger,
+  .segmented-tabs__item,
+  .dock__menu button {
+    min-height: 44px;
+  }
+  .order-list__chevron {
+    opacity: 1;
+    transform: none;
+  }
+  .category-picker__remove {
+    opacity: 1;
+    min-width: 28px;
+    min-height: 28px;
+  }
 }

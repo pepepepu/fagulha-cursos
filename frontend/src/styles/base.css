@@ -335,10 +335,12 @@ a.btn.btn--primary:visited {
 .mobile-only {
   display: none !important;
 }
-@media (max-width: 899px) {
+@media (max-width: 1023px) {
   .mobile-only {
     display: inline-flex !important;
   }
+}
+@media (max-width: 767px) {
   .desktop-only {
     display: none !important;
   }
