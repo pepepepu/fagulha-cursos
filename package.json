@@ -19,5 +19,8 @@
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "overrides": {
+    "katex": "^0.18.10"
   }
 }

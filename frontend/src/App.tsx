@@ -8,6 +8,8 @@ import { FormationPage } from "./pages/learn/FormationPage";
 import { ModulePage } from "./pages/learn/ModulePage";
 import { SearchPage } from "./pages/search/SearchPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { NotebookPage } from "./pages/notebook/NotebookPage";
+import { NotebooksPage } from "./pages/notebook/NotebooksPage";
 import { HomePage } from "./pages/student/HomePage";
 import { ShellFrame } from "./layout/AppShell";
 import { TeacherRoutes } from "./pages/teacher/TeacherRoutes";
@@ -34,6 +36,9 @@ export default function App() {
         <Route path="/learn/modules/:id" element={<ModulePage />} />
         <Route path="/learn/courses/:courseId" element={<CoursePage />} />
         <Route path="/learn/courses/:courseId/:lessonId" element={<CoursePage />} />
+        <Route path="/notebook" element={<NotebooksPage />} />
+        <Route path="/notebook/:id" element={<NotebookPage />} />
+        <Route path="/notebook/:id/:noteId" element={<NotebookPage />} />
 
         <Route path="/teacher/*" element={<ProtectedRoute roles={["TEACHER"]}><TeacherRoutes /></ProtectedRoute>} />
       </Route>

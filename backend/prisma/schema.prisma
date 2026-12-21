@@ -28,6 +28,8 @@ model User {
   moduleEnrollments    ModuleEnrollment[]
   formationEnrollments FormationEnrollment[]
 
+  notebooks Notebook[]
+
   @@map("users")
 }
 
@@ -254,4 +256,35 @@ model FormationEnrollment {
   @@id([userId, formationId])
   @@index([formationId])
   @@map("formation_enrollments")
+}
+
+model Notebook {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  title     String
+  color     String
+  cover     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes Note[]
+
+  @@index([userId, updatedAt])
+  @@map("notebooks")
+}
+
+model Note {
+  id         String   @id @default(uuid()) @db.Uuid
+  notebookId String   @map("notebook_id") @db.Uuid
+  title      String
+  contentMd  String   @default("") @map("content_md") @db.Text
+  orderIndex Int      @map("order_index")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  notebook Notebook @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+
+  @@index([notebookId, orderIndex])
+  @@map("notes")
 }

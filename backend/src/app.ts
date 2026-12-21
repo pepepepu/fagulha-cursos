@@ -8,6 +8,7 @@ import { authRoutes } from "./modules/auth/auth.routes";
 import { catalogRoutes } from "./modules/catalog/catalog.routes";
 import { healthRoutes } from "./modules/health/health.routes";
 import { learnRoutes } from "./modules/progress/learn.routes";
+import { notebookRoutes } from "./modules/notebooks/notebooks.routes";
 import { usersRoutes } from "./modules/users/users.routes";
 
 export async function buildApp() {
@@ -30,6 +31,7 @@ export async function buildApp() {
   await app.register(catalogRoutes, { prefix: "/catalog" });
   await app.register(adminRoutes, { prefix: "/admin" });
   await app.register(learnRoutes, { prefix: "/learn" });
+  await app.register(notebookRoutes, { prefix: "/notebooks" });
 
   return app;
 }

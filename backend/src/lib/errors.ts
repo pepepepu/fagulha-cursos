@@ -9,7 +9,7 @@ export class AppError extends Error {
   }
 }
 
-const FEMININE = new Set(["Aula", "Formação", "Categoria"]);
+const FEMININE = new Set(["Anotação", "Aula", "Formação", "Categoria"]);
 
 export class NotFoundError extends AppError {
   constructor(resource = "Recurso") {
